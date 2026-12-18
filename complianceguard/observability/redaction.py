@@ -29,11 +29,27 @@ def redact_text(text: str) -> str:
     return text
 
 
+# Numeric usage metrics whose key happens to contain "token" (Phase 4 finding
+# TOKEN_METRICS_REDACTED). Other numbers under sensitive keys (e.g. a numeric password) are
+# still redacted.
+_USAGE_METRIC_KEY = re.compile(r"(tokens|_count|_ms|_seconds)$", re.IGNORECASE)
+
+
+def _is_sensitive(key: Any, item: Any) -> bool:
+    if not (isinstance(key, str) and _SENSITIVE_KEY.search(key)):
+        return False
+    if isinstance(item, bool) or item is None:
+        return False  # cannot carry a secret
+    if isinstance(item, int | float):
+        return not _USAGE_METRIC_KEY.search(key)
+    return True  # strings and containers are redacted whole
+
+
 def redact(value: Any) -> Any:
-    """Recursively redact strings and values stored under sensitive-looking keys."""
+    """Recursively redact strings and secret-capable values stored under sensitive keys."""
     if isinstance(value, dict):
         return {
-            key: REDACTED if isinstance(key, str) and _SENSITIVE_KEY.search(key) else redact(item)
+            key: REDACTED if _is_sensitive(key, item) else redact(item)
             for key, item in value.items()
         }
     if isinstance(value, list | tuple):

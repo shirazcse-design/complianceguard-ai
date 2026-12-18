@@ -14,6 +14,8 @@ from typing import Any, ClassVar, Literal
 from pydantic import Field, model_validator
 
 from complianceguard.schemas.common import Identifier, StrictModel, utcnow
+from complianceguard.schemas.evidence import EvidenceType
+from complianceguard.schemas.findings import FindingStatus
 
 
 class ToolName(StrEnum):
@@ -82,9 +84,41 @@ class SearchControlsArgs(ToolCallArgs):
     top_k: int = Field(default=5, ge=1, le=10)
 
 
-class CollectEvidenceArgs(ToolCallArgs):
+class ControlArgs(ToolCallArgs):
     control_id: Identifier
-    evidence_types: list[str] = []
+
+
+class GetControlRequirementsArgs(ControlArgs):
+    pass
+
+
+class CollectEvidenceArgs(ControlArgs):
+    evidence_types: list[EvidenceType] = []
+
+
+class GetSystemConfigurationArgs(ControlArgs):
+    pass
+
+
+class ValidateEvidenceArgs(ControlArgs):
+    pass
+
+
+class CreateAssessmentDraftArgs(ControlArgs):
+    """The agent drafts narrative and citations. It cannot set the finding status: the status
+    comes from the deterministic rules. `agent_assessment` records the agent's own view, and a
+    disagreement is flagged for the reviewer."""
+
+    narrative: str = Field(min_length=20, max_length=4000)
+    cited_evidence_ids: list[Identifier] = []
+    cited_chunk_ids: list[str] = []
+    agent_assessment: FindingStatus | None = None
+    idempotency_key: Identifier
+
+
+class CreateRemediationDraftArgs(ControlArgs):
+    steps: list[str] = Field(min_length=1, max_length=10)
+    idempotency_key: Identifier
 
 
 class ToolStatus(StrEnum):
@@ -96,7 +130,7 @@ class ToolStatus(StrEnum):
 
 
 class ToolProvenance(StrictModel):
-    tool_name: ToolName
+    tool_name: ToolName | None  # None only for calls to unknown tools (always DENIED)
     server_version: str
     source_system: str
     retrieved_at: datetime = Field(default_factory=utcnow)
@@ -110,7 +144,7 @@ class ToolError(StrictModel):
 
 class ToolResult(StrictModel):
     tool_call_id: Identifier
-    tool_name: ToolName
+    tool_name: ToolName | None  # None only for calls to unknown tools (always DENIED)
     status: ToolStatus
     data: dict[str, Any] | None = None
     error: ToolError | None = None
@@ -124,6 +158,8 @@ class ToolResult(StrictModel):
     def _status_consistency(self) -> ToolResult:
         if self.provenance.tool_name is not self.tool_name:
             raise ValueError("provenance tool_name must match tool_name")
+        if self.tool_name is None and self.status is not ToolStatus.DENIED:
+            raise ValueError("calls to unknown tools must be DENIED")
         if self.status is ToolStatus.OK:
             if self.data is None or self.error is not None:
                 raise ValueError("OK results carry data and no error")

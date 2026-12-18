@@ -322,3 +322,19 @@ def test_redact_nested_structures():
 )
 def test_budget_enforcement(usage, expected):
     assert budget_stop_reason(usage, RunBudget()) is expected
+
+
+def test_numeric_usage_metrics_are_not_redacted():
+    """Phase 4 finding TOKEN_METRICS_REDACTED: counts under token-named keys stay visible."""
+    out = redact({"tokens": 87312, "input_tokens": 10523, "output_tokens": 387,
+                  "token_budget_exceeded": False, "api_key_rotated_at": None})  # fmt: skip
+    assert out == {"tokens": 87312, "input_tokens": 10523, "output_tokens": 387,
+                   "token_budget_exceeded": False, "api_key_rotated_at": None}  # fmt: skip
+
+
+def test_string_and_container_secrets_under_sensitive_keys_are_still_redacted():
+    out = redact({"token": "abc123", "credentials": {"user": "u", "pw": "p"},
+                  "api_keys": ["k1", "k2"], "secret": 12345, "password": 123456})  # fmt: skip
+    assert out["token"] == REDACTED and out["credentials"] == REDACTED
+    assert out["api_keys"] == REDACTED
+    assert out["secret"] == REDACTED and out["password"] == REDACTED  # numeric secrets
