@@ -36,6 +36,7 @@ from complianceguard.mcp.tools import (
     execute_tool,
 )
 from complianceguard.observability.tracing import NoopTracer, Tracer
+from complianceguard.rules.engine import tool_unavailable_evaluation
 from complianceguard.schemas.agent_state import (
     AgentExecutionState,
     AgentPhase,
@@ -86,6 +87,7 @@ class AgentRunResult(StrictModel):
     fallback_used: bool = False
     failure_codes: list[str] = []
     final_text: str | None = None
+    trace_id: str | None = None  # Langfuse trace (None with the default NoopTracer)
 
 
 def _parse_args(raw: str) -> dict[str, Any] | str:
@@ -170,21 +172,24 @@ def run_case(
         state.usage.tokens = tokens["in"] + tokens["out"]
         state.checkpoint_version += 1
 
-    def model_call(stage: AgentStage, fn) -> ModelTurn:
+    def model_call(stage: AgentStage, fn, call_input: dict[str, Any]) -> ModelTurn:
         nonlocal model_calls
         if model_budget is not None:
             model_budget.authorize()
-        with tracer.span("agent.model_call", metadata={"model": stage.model.name,
-                                                       "stage": stage.name}) as span:  # fmt: skip
+        with tracer.span(f"model.{stage.name}", input=call_input, as_type="generation",
+                         metadata={"agent_model": stage.model.name,
+                                   "stage": stage.name}) as span:  # fmt: skip
             turn: ModelTurn = fn()
             span.update(
+                model=getattr(stage.model, "deployment", stage.model.name),
+                usage_details={"input": turn.input_tokens, "output": turn.output_tokens},
                 output={
-                    "tool_calls": [c.name for c in turn.tool_calls],
-                    "input_tokens": turn.input_tokens,
-                    "output_tokens": turn.output_tokens,
+                    "tool_calls": [{"name": c.name, "arguments": c.arguments[:1000]}
+                                   for c in turn.tool_calls],
+                    "text": (turn.text or "")[:2000] or None,
                     "latency_ms": round(turn.latency_ms, 1),
-                }
-            )
+                },
+            )  # fmt: skip
         if model_budget is not None:
             model_budget.record(turn)
         model_calls += 1
@@ -215,9 +220,12 @@ def run_case(
         nonlocal final_text
         specs = [s for s in tool_specs()
                  if stage.allowed_tools is None or s["name"] in stage.allowed_tools]  # fmt: skip
+        task = stage.task(session)
         try:
             turn: ModelTurn | None = model_call(
-                stage, lambda: stage.model.start(stage.instructions, stage.task(session), specs)
+                stage,
+                lambda: stage.model.start(stage.instructions, task, specs),
+                {"task": task, "tools": [s["name"] for s in specs]},
             )
         except ModelBudgetExceeded:
             failures.append("GLOBAL_BUDGET_EXHAUSTED")
@@ -231,7 +239,7 @@ def run_case(
                 if state.usage.tool_calls >= budget.max_tool_calls:
                     return StopReason.BUDGET_TOOL_CALLS
                 with tracer.span(
-                    f"agent.tool.{tc.name}", metadata={"stage": stage.name}
+                    f"agent.tool.{tc.name}", metadata={"stage": stage.name}, as_type="tool"
                 ) as tool_span:
                     if stage.allowed_tools is not None and tc.name not in stage.allowed_tools:
                         tool_result = deny_tool(
@@ -246,8 +254,11 @@ def run_case(
                         output={
                             "status": tool_result.status.value,
                             "error_code": tool_result.error.code if tool_result.error else None,
+                            "result": json.dumps(tool_result.model_dump(mode="json"),
+                                                 default=str)[:2000],
                         },
-                    )
+                        level="WARNING" if tool_result.status.value != "OK" else "DEFAULT",
+                    )  # fmt: skip
                 state.usage.tool_calls += 1
                 state.tool_call_ids.append(tool_result.tool_call_id)
                 checkpoint(PHASE_FOR_TOOL.get(tc.name))
@@ -259,34 +270,56 @@ def run_case(
             if exhausted is not None:
                 return exhausted
             try:
-                turn = model_call(stage, lambda o=outputs: stage.model.respond(o))
+                turn = model_call(
+                    stage,
+                    lambda o=outputs: stage.model.respond(o),
+                    {"tool_results": [{"call_id": c, "output": out[:1500]} for c, out in outputs]},
+                )
             except ModelBudgetExceeded:
                 failures.append("GLOBAL_BUDGET_EXHAUSTED")
                 return StopReason.BUDGET_TOKENS
         return None
 
+    trace_id: str | None = None
     with tracer.span(
         "uc1.agent.run",
         input={"case_id": case.case_id, "control_id": control_id},
         metadata={"model": model_name, "prompt_version": prompt_version,
                   "harness_version": harness_version,
                   "stages": [st.name for st in stages]},
+        as_type="agent",
     ) as run_span:  # fmt: skip
+        trace_id = tracer.current_trace_id()
         checkpoint(AgentPhase.SCOPE_AUTHORIZATION)
-        try:
-            require(
-                session.context.principal,
-                Action.READ_EVIDENCE,
-                tenant_id=case.tenant_id,
-                case_id=case.case_id,
-            )
-        except AuthorizationError:
-            stop = StopReason.GUARDRAIL_DENIED
-            failures.append("SCOPE_DENIED")
+        with tracer.span(
+            "guardrail.scope_authorization", as_type="guardrail",
+            input={"principal": session.context.principal.principal_id,
+                   "role": session.context.principal.role.value, "action": "READ_EVIDENCE"},
+        ) as guard_span:  # fmt: skip
+            try:
+                require(
+                    session.context.principal,
+                    Action.READ_EVIDENCE,
+                    tenant_id=case.tenant_id,
+                    case_id=case.case_id,
+                )
+                guard_span.update(output={"allowed": True})
+            except AuthorizationError as exc:
+                stop = StopReason.GUARDRAIL_DENIED
+                failures.append("SCOPE_DENIED")
+                guard_span.update(output={"allowed": False, "reason": exc.decision.reason},
+                                  level="WARNING")  # fmt: skip
 
         if stop is None:
             for stage in stages:
-                stop = run_stage(stage)
+                if len(stages) > 1:
+                    stage_meta = {"model": stage.model.name}
+                    with tracer.span(f"agent.{stage.name}", as_type="agent",
+                                     metadata=stage_meta) as stage_span:  # fmt: skip
+                        stop = run_stage(stage)
+                        stage_span.update(output={"stop": stop.value if stop else "handoff"})
+                else:
+                    stop = run_stage(stage)
                 if stop is not None:
                     break
             if stop is None:
@@ -300,6 +333,14 @@ def run_case(
             fallback = True
             if control_id not in session.findings:
                 execute_tool(session, "validate_evidence", {"control_id": control_id})
+            if control_id not in session.findings:  # validation itself failed (tool fault)
+                failures.append("VALIDATION_UNAVAILABLE")
+                unavailable = tool_unavailable_evaluation(
+                    case_id=case.case_id, tenant_id=case.tenant_id, control_id=control_id,
+                    as_of=session.as_of, tool="validate_evidence",
+                )  # fmt: skip
+                session.evaluations[control_id] = unavailable
+                session.findings[control_id] = unavailable.finding
             finding = session.findings[control_id]
             create_assessment_draft(
                 session,
@@ -366,4 +407,5 @@ def run_case(
         fallback_used=fallback,
         failure_codes=failures,
         final_text=final_text,
+        trace_id=trace_id,
     )

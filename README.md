@@ -48,7 +48,15 @@ What exists now:
 - **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
-A local demo API and review UI exist (Phase 5); there is no hosted deployment. See the [roadmap](docs/roadmap.md).
+A local demo API and review UI exist (Phase 5). There is no hosted deployment: Phase 9 adds a validated but **undeployed** Azure proposal ([deployment proposal](docs/deployment-proposal.md)). See the [roadmap](docs/roadmap.md).
+
+**Demo walkthrough (Phase 9):** follow [`demo/README.md`](demo/README.md), a 10-minute script covering every PRD Appendix C item:
+- the 8 agents registered in **Azure AI Foundry**
+- a live run whose traces land in **Langfuse**, with agent, guardrail, generation and tool observations and scores on each trace
+- the review UI with segregation of duties
+- the benchmark reports
+
+A free rehearsal runs everything with scripted agents.
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
@@ -80,7 +88,8 @@ complianceguard/   config, schemas, guardrails, observability, evals, rules, sou
                    app/agents/ml/rag/mcp placeholders
 tests/unit/        offline tests
 data/              synthetic data and the UC1 control scope
-demo/              demo assets (later)
+demo/              demo script (PRD Appendix C)
+infra/, docker/    proposed Azure deployment (Bicep, Dockerfiles), not deployed
 docs/              PRD, architecture, roadmap, ADRs, evaluation, security
 scripts/           live connectivity checks (paid calls; run manually)
 requirements/      pinned constraints (lock)
@@ -149,6 +158,15 @@ python -m complianceguard.mcp.server --tenant <t> --case <c> --as-of <ISO>  # MC
 ```bash
 python -m complianceguard.evals.mapping_eval     # offline: rules plus cached embeddings and stored LLM predictions
 ```
+
+### Foundry agents, live demo and release benchmark (Phase 9)
+```bash
+python -m complianceguard.agents.foundry_registry                     # offline: the 8 agent definitions
+python -m complianceguard.agents.foundry_registry --apply --confirm-create   # network, no inference: register/update
+python -m complianceguard.agents.foundry_demo --fake [--trace]        # free: scripted demo (optionally to Langfuse)
+python -m complianceguard.evals.release --dry-run                     # free: release pipeline with stand-ins
+```
+Paid: `foundry_demo --confirm-paid` and `release --run/--judges --confirm-paid` (approved caps only).
 
 ### Phase 7 experiments
 ```bash

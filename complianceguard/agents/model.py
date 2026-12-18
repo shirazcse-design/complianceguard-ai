@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections.abc import Callable
 from contextlib import ExitStack
@@ -132,13 +134,7 @@ class FoundryResponsesModel:
     def _call(self, input_items: Any) -> ModelTurn:
         client = self._ensure_client()
         started = time.perf_counter()
-        kwargs: dict[str, Any] = {
-            "model": self.deployment,
-            "instructions": self._instructions,
-            "input": input_items,
-            "tools": self._tools,
-            "max_output_tokens": self.max_output_tokens,
-        }
+        kwargs = self._request_kwargs(input_items)
         if self._previous_id:
             kwargs["previous_response_id"] = self._previous_id
         response = client.responses.create(**kwargs)
@@ -158,6 +154,15 @@ class FoundryResponsesModel:
             latency_ms=latency,
         )
 
+    def _request_kwargs(self, input_items: Any) -> dict[str, Any]:
+        return {
+            "model": self.deployment,
+            "instructions": self._instructions,
+            "input": input_items,
+            "tools": self._tools,
+            "max_output_tokens": self.max_output_tokens,
+        }
+
     def start(self, instructions: str, task: str, tools: list[dict[str, Any]]) -> ModelTurn:
         self._instructions, self._tools, self._previous_id = instructions, tools, None
         return self._call(task)
@@ -173,3 +178,32 @@ class FoundryResponsesModel:
     def close(self) -> None:
         self._stack.close()
         self._client = None
+
+
+class FoundryAgentModel(FoundryResponsesModel):
+    """PAID. Routes each turn to a registered Foundry agent (`agent_reference`) instead of sending
+    model, instructions and tools inline. Function calls still come back to the harness and run
+    through `execute_tool` with trusted scope. `start` refuses to run if the harness's
+    instructions and tools differ from the registered definition (hash check)."""
+
+    def __init__(
+        self, agent_name: str, version: str, deployment: str, expected_sha256: str,
+        *, max_output_tokens: int = 2000,
+    ) -> None:  # fmt: skip
+        super().__init__(deployment, max_output_tokens=max_output_tokens)
+        self.name = f"foundry-agent:{agent_name}@{version}"
+        self.agent_name, self.version, self.expected_sha256 = agent_name, version, expected_sha256
+
+    def _request_kwargs(self, input_items: Any) -> dict[str, Any]:
+        ref = {"type": "agent_reference", "name": self.agent_name, "version": self.version}
+        return {"input": input_items, "max_output_tokens": self.max_output_tokens,
+                "extra_body": {"agent_reference": ref}}  # fmt: skip
+
+    def start(self, instructions: str, task: str, tools: list[dict[str, Any]]) -> ModelTurn:
+        payload = {"model": self.deployment, "instructions": instructions, "tools": tools}
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        if digest != self.expected_sha256:
+            raise RuntimeError(
+                f"{self.agent_name}: harness definition differs from registered agent"
+            )
+        return super().start(instructions, task, tools)

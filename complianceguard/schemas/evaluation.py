@@ -19,6 +19,7 @@ class DatasetSplit(StrEnum):
     DEVELOPMENT = "development"  # 40%: iterate on prompts, retrieval, harness
     CALIBRATION = "calibration"  # 30%: judge alignment and threshold calibration
     LOCKED_TEST = "locked_test"  # 30%: evaluated once per release candidate
+    ADVERSARIAL = "adversarial"  # red-team suite (Phase 9): held out, never assigned by hash
 
 
 class Persona(StrEnum):

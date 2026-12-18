@@ -16,6 +16,8 @@ SPLIT_BOUNDARIES: tuple[tuple[int, DatasetSplit], ...] = (
     (70, DatasetSplit.CALIBRATION),
     (100, DatasetSplit.LOCKED_TEST),
 )
+# The splits assign_split can return. ADVERSARIAL (Phase 9) is a held-out red-team suite.
+HASH_SPLITS = frozenset(split for _, split in SPLIT_BOUNDARIES)
 
 
 def assign_split(family_id: str, salt: str = "cg-v1") -> DatasetSplit:

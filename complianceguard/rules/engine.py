@@ -78,6 +78,42 @@ class RuleEvaluation(StrictModel):
     trace: list[str] = Field(default_factory=list)
 
 
+def tool_unavailable_evaluation(
+    *, case_id: str, tenant_id: str, control_id: str, as_of: datetime, tool: str
+) -> RuleEvaluation:
+    """Deterministic outcome when a required tool failed (Phase 9 finding
+    FALLBACK_VALIDATION_CRASH): never assert compliance on a failed step. INSUFFICIENT_EVIDENCE
+    with reason TOOL_UNAVAILABLE, escalated so a reviewer re-runs once the tool is back."""
+    reason = f"{tool} unavailable during the run; evidence could not be validated"
+    sufficiency = EvidenceSufficiency(
+        control_id=control_id,
+        level=SufficiencyLevel.INSUFFICIENT,
+        reasons=[InsufficiencyReason.TOOL_UNAVAILABLE],
+        gaps=[reason],
+        determined_by="rules",
+        rationale=reason,
+    )
+    finding = AssessmentFinding(
+        finding_id=f"{case_id}:{control_id}:{RULES_VERSION}",
+        case_id=case_id,
+        tenant_id=tenant_id,
+        control_id=control_id,
+        status=FindingStatus.INSUFFICIENT_EVIDENCE,
+        sufficiency=sufficiency,
+        rationale=reason,
+        uncertainty=0.9,
+        gap_description=reason,
+        next_action=NextAction.ESCALATE_TO_REVIEWER,
+        decision_path=["rules"],
+        escalation_reason=reason,
+        authored_by=AuthorType.SYSTEM,
+        created_at=as_of,
+    )
+    return RuleEvaluation(case_id=case_id, control_id=control_id, finding=finding,
+                          escalate=True, escalation_reason=reason,
+                          trace=[f"tool unavailable: {tool}"])  # fmt: skip
+
+
 def is_current(evidence: EvidenceRecord, as_of: datetime, policy: TenantPolicy) -> bool:
     if evidence.valid_until is not None:
         return as_of <= evidence.valid_until

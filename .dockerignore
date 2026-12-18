@@ -1,0 +1,16 @@
+# Never send secrets, private data, local environments or caches to the build context.
+.env
+.env.*
+!.env.example
+data/private/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.git/
+*.db
+*.pem
+*.key
+docs/PRD.docx
+tests/

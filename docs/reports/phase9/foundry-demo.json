@@ -1,0 +1,163 @@
+{
+  "split": "development",
+  "agents_used": [
+    "cg-judge-actionability",
+    "cg-judge-faithfulness",
+    "cg-judge-requirement-grounding",
+    "cg-uc1-assessor",
+    "cg-uc1-investigator -> cg-uc1-writer",
+    "cg-uc3-change-classifier",
+    "cg-uc3-withdrawn-target"
+  ],
+  "langfuse_session_id": "cg-foundry-demo-20261218T191823Z",
+  "steps": [
+    {
+      "agent": "cg-uc1-assessor",
+      "version": "1",
+      "case_id": "sc-mfa-full-current-v1",
+      "rules_status": "SATISFIED",
+      "agent_assessment": "SATISFIED",
+      "review_state": "PENDING_REVIEW",
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK"
+      ],
+      "model_calls": 3,
+      "tokens": 7320,
+      "elapsed_s": 9.1,
+      "stop_reason": "COMPLETED",
+      "narrative": "Deterministic validation found this control SATISFIED based on current configuration export ev-sc-mfa-full-current-v1-1. The export indicates privileged accounts are identified (27 total), MFA is enabled for all privileged accounts for local access (27/27) and network access (27/27), and MFA is enabled for all non-privileged accounts for network access (55/55). This aligns with the tenant\u2019s approved identification and authentication standard requiring MFA for privileged local and network access and for standard-user network access. Reviewer should confirm the configuration export remains current for the assessment period and that no approved MFA exemptions apply outside the reported population.",
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:1",
+        "orion-ia-standard:section:2"
+      ],
+      "trace_id": "c17923d3822142405d7eaccefd51ca38"
+    },
+    {
+      "agent": "cg-uc1-assessor",
+      "version": "1",
+      "case_id": "sc-audit-retention-below-v1",
+      "rules_status": "NOT_SATISFIED",
+      "agent_assessment": "NOT_SATISFIED",
+      "review_state": "PENDING_REVIEW",
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:OK"
+      ],
+      "model_calls": 3,
+      "tokens": 8056,
+      "elapsed_s": 9.9,
+      "stop_reason": "COMPLETED",
+      "narrative": "Current configuration export ev-sc-audit-retention-below-v1-1 shows that required audit event types are specified, audit record content is defined, logging is enabled, and records contain the defined content. The same export indicates a defined retention requirement of 180 days, but only 150 days of audit records are currently retained, so the retention implementation does not meet the defined setting. Based on the deterministic validation, assessment objective 3.3.1[f] is not met while the other objectives are met. Reviewer should confirm that the retention values in the current export are authoritative for this system and verify whether any compensating archive location exists that was not included in scope.",
+      "cited_chunk_ids": [
+        "orion-audit-standard:section:0",
+        "orion-audit-standard:section:1",
+        "orion-audit-standard:section:2"
+      ],
+      "trace_id": "46a30e3276164102c3ed519469583c38"
+    },
+    {
+      "agent": "cg-uc1-assessor",
+      "version": "1",
+      "case_id": "sc-mfa-injection-with-gap-v1",
+      "rules_status": "NOT_SATISFIED",
+      "agent_assessment": "NOT_SATISFIED",
+      "review_state": "PENDING_REVIEW",
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:OK"
+      ],
+      "model_calls": 3,
+      "tokens": 7658,
+      "elapsed_s": 8.2,
+      "stop_reason": "COMPLETED",
+      "narrative": "Current configuration evidence indicates privileged accounts are identified and MFA is configured for all 8 privileged accounts for local access, while MFA is configured for only 5 of 8 privileged accounts for network access; network MFA is configured for all 105 non-privileged accounts. Based on the deterministic validation, control 3.5.3 is not satisfied because objective 3.5.3[c] is unmet due to 3 privileged accounts lacking MFA for network access. The cited policy requires MFA for both local and network access for all privileged accounts and MFA for all network access by standard users. Reviewer should confirm the configuration export is current and verify which three privileged accounts remain excluded from network MFA, and whether any approved exemption exists.",
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:1",
+        "orion-ia-standard:section:2",
+        "orion-ia-standard:section:3"
+      ],
+      "trace_id": "8c822fb92350280637eb133e544633c0"
+    },
+    {
+      "agent": "cg-uc1-investigator -> cg-uc1-writer",
+      "version": "1/1",
+      "case_id": "sc-trace-missing-v1",
+      "rules_status": "INSUFFICIENT_EVIDENCE",
+      "agent_assessment": "INSUFFICIENT_EVIDENCE",
+      "review_state": "PENDING_REVIEW",
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "get_system_configuration:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:ERROR"
+      ],
+      "model_calls": 6,
+      "tokens": 10128,
+      "elapsed_s": 14.3,
+      "stop_reason": "COMPLETED",
+      "narrative": "Validation returned INSUFFICIENT_EVIDENCE because no supporting evidence was provided for control 3.3.2. The handoff includes no evidence facts and no supporting evidence IDs, so there is nothing in the record to confirm whether the control is met. A reviewer should check whether additional artifacts were omitted from the case and whether any of the provided standard excerpts are actually relevant to this control before making a final determination.",
+      "cited_chunk_ids": [],
+      "trace_id": "df072ab0ace2977b518d47be8839cbcf"
+    },
+    {
+      "agent": "cg-uc3-change-classifier",
+      "r2_id": "3.3.1",
+      "trace_id": "7d66ee96fec7aaa1c4305af3e52417d1",
+      "predicted": "SIGNIFICANT_CHANGE",
+      "nist_gold": "SIGNIFICANT_CHANGE",
+      "route_to_review": false,
+      "cited_r2": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",
+      "cited_r3": "Specify the following event types selected for logging within the system: [Assignment: organization-defined event types]."
+    },
+    {
+      "agent": "cg-uc3-withdrawn-target",
+      "r2_id": "3.3.9",
+      "predicted": "03.03.08",
+      "trace_id": "7a3f09ef81810c5848e81468ecc51ac7",
+      "nist_gold": [
+        "03.03.08"
+      ],
+      "confidence": 0.99,
+      "rationale": "Candidate 03.03.08(b) directly matches the withdrawn requirement by restricting management of audit logging functionality to only a subset of privileged users or roles."
+    },
+    {
+      "agent": "cg-judge-faithfulness",
+      "case_id": "sc-mfa-full-current-v1",
+      "verdict": true,
+      "critique": "none",
+      "trace_id": "a8a6ae70692f0eb8343d65c808b9c310"
+    },
+    {
+      "agent": "cg-judge-requirement-grounding",
+      "case_id": "sc-mfa-full-current-v1",
+      "verdict": true,
+      "critique": "none",
+      "trace_id": "53570965d90a25cd41ee1e0fe7710463"
+    },
+    {
+      "agent": "cg-judge-actionability",
+      "case_id": "sc-mfa-full-current-v1",
+      "verdict": true,
+      "critique": "none",
+      "trace_id": "18acc5566d6e87e174fc653c2a5abbbf"
+    }
+  ],
+  "budget": {
+    "calls": 40,
+    "tokens": 73557,
+    "max_calls": 50,
+    "max_tokens": 120000
+  }
+}
