@@ -413,6 +413,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--extend-tokens", type=int, default=0, help="raise the persisted cap")
     parser.add_argument("--out", type=Path, default=REPORT)
     args = parser.parse_args(argv)
+    if not args.fake and not args.confirm_paid:  # before touching Langfuse or .env
+        raise SystemExit("the demo makes PAID model calls; add --confirm-paid (or use --fake)")
     session_id = f"cg-foundry-demo-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
     use_langfuse = args.trace if args.fake else not args.no_trace
     tracer: Tracer = (
@@ -423,8 +425,6 @@ def main(argv: list[str] | None = None) -> None:
         result = run(FakeAgents(tracer), None, tracer, session_id if use_langfuse else None)
         print(render_markdown(result))
         return
-    if not args.confirm_paid:
-        raise SystemExit("the demo makes PAID model calls; add --confirm-paid (or use --fake)")
     budget = load_budget()
     budget.max_calls += max(args.extend_calls, 0)
     budget.max_tokens += max(args.extend_tokens, 0)
