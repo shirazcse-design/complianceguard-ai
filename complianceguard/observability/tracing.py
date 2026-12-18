@@ -68,6 +68,10 @@ class LangfuseTracer:
 
     @classmethod
     def from_env(cls, *, base_metadata: dict[str, Any] | None = None) -> LangfuseTracer:
+        import os
+
+        # Name the service explicitly; otherwise traces show "unknown_service:python".
+        os.environ.setdefault("OTEL_SERVICE_NAME", "complianceguard-ai")
         from langfuse import get_client  # optional dependency: .[observability]
 
         return cls(get_client(), base_metadata=base_metadata)

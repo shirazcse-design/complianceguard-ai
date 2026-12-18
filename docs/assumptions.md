@@ -17,6 +17,7 @@
     - Evidence without `valid_until` is current for the tenant's organization-defined `evidence_max_age_days` (90 in the synthetic policy).
     - The required audit event types and the 90-day maximum evidence age are **synthetic organization-defined values**, not regulatory thresholds.
     - When two current exports both report full MFA but different account totals, the result is not flagged as a conflict (open question below).
+11. **Phase 2:** triage defaults to keyword rules, because ML showed no measured advantage. The 0.6 confidence threshold is a proposed default and isn't calibrated: 57 of 90 calibration predictions fall below it. Remediation-day estimates are illustrative only.
 
 ## Open decisions (PRD §21 and Phase 0)
 | Decision | Status | Needed by |
@@ -70,7 +71,15 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Status accuracy, development split (`uc1-rules-v2`) | 26/26 (95% Wilson CI 0.87–1.00) | Labels are `synthetic_provisional` and were written by the rules author, so this shows internal consistency only |
 | Gap recall, development split | 6/6 | Same caveat; n is small |
 | Targeted probe defects found in v1 / remaining in v2 | 4 / 0 | Probes are unit tests, not dataset scenarios |
-| Calibration split and locked test | **not evaluated** | Reserved for judge alignment and the release candidate |
+| Calibration split and locked test | **not evaluated** for rules | Reserved for judge alignment and the release candidate |
+
+### C2. ML baselines (Phase 2, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Categorization macro F1, calibration: keyword / TF-IDF iteration 1 / TF-IDF iteration 2 | 0.84 / 0.46 / 0.90 | Iteration 2 is a second look; intervals overlap (0.63–1.00 vs 0.72–1.00); keyword vocabulary written with knowledge of the templates |
+| Categorization macro F1, development grouped CV: keyword / best TF-IDF | 0.676 / 0.666 | 30 training families |
+| Remediation MAE, calibration: median / linear / forest | 16.7 / 10.3 / 11.9 days | Labels come from a synthetic formula |
+| LLM categorization | **not measured** | Paid calls deferred pending budget approval |
 
 ### D. Verified engineering results
 See the Phase 0 and Phase 1 completion reports: offline unit tests, lint, and security tooling output.

@@ -98,7 +98,14 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 
 **Freshness** uses `valid_until`, or, when that's absent, the tenant's organization-defined `evidence_max_age_days`. **Outputs** are a `RuleEvaluation` holding an `AssessmentFinding` authored by `SYSTEM`, objective results, excluded evidence with reasons, and a rule trace. **Each evaluation is traced** through the redacting tracer (`assess_case`). **Results are deterministic:** `created_at` is the assessment time.
 
-### 2.9 Supervised ML, optional regression and unsupervised ML (*planned, Phase 2*)
+### 2.9 Supervised ML, optional regression and unsupervised ML (*Phase 2: categorization and regression implemented; anomaly detection deferred*)
+**As built (Phase 2):**
+- **Categorizers** (`complianceguard/ml/`) predict an evidence item's *claim* (IMPLEMENTED_CLAIM, GAP_REPORTED, REMEDIATION_IN_PROGRESS, NOT_RELEVANT) and its control. There are three, behind one `Categorizer` protocol: keyword rules (the default), TF-IDF logistic regression, and an LLM slot with an untrusted-content-delimited prompt and strict JSON validation (offline only).
+- **Triage** (`ml/triage.py`) runs only on rules escalations. It sets `decision_path=["rules","ml"]`, adds the claim notes, and routes low-confidence or invalid output to a reviewer. It **never changes status or sufficiency**, and a code check raises if it would.
+- **Models are rebuilt** deterministically from versioned data. No pickles are committed, because unpickling executes code.
+- **Remediation regression spike:** median vs linear vs random forest (`ml/regression.py`). It isn't wired into the product.
+
+**Original plan:**
 - **Supervised:** an evidence-sufficiency and category classifier. It compares rules, TF-IDF logistic regression, a compact transformer (optional) and an LLM, measured by macro F1 and per-class precision and recall.
 - **Regression (P1, optional):** remediation-days estimation, comparing a median baseline with linear and random-forest regression. Measured by MAE, MSE and R².
 - **Unsupervised (P1, optional):** Isolation Forest vs a fixed threshold for unusual patterns, measured by reviewed precision@k. Its outputs are *candidate signals, not proof*.

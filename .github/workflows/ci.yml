@@ -3,6 +3,7 @@ name: ci
 # Offline checks only: no cloud credentials, no paid inference, no secrets referenced.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -25,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned dependencies
-        run: python -m pip install -c requirements/constraints.txt -e ".[dev]"
+        run: python -m pip install -c requirements/constraints.txt -e ".[dev,ml]"
       - name: Fail if .env is tracked
         run: |
           if git ls-files --error-unmatch .env >/dev/null 2>&1; then
@@ -51,7 +52,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned dependencies
-        run: python -m pip install -c requirements/constraints.txt -e ".[dev]"
+        run: python -m pip install -c requirements/constraints.txt -e ".[dev,ml]"
       - name: Dependency vulnerability scan
         run: pip-audit --skip-editable
       - name: Static security analysis
