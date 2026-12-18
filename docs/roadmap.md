@@ -1,0 +1,169 @@
+# Implementation Roadmap
+
+Phases map to the PRD's release plan (§3): v0.1, v0.2, v0.3 and v1.0. Each phase ends with a completion report and a human review before the next one starts.
+
+**Analyze → Measure → Improve runs in every phase from Phase 1 onward.** Each phase analyzes its own failures, measures them against a baseline and makes a human-approved improvement. Phase 10 doesn't introduce improvement. It *formalizes* the advanced loop, which runs automatically and stays human-approved.
+
+Estimates are rough figures for Claude Code-assisted work. Human review and cloud setup may add time. The PRD's budget is 30–40 h for the core MVP plus 10–15 h of shared foundation.
+
+| Phase | Release | Est. hours | Status |
+|---|---|---|---|
+| P0 Foundation | — | 4–6 | **Complete, pending review** |
+| P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | Planned |
+| P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | Planned |
+| P3 RAG and retrieval benchmark | v0.2 | 4–6 | Planned |
+| P4 MCP server and single-agent harness | v0.2 | 6–8 | Planned |
+| P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | Planned |
+| P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | Planned |
+| P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | Planned |
+| P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | Planned |
+| P9 CI eval gates, proposed Azure deployment, demo | v1.0 | 3–5 | Planned (cloud needs approval) |
+| P10 Formalized continuous-improvement loop | v1.0+ | 2–4 | Planned |
+| **Total** | | **44–65** | PRD: 40–55 h (core + foundation). The upper range covers UC3, review and rework |
+
+---
+
+## P0 — Product and technical foundation
+- **Deliverables:**
+  - CLAUDE.md
+  - architecture, roadmap, evaluation, security, UC1 scope and assumptions docs
+  - ADR-0001–0010
+  - the `complianceguard/` package skeleton
+  - typed schemas
+  - deterministic authorization, approval, audit, redaction and budgets
+  - config, `.env.example` and pinned constraints
+  - offline tests
+  - CI
+- **Acceptance criteria:**
+  - offline tests and ruff pass
+  - `.env` is ignored and untracked
+  - the hashes of the preserved files are unchanged
+  - no paid calls were made
+- **Dependencies:** none.
+
+## P1 — Source verification, synthetic UC1 dataset, rules baseline, tracing (v0.1; CG-01, CG-02, CG-08, CG-B01/B02)
+- **Deliverables:**
+  1. **Source verification manifest** (`data/sources/manifest.json`) for NIST SP 800-171 Rev. 2, SP 800-171A and the CMMC L2 Assessment Guide. It records URI, version, effective date, section, SHA-256, verifier and date. Verified requirement and objective text for 3.5.3, 3.3.1 and 3.3.2 goes in `uc1_scope.json`.
+  2. **Synthetic tenant:** systems, IdP and logging configurations, evidence (current, stale, missing, conflicting and adversarial), and 60–100 `EvaluationScenario`s with family-level splits.
+  3. **Rules engine** producing `EvidenceSufficiency` for freshness, coverage, scope and explicit configuration values, plus an escalation reason when it can't decide.
+  4. **Langfuse tracing wrapper** with redaction, plus CG-01 case intake validation.
+- **A→M→I:**
+  - *Analyze:* review the rules' outputs on development cases and open-code the misclassifications.
+  - *Measure:* confusion matrix and per-class precision and recall against provisional labels.
+  - *Improve:* adjust the rules and record before/after on the development split only.
+- **Acceptance criteria:**
+  - every control text field is VERIFIED with full provenance, or else remains pending and is explicitly excluded
+  - no family leaks across splits
+  - a rules baseline report exists, with sample sizes
+  - one traced run is visible in Langfuse
+- **Dependencies:** P0, and a human verifier for the sources.
+
+## P2 — Supervised ML baseline (v0.1; CG-B03)
+- **Deliverables:**
+  - TF-IDF logistic regression for evidence sufficiency and category, compared with rules (and optionally a compact transformer)
+  - a held-out report on calibration data
+  - optional remediation-days regression and an Isolation Forest P1 spike
+- **A→M→I:**
+  - *Analyze:* error analysis by evidence state.
+  - *Measure:* macro F1 and per-class precision and recall, with confidence intervals.
+  - *Improve:* features and thresholds, with the locked test untouched.
+- **Acceptance criteria:** a reproducible training script, versioned model artifacts, and a report that states the sample size and the limitations of synthetic labels.
+- **Dependencies:** P1 data.
+
+## P3 — RAG (v0.2; CG-B04)
+- **Deliverables:**
+  - approved-only ingestion with hashes and versions
+  - a local vector baseline
+  - a hybrid BM25 + vector variant
+  - chunking and top-k experiments
+  - tenant and access filtering
+  - a retrieval benchmark (Recall@5 and MRR)
+- **A→M→I:**
+  - *Analyze:* label retrieval failures as wrong version, wrong scope or a missed passage.
+  - *Measure:* Recall@5, MRR, and context precision and recall.
+  - *Improve:* chunking and reranking.
+- **Acceptance criteria:**
+  - a benchmark report
+  - an "abstain when there's no source" test
+  - a cross-tenant retrieval negative test
+- **Dependencies:** P1 verified corpus.
+
+## P4 — MCP server and single-agent harness (v0.2; CG-03, CG-04, CG-07, CG-B05)
+- **Deliverables:**
+  - the seven typed MCP tools with mock connectors
+  - the `bind_tool_call` scope boundary
+  - the state-machine harness with budgets, checkpoints and bounded retries
+  - small/large routing
+  - the prompt contract v1
+  - an end-to-end traced case
+- **A→M→I:**
+  - *Analyze:* sample 20–30 traces, then open-code and axial-code the first failures.
+  - *Measure:* code checks on required tools, the final state and forbidden actions.
+  - *Improve:* fix the harness first (ADR-0005).
+- **Acceptance criteria:**
+  - tests for tool errors, timeouts and cross-case access
+  - INSUFFICIENT_EVIDENCE with a next action on unresolved gaps
+  - no budget overrun
+- **Dependencies:** P1–P3.
+
+## P5 — Application layer and human-in-the-loop (v0.3; CG-06, CG-09, CG-B06)
+- **Deliverables:**
+  - FastAPI with auth (a stub, with Entra ID as an option) that builds the trusted `RequestContext`
+  - case intake
+  - a separate review endpoint
+  - persistent draft and approval state
+  - the Streamlit review UI
+- **A→M→I:**
+  - *Analyze:* where reviewers disagree with drafts.
+  - *Measure:* the override rate and time spent in review.
+  - *Improve:* the explanations shown in the UI.
+- **Acceptance criteria:**
+  - negative tests for unauthorized writes and approvals
+  - state-diff tests
+  - an audit record for every review
+- **Dependencies:** P4.
+
+## P6 — Evaluation: Analyze and Measure, formalized (v0.3; CG-08, CG-B07)
+- **Deliverables:**
+  - the binary failure taxonomy
+  - code evaluators
+  - specialized LLM-as-Judge evaluators (faithfulness, correctness, relevance, sufficiency, summarization, professionalism and safety)
+  - human alignment on the calibration split
+  - CI regression gates
+- **Acceptance criteria:**
+  - an alignment report giving TPR, TNR, precision, recall and F1 with disagreement examples
+  - judges below a TPR/TNR of 0.90 route to human review
+- **Dependencies:** P4 traces and human labelers.
+
+## P7 — Multi-agent and model/harness experiments (v0.3; CG-05)
+- **Deliverables:**
+  - experiments A–F (small vs large, basic vs optimized harness, cascade vs multi-agent) on identical development cases
+  - a Pareto report of success, safety, cost per success, p95 and tokens
+- **Acceptance criteria:** the candidate is frozen before the locked test, and the decision is recorded by updating ADR-0002 and ADR-0004.
+- **Dependencies:** P6.
+
+## P8 — UC3 limited: regulatory intelligence and cross-framework mapping
+- **Deliverables:**
+  - retrieval over versioned controls
+  - classification of overlap as full, partial or none between 800-171 Rev. 2 and CMMC L2 for the UC1 controls
+  - citations
+- **A→M→I:** mapping errors are analyzed and measured against human-labelled pairs.
+- **Acceptance criteria:** every mapping cites both sources, and an uncertain mapping goes to review.
+- **Dependencies:** P3, plus a verified CMMC source.
+
+## P9 — Release benchmark, CI gates, proposed cloud deployment, demo (v1.0; CG-B08, CG-B09)
+- **Deliverables:**
+  - the locked-test report
+  - the adversarial suite
+  - pass^5 on critical cases
+  - Container Apps deployment (**only after explicit approval and a cost review**)
+  - a smoke test
+  - the PRD Appendix C demo
+- **Acceptance criteria:** all critical gates pass or the release is blocked, and the README reports measured results with sample sizes.
+- **Dependencies:** P1–P8.
+
+## P10 — Formalized continuous-improvement loop (CG-B10)
+- **Deliverables:** an automated pipeline: traces and reviewer feedback → failure mining → curated development cases → candidate change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release, with rollback.
+- **Constraint:** automation may propose changes. It never rewrites production permissions or locked tests.
+- **Acceptance criteria:** a before/after report, a rollback plan, and an audit trail of approvals.
+- **Dependencies:** P6 and P9.

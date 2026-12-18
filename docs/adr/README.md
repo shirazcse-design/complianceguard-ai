@@ -1,0 +1,16 @@
+# Architecture Decision Records
+
+Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / Reconsider when. When a decision is revisited, add a new ADR that supersedes the old one rather than rewriting history.
+
+| ADR | Decision |
+|---|---|
+| [0001](0001-agent-framework.md) | Custom Python state-machine harness |
+| [0002](0002-single-vs-multi-agent.md) | Single agent with a cascade; multi-agent as a measured comparison |
+| [0003](0003-rules-vs-ml-vs-llm.md) | Route by task, with rules first and escalation reasons recorded |
+| [0004](0004-small-vs-large-model.md) | Small model by default; escalate; choose from the measured Pareto frontier |
+| [0005](0005-model-vs-harness-optimization.md) | Optimize the harness first; A–F experiments |
+| [0006](0006-local-vs-managed-vector-db.md) | Local vector baseline; Azure AI Search as a deferred experiment |
+| [0007](0007-rag-vs-fine-tuning.md) | RAG; fine-tuning only for persistent behavioral failures |
+| [0008](0008-session-vs-persistent-memory.md) | Session memory plus a curated, human-approved institutional store |
+| [0009](0009-mcp-vs-direct-function-calls.md) | MCP server plus a direct-call adapter for tests |
+| [0010](0010-local-vs-cloud-deployment.md) | Local first; Container Apps proposed after approval |

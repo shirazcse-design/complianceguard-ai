@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "complianceguard-ai"
+version = "0.0.1"
+description = "Agentic enterprise compliance management platform (portfolio MVP, synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.6,<3",
+    "python-dotenv>=1.2",
+]
+
+[project.optional-dependencies]
+# Live connectivity (used by scripts/test_foundry.py). Paid inference — never in CI.
+azure = [
+    "azure-identity>=1.27",
+    "azure-ai-projects>=2.12",
+    "openai>=3.72",
+]
+# Langfuse tracing (used by scripts/test_langfuse.py).
+observability = ["langfuse>=5.3"]
+# Declared for later phases; not installed in Phase 0.
+app = ["fastapi", "uvicorn", "streamlit"]
+ml = ["scikit-learn", "numpy", "pandas"]
+mcp = ["mcp"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "pip-audit>=2.7",
+    "bandit>=1.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["complianceguard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "live: requires cloud credentials and may incur cost; never run in CI",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "scripts"]
