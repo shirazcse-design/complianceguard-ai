@@ -1,0 +1,33 @@
+{
+  "rc_id": "rc1",
+  "frozen_at": "2026-12-18T21:13:33+00:00",
+  "base_commit": "fe806d7bee427358f8d7a26b37def590d61931b5",
+  "candidate_sha256": "1247f4759fa1581779524859f2a39ff929fa65e2c4076b4dfe4da27423a0b3f2",
+  "candidate_files": 86,
+  "config": {
+    "id": "D",
+    "label": "large + optimized harness (v2), Phase 7 config D",
+    "model_role": "large",
+    "prompt_version": "uc1-agent-v2",
+    "harness_version": "uc1-harness-v2",
+    "early_completion": true
+  },
+  "evaluator_version": "agent-evaluators-v2",
+  "gates_version": "release-gates-v1",
+  "datasets": {
+    "uc1_scenarios": "bd9350694aa9b2aa0a94ef399205e6c6fef592f0e3191e4018df947cc2a5d1e9",
+    "adversarial_suite": {
+      "version": "uc1-adv-v1",
+      "sha256": "8413661bf16fc16831256d9390da1b92e56c48fc08d26ab5dac0c59ec74b2def"
+    }
+  },
+  "stages": {
+    "locked": "26 locked_test cases x1",
+    "adversarial": "10 cases x1",
+    "pass5": "3 critical cases x5"
+  },
+  "budget": {
+    "max_calls": 260,
+    "max_tokens": 700000
+  }
+}

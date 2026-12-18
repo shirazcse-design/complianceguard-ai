@@ -20,3 +20,5 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0014](0014-llm-judges-and-regression-gates.md) | Narrow binary large-model judges; controlled-defect alignment set; human labels required for gating; offline CI regression gates |
 | [0015](0015-uc1-agent-configuration-selection.md) | **Proposed:** large + optimized harness (D) as default if its cost fits; small + optimized (C) as fallback; no cascade; investigator→writer handoff as next candidate |
 | [0016](0016-uc3-rev2-rev3-mapping.md) | UC3 limited: Rev. 2 → Rev. 3 mapping with NIST's change analysis as gold; LLM classifier with verbatim quotes; deterministic withdrawn rule gated |
+| [0017](0017-release-rc1-decision.md) | Release candidate rc1: beta PASS, v1.0 BLOCKED (untrusted grounding judge); locked test run once |
+| [0018](0018-foundry-agents-langfuse-observability.md) | 8 agents registered in Azure AI Foundry; agent observability in Langfuse (typed observations, sessions, scores) |

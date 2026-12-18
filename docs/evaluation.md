@@ -130,6 +130,15 @@ Protocol actually followed in Phase 6:
 4. Judge calibration once.
 5. Judge the live narratives, unlabelled, for human review.
 
+## 3c. As implemented (Phase 9): release benchmark
+- **Runner:** `evals/release.py`:
+  - freeze: a manifest with a candidate hash over the system under test, evaluators excluded
+  - a one-shot ledger
+  - run order: offline locked evaluation, locked test, adversarial suite, pass^5
+  - gates from `data/eval/release_gates.json`, where a missing or untrusted measurement blocks
+- **Dry run:** scripted policy, development stand-ins and private output; it never touches the locked split. It found `FALLBACK_VALIDATION_CRASH` and two adversarial label errors before freezing.
+- **rc1:** beta PASS, v1.0 BLOCKED (ADR-0017). Judge non-pass verdicts were reviewed against tool history and evidence (`docs/reports/phase9/judge-failure-review.json`).
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

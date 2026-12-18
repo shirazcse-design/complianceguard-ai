@@ -87,6 +87,12 @@ stateDiagram-v2
   - **Storage:** SQLite with parameterized queries. The audit table is append-only, and a tampered audit database refuses to load.
   - **Secret handling:** the dev secret goes into the user's own `.env` with an append-only command; `.env` is never overwritten or read by tooling.
 - **Evaluation (Phase 6):** judge prompts put the narrative between markers and neutralize injected closing markers. Judges accept only strict JSON, and invalid output is never counted as a pass. The paid judge budget is persisted across runs in git-ignored `data/private/judge_budget.json`. Judge inputs contain synthetic data only.
+- **Release, Foundry and Langfuse (Phase 9):**
+  - **Foundry agents:** registered from repo constants. A test forbids approval, rejection, remediation-execution and permission tools. Tools stay client-side and execute only through `execute_tool` with trusted scope. `FoundryAgentModel` refuses to run if the registered definition differs from the harness. Foundry stores agent conversations: synthetic data only.
+  - **Langfuse:** typed observations; payloads, tags, trace metadata and score comments all pass through `redact()`. Credentials load from `.env` into the process only (`load_dotenv`, never printed).
+  - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
+  - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
+  - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage
