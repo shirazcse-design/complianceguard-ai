@@ -15,13 +15,15 @@ All enforcement described here is deterministic code. It runs independently of t
 - **Negative tests** cover cross-tenant access, cross-case access within the same tenant, scope injected through model arguments, and invalid arguments.
 
 ## 2. Permissions
-| Role | Reads | Drafts | Submit | Approve/Reject/Override | Return for rework | Audit log |
-|---|---|---|---|---|---|---|
-| agent_service | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| compliance_analyst | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
-| control_owner | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ |
-| grc_leader | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| auditor | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Role | Create case | Reads | Drafts | Submit | Approve/Reject/Override | Return for rework | Audit log |
+|---|---|---|---|---|---|---|---|
+| agent_service | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| compliance_analyst | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
+| control_owner | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ |
+| grc_leader | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| auditor | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+
+`create_case` (added in Phase 1) is tenant-scoped, since the case doesn't exist yet. `validate_case_request` (`complianceguard/intake.py`) takes tenant and requester from the trusted context, and rejects request bodies that set `tenant_id` or `requested_by`, unsupported controls, or invalid scope (CG-01).
 
 `execute_remediation` and `modify_permissions` are granted to **no** role in the MVP. Import-time assertions enforce two invariants: agents have no decision permissions, and nobody can remediate.
 
@@ -29,6 +31,7 @@ All enforcement described here is deterministic code. It runs independently of t
 - **Read-only tools:** five of the seven MCP tools only read. Connectors are mock and read-only, with at most one real read-only connector if feasible.
 - **Draft writes:** the two write tools create *drafts* only. Each needs an idempotency key and produces an audit ID (`ToolResult` validator).
 - **Untrusted content:** every evidence record and tool result carries `content_trust="untrusted"`. Embedded instructions are never executed, and Phase 4 adds an injection scan and adversarial test documents.
+- **Rules engine (Phase 1):** evidence `summary` text is never read. Structured `attributes` are parsed with strict typed fact models that ignore unknown keys (for example an injected `assessor_override`) and reject wrongly typed values (a string `"true"` is not a boolean), which yields INSUFFICIENT_EVIDENCE rather than a coerced conclusion. Evidence from another tenant or case, or dated after the assessment time, is excluded and named in the trace. Tests: `tests/unit/test_rules_engine.py` and the `mfa-injection-with-gap` dataset family.
 
 ## 4. Approval state transitions
 ```mermaid
@@ -60,6 +63,8 @@ stateDiagram-v2
 - **Secret handling:** `Settings` holds the Langfuse keys as `SecretStr`, and tests confirm they never appear in repr or JSON. Tests never load the real `.env` (`_env_file=None`).
 - **Azure auth:** Microsoft Entra ID (`DefaultAzureCredential`). No Azure keys are stored. The cloud deployment would use managed identity and Key Vault.
 - **Redaction:** `observability/redaction.py` masks Langfuse keys, bearer tokens, JWTs, Azure account keys, private keys and `secret=`/`password=`/`token=` assignments.
+- **Tracing (Phase 1):** `LangfuseTracer` redacts every input, output and metadata payload before it reaches the client. Rules spans carry IDs and outcomes only, never evidence content. A read-back on 2026-12-18 confirmed the stored smoke trace contained no evidence text. The SDK adds its own fields (an SDK scope identifier, `service.name`); `service.name` is to be set explicitly in a later phase.
+- **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage
   - **CI:** gitleaks over the full git history *and* the whole checked-out working tree

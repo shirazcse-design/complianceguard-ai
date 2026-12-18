@@ -11,20 +11,27 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 ## Current implementation status
 | Phase | Scope | Status |
 |---|---|---|
-| **P0** | Foundation: docs, ADRs, schemas, security boundaries, config, offline tests, CI | **Complete, pending review** |
-| P1 | Source verification, synthetic dataset, rules baseline, tracing | Not started |
+| **P0** | Foundation: docs, ADRs, schemas, security boundaries, config, offline tests, CI | **Complete** (PR #1) |
+| **P1** | Source verification, synthetic dataset, rules baseline, tracing | **Complete, pending review** (source text awaits human confirmation) |
 | P2–P10 | ML, RAG, MCP + agent, app + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
 - deterministic authorization, approval state machine, run budgets, hash-chained audit log and redaction (`complianceguard/guardrails/`, `complianceguard/observability/`)
-- leakage-safe split utility (`complianceguard/evals/splits.py`)
+- **source verification:** a manifest of the official NIST publications (SHA-256) and staged requirement and objective text awaiting human confirmation (`data/sources/`, `complianceguard/sources/`)
+- **synthetic UC1 dataset:** 72 scenarios in 36 families, generated deterministically (`complianceguard/datagen/uc1.py`)
+- **deterministic rules engine:** produces evidence sufficiency and proposed findings (`complianceguard/rules/`)
+- **case intake validation** (`complianceguard/intake.py`)
+- **redacting Langfuse tracer** (`complianceguard/observability/tracing.py`)
+- **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
 There is **no agent, RAG, ML, API or UI yet**. See the [roadmap](docs/roadmap.md).
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
+- **Langfuse tracing (Phase 1):** one synthetic rules-engine trace, confirmed received through the Langfuse API, with no evidence text in the payload.
+- **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Agent, ML and RAG quality:** **not yet measured.** Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
 
 ## Architecture overview
@@ -38,7 +45,8 @@ Streamlit UI → FastAPI (auth, trusted request context, separate approval endpo
 
 ## Repository layout
 ```
-complianceguard/   config, schemas, guardrails, observability, evals; app/agents/ml/rag/mcp placeholders
+complianceguard/   config, schemas, guardrails, observability, evals, rules, sources, datagen, intake;
+                   app/agents/ml/rag/mcp placeholders
 tests/unit/        offline tests
 data/              synthetic data and the UC1 control scope
 demo/              demo assets (later)
@@ -69,6 +77,19 @@ pytest -m "not live" -q
 bandit -c pyproject.toml -r complianceguard -q
 ```
 
+### Dataset and rules baseline (offline)
+```bash
+python -m complianceguard.datagen.uc1 --check             # committed dataset matches the generator
+python -m complianceguard.evals.rules_baseline            # development split only
+```
+The locked test split is refused unless you pass `--release-candidate`.
+
+### Source verification (offline, human-gated)
+Review `data/sources/uc1_extracts.json` against the official PDFs listed in `data/sources/manifest.json`, then:
+```bash
+python -m complianceguard.sources.promote --verifier "Your Name" --artifacts-dir data/private/sources
+```
+
 ### Network checks (free, no credentials)
 ```bash
 pip-audit --skip-editable      # queries vulnerability databases
@@ -80,6 +101,7 @@ python -m pip install -c requirements/constraints.txt -e ".[azure,observability]
 az login                        # Microsoft Entra ID; no API keys
 python scripts/test_foundry.py  # 3 small Foundry requests
 python scripts/test_langfuse.py
+python scripts/phase1_trace_smoke.py   # one redacted synthetic rules trace; Langfuse only, no model calls
 ```
 
 ## Security principles

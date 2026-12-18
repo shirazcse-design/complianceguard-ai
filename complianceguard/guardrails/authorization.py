@@ -27,6 +27,7 @@ class Role(StrEnum):
 
 
 class Action(StrEnum):
+    CREATE_CASE = "create_case"
     READ_CONTROLS = "read_controls"
     READ_EVIDENCE = "read_evidence"
     READ_SYSTEM_CONFIG = "read_system_config"
@@ -45,7 +46,9 @@ class Action(StrEnum):
 
 
 # Tenant-wide actions; every other action requires an authorized case.
-TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset({Action.READ_CONTROLS, Action.READ_AUDIT_LOG})
+TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
+    {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG}
+)
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
     {
@@ -70,7 +73,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
     Role.AGENT_SERVICE: _READS | _DRAFTS | {Action.SUBMIT_FOR_REVIEW},
     Role.COMPLIANCE_ANALYST: _READS
     | _DRAFTS
-    | {Action.SUBMIT_FOR_REVIEW, Action.RETURN_FOR_REWORK},
+    | {Action.CREATE_CASE, Action.SUBMIT_FOR_REVIEW, Action.RETURN_FOR_REWORK},
     Role.CONTROL_OWNER: _READS
     | {
         Action.APPROVE_FINDING,

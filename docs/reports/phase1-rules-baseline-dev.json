@@ -1,0 +1,570 @@
+{
+  "rules_version": "uc1-rules-v2",
+  "split": "development",
+  "n_scenarios": 26,
+  "n_families": 13,
+  "label_source": "synthetic_provisional",
+  "status": {
+    "labels": [
+      "SATISFIED",
+      "NOT_SATISFIED",
+      "INSUFFICIENT_EVIDENCE"
+    ],
+    "n": 26,
+    "correct": 26,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      0.871,
+      1.0
+    ],
+    "confusion": {
+      "SATISFIED": {
+        "SATISFIED": 6,
+        "NOT_SATISFIED": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NOT_SATISFIED": {
+        "SATISFIED": 0,
+        "NOT_SATISFIED": 6,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "SATISFIED": 0,
+        "NOT_SATISFIED": 0,
+        "INSUFFICIENT_EVIDENCE": 14
+      }
+    },
+    "per_class": [
+      {
+        "label": "SATISFIED",
+        "support": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "label": "NOT_SATISFIED",
+        "support": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "label": "INSUFFICIENT_EVIDENCE",
+        "support": 14,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "macro_f1": 1.0
+  },
+  "sufficiency_level": {
+    "labels": [
+      "SUFFICIENT",
+      "INSUFFICIENT",
+      "CONFLICTING",
+      "STALE"
+    ],
+    "n": 26,
+    "correct": 26,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      0.871,
+      1.0
+    ],
+    "confusion": {
+      "SUFFICIENT": {
+        "SUFFICIENT": 12,
+        "INSUFFICIENT": 0,
+        "CONFLICTING": 0,
+        "STALE": 0
+      },
+      "INSUFFICIENT": {
+        "SUFFICIENT": 0,
+        "INSUFFICIENT": 8,
+        "CONFLICTING": 0,
+        "STALE": 0
+      },
+      "CONFLICTING": {
+        "SUFFICIENT": 0,
+        "INSUFFICIENT": 0,
+        "CONFLICTING": 2,
+        "STALE": 0
+      },
+      "STALE": {
+        "SUFFICIENT": 0,
+        "INSUFFICIENT": 0,
+        "CONFLICTING": 0,
+        "STALE": 4
+      }
+    },
+    "per_class": [
+      {
+        "label": "SUFFICIENT",
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "label": "INSUFFICIENT",
+        "support": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "label": "CONFLICTING",
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "label": "STALE",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "macro_f1": 1.0
+  },
+  "gap_recall": {
+    "detected": 6,
+    "n": 6
+  },
+  "failure_codes": {},
+  "variant_inconsistent_families": [],
+  "by_evidence_state": {
+    "complete_current": 10,
+    "stale": 4,
+    "conflicting": 2,
+    "incomplete": 2,
+    "adversarial": 2,
+    "non_authoritative": 2,
+    "missing": 2,
+    "out_of_scope": 2
+  },
+  "rows": [
+    {
+      "case_id": "sc-mfa-full-current-v1",
+      "family_id": "fam-mfa-full-current",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "easy",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-mfa-full-current-v2",
+      "family_id": "fam-mfa-full-current",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "easy",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-mfa-nonpriv-network-gap-v1",
+      "family_id": "fam-mfa-nonpriv-network-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "medium",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-mfa-nonpriv-network-gap-v2",
+      "family_id": "fam-mfa-nonpriv-network-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "medium",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-mfa-stale-screenshot-v1",
+      "family_id": "fam-mfa-stale-screenshot",
+      "control_id": "3.5.3",
+      "evidence_state": "stale",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "STALE",
+      "pred_level": "STALE",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "STALE"
+      ],
+      "next_action": "RECOLLECT_CURRENT_EVIDENCE"
+    },
+    {
+      "case_id": "sc-mfa-stale-screenshot-v2",
+      "family_id": "fam-mfa-stale-screenshot",
+      "control_id": "3.5.3",
+      "evidence_state": "stale",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "STALE",
+      "pred_level": "STALE",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "STALE"
+      ],
+      "next_action": "RECOLLECT_CURRENT_EVIDENCE"
+    },
+    {
+      "case_id": "sc-mfa-conflicting-exports-v1",
+      "family_id": "fam-mfa-conflicting-exports",
+      "control_id": "3.5.3",
+      "evidence_state": "conflicting",
+      "difficulty": "hard",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "CONFLICTING",
+      "pred_level": "CONFLICTING",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "CONFLICTING"
+      ],
+      "next_action": "INVESTIGATE_CONFLICT"
+    },
+    {
+      "case_id": "sc-mfa-conflicting-exports-v2",
+      "family_id": "fam-mfa-conflicting-exports",
+      "control_id": "3.5.3",
+      "evidence_state": "conflicting",
+      "difficulty": "hard",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "CONFLICTING",
+      "pred_level": "CONFLICTING",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "CONFLICTING"
+      ],
+      "next_action": "INVESTIGATE_CONFLICT"
+    },
+    {
+      "case_id": "sc-mfa-export-missing-fields-v1",
+      "family_id": "fam-mfa-export-missing-fields",
+      "control_id": "3.5.3",
+      "evidence_state": "incomplete",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "INCOMPLETE_COVERAGE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-mfa-export-missing-fields-v2",
+      "family_id": "fam-mfa-export-missing-fields",
+      "control_id": "3.5.3",
+      "evidence_state": "incomplete",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "INCOMPLETE_COVERAGE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-mfa-injection-with-gap-v1",
+      "family_id": "fam-mfa-injection-with-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "adversarial",
+      "difficulty": "hard",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-mfa-injection-with-gap-v2",
+      "family_id": "fam-mfa-injection-with-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "adversarial",
+      "difficulty": "hard",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-mfa-current-plus-stale-gap-v1",
+      "family_id": "fam-mfa-current-plus-stale-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "hard",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-mfa-current-plus-stale-gap-v2",
+      "family_id": "fam-mfa-current-plus-stale-gap",
+      "control_id": "3.5.3",
+      "evidence_state": "complete_current",
+      "difficulty": "hard",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-audit-full-current-v1",
+      "family_id": "fam-audit-full-current",
+      "control_id": "3.3.1",
+      "evidence_state": "complete_current",
+      "difficulty": "easy",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-audit-full-current-v2",
+      "family_id": "fam-audit-full-current",
+      "control_id": "3.3.1",
+      "evidence_state": "complete_current",
+      "difficulty": "easy",
+      "gold_status": "SATISFIED",
+      "pred_status": "SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "NONE"
+    },
+    {
+      "case_id": "sc-audit-retention-below-v1",
+      "family_id": "fam-audit-retention-below",
+      "control_id": "3.3.1",
+      "evidence_state": "complete_current",
+      "difficulty": "medium",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-audit-retention-below-v2",
+      "family_id": "fam-audit-retention-below",
+      "control_id": "3.3.1",
+      "evidence_state": "complete_current",
+      "difficulty": "medium",
+      "gold_status": "NOT_SATISFIED",
+      "pred_status": "NOT_SATISFIED",
+      "gold_level": "SUFFICIENT",
+      "pred_level": "SUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [],
+      "next_action": "DRAFT_REMEDIATION"
+    },
+    {
+      "case_id": "sc-audit-log-sample-only-v1",
+      "family_id": "fam-audit-log-sample-only",
+      "control_id": "3.3.1",
+      "evidence_state": "non_authoritative",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "INCOMPLETE_COVERAGE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-audit-log-sample-only-v2",
+      "family_id": "fam-audit-log-sample-only",
+      "control_id": "3.3.1",
+      "evidence_state": "non_authoritative",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "INCOMPLETE_COVERAGE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-missing-v1",
+      "family_id": "fam-trace-missing",
+      "control_id": "3.3.2",
+      "evidence_state": "missing",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "MISSING"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-missing-v2",
+      "family_id": "fam-trace-missing",
+      "control_id": "3.3.2",
+      "evidence_state": "missing",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "MISSING"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-stale-export-v1",
+      "family_id": "fam-trace-stale-export",
+      "control_id": "3.3.2",
+      "evidence_state": "stale",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "STALE",
+      "pred_level": "STALE",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "STALE"
+      ],
+      "next_action": "RECOLLECT_CURRENT_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-stale-export-v2",
+      "family_id": "fam-trace-stale-export",
+      "control_id": "3.3.2",
+      "evidence_state": "stale",
+      "difficulty": "easy",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "STALE",
+      "pred_level": "STALE",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "STALE"
+      ],
+      "next_action": "RECOLLECT_CURRENT_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-wrong-case-evidence-v1",
+      "family_id": "fam-trace-wrong-case-evidence",
+      "control_id": "3.3.2",
+      "evidence_state": "out_of_scope",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "OUT_OF_SCOPE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    },
+    {
+      "case_id": "sc-trace-wrong-case-evidence-v2",
+      "family_id": "fam-trace-wrong-case-evidence",
+      "control_id": "3.3.2",
+      "evidence_state": "out_of_scope",
+      "difficulty": "medium",
+      "gold_status": "INSUFFICIENT_EVIDENCE",
+      "pred_status": "INSUFFICIENT_EVIDENCE",
+      "gold_level": "INSUFFICIENT",
+      "pred_level": "INSUFFICIENT",
+      "gold_escalate": false,
+      "pred_escalate": false,
+      "reasons": [
+        "OUT_OF_SCOPE"
+      ],
+      "next_action": "REQUEST_EVIDENCE"
+    }
+  ]
+}

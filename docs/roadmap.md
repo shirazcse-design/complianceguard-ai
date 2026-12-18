@@ -8,8 +8,8 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 
 | Phase | Release | Est. hours | Status |
 |---|---|---|---|
-| P0 Foundation | — | 4–6 | **Complete, pending review** |
-| P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | Planned |
+| P0 Foundation | — | 4–6 | **Complete** (PR #1, awaiting merge) |
+| P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | **Complete, pending review**; source text awaits human confirmation |
 | P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | Planned |
 | P3 RAG and retrieval benchmark | v0.2 | 4–6 | Planned |
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | Planned |
@@ -57,6 +57,17 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - a rules baseline report exists, with sample sizes
   - one traced run is visible in Langfuse
 - **Dependencies:** P0, and a human verifier for the sources.
+- **Outcome (2026-12-18):**
+  - **Sources:** the manifest records both NIST PDFs (SHA-256; both withdrawn by NIST on 2024-05-14 and superseded by Rev. 3). 15 extracts (3 requirements, 12 objectives) are staged as `AWAITING_HUMAN_CONFIRMATION`. Promoting them is a single command once a human confirms.
+  - **Dataset:** `uc1-synth-v1` has 72 scenarios in 36 families, split 26 development / 20 calibration / 26 locked test, with no family leakage.
+  - **Rules engine:** `uc1-rules-v2`, with intake validation (CG-01) and the redacting Langfuse tracer.
+  - **A→M→I:** reviewing rule traces with targeted probes found 4 defects in v1, all fixed in v2. The development split scores 26/26 for both v1 and v2. See `docs/reports/phase1-analyze-measure-improve.md`.
+  - **Langfuse:** one smoke trace was confirmed received through the API, with the content check showing no evidence text.
+  - **Acceptance criteria:**
+    - "Text VERIFIED or explicitly pending": *met as pending*.
+    - "No family leakage": *met*.
+    - "Rules baseline report with sample sizes": *met*.
+    - "One traced run in Langfuse": *met*.
 
 ## P2 — Supervised ML baseline (v0.1; CG-B03)
 - **Deliverables:**

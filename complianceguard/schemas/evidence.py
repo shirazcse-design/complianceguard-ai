@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -42,6 +42,9 @@ class EvidenceRecord(StrictModel):
     valid_until: datetime | None = None
     content_sha256: Sha256Hex
     summary: str = Field(max_length=2000)
+    # Structured facts parsed from the artifact (e.g. a configuration export). Untrusted data;
+    # the rules engine validates them against typed fact models before use.
+    attributes: dict[str, Any] = {}
     provenance: EvidenceProvenance
     content_trust: Literal["untrusted"] = "untrusted"
     is_synthetic: Literal[True] = True

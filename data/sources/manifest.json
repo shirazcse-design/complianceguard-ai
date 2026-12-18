@@ -1,0 +1,50 @@
+{
+  "manifest_version": 1,
+  "sources": [
+    {
+      "source_id": "nist-sp-800-171r2",
+      "series_number": "NIST SP 800-171r2",
+      "document_title": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+      "publisher": "NIST",
+      "version": "Revision 2",
+      "publication_date": "February 2020",
+      "includes_updates_as_of": "January 28, 2021",
+      "canonical_uri": "https://doi.org/10.6028/NIST.SP.800-171r2",
+      "download_uri": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
+      "retrieved_at": "2026-12-18T06:56:29Z",
+      "sha256": "298bdbfcf6a4890a564b225c893230a0b32b2e69e3b98dd898aaeb1d544c5e12",
+      "size_bytes": 1539170,
+      "media_type": "application/pdf",
+      "publisher_status": "WITHDRAWN",
+      "withdrawal_date": "May 14, 2024",
+      "superseded_by": "NIST SP 800-171r3 (https://doi.org/10.6028/NIST.SP.800-171r3)",
+      "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement/objective text is quoted with attribution.",
+      "local_filename": "NIST.SP.800-171r2.pdf"
+    },
+    {
+      "source_id": "nist-sp-800-171a",
+      "series_number": "NIST SP 800-171A",
+      "document_title": "Assessing Security Requirements for Controlled Unclassified Information",
+      "publisher": "NIST",
+      "version": "Original (June 2018)",
+      "publication_date": "June 2018",
+      "includes_updates_as_of": null,
+      "canonical_uri": "https://doi.org/10.6028/NIST.SP.800-171A",
+      "download_uri": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171A.pdf",
+      "retrieved_at": "2026-12-18T06:56:29Z",
+      "sha256": "21bf3acc43f4284f723639b82eb71e3ce597fa3610f7e9dcf5e8484e22bc0f71",
+      "size_bytes": 1233537,
+      "media_type": "application/pdf",
+      "publisher_status": "WITHDRAWN",
+      "withdrawal_date": "May 14, 2024",
+      "superseded_by": "NIST SP 800-171Ar3 (https://doi.org/10.6028/NIST.SP.800-171Ar3)",
+      "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement/objective text is quoted with attribution.",
+      "local_filename": "NIST.SP.800-171A.pdf"
+    }
+  ],
+  "applicability_notes": [
+    "Both NIST publications carry a NIST withdrawal notice (withdrawn May 14, 2024; superseded by Rev. 3 / 171Ar3), read from page 1 of each downloaded PDF.",
+    "The PRD pins CMMC Level 2 / NIST SP 800-171 Rev. 2. Whether Rev. 2 remains the applicable CMMC L2 assessment baseline must be confirmed by a human against the official CMMC program sources (32 CFR Part 170 / DoD CIO) before release claims. Open decision.",
+    "CMMC Level 2 Assessment Guide text is deferred to Phase 8 (UC3); it is not yet in this manifest."
+  ]
+}
