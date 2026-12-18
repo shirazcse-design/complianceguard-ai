@@ -27,6 +27,11 @@
     - Foundry stores model responses for `previous_response_id` chaining; acceptable for synthetic data only.
     - The agent may disagree with the rules but can't change the status.
     - The harness fallback validates only the evidence the agent collected, with no hidden extra reads.
+14. **Phase 5:**
+    - Control owners may request and run assessments of their own controls.
+    - Human users are authorized for every case in their tenant (no per-case assignment yet).
+    - API runs are synchronous and scripted.
+    - SQLite is single-process.
 
 ## Open decisions (PRD §21 and Phase 0)
 | Decision | Status | Needed by |
@@ -37,11 +42,11 @@
 | Human labeling capacity (number of reviewers, hours) | Open | P1/P6 |
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
 | Structured store (SQLite vs Postgres) | Proposed SQLite locally | P5 |
-| Auth for the demo (local stub vs Entra ID app registration) | Open | P5 |
+| Auth for the demo (local stub vs Entra ID app registration) | **Decided (Phase 5):** signed local dev tokens; Entra ID before any hosted deployment | — |
 | Cloud region, retention period (trace retention proposed at 30 days) | Open | P9 |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
-| Segregation of duties (whether the submitter may also review) | Open | P5 |
+| Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |
 
 ## Results ledger: proposed vs measured
 

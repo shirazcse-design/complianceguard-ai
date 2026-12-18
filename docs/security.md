@@ -15,11 +15,11 @@ All enforcement described here is deterministic code. It runs independently of t
 - **Negative tests** cover cross-tenant access, cross-case access within the same tenant, scope injected through model arguments, and invalid arguments.
 
 ## 2. Permissions
-| Role | Create case | Reads | Drafts | Submit | Approve/Reject/Override | Return for rework | Audit log |
+| Role | Create case / run | Reads | Drafts | Submit | Approve/Reject/Override | Return for rework | Audit log |
 |---|---|---|---|---|---|---|---|
 | agent_service | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | compliance_analyst | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
-| control_owner | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ |
+| control_owner | ✓ (Phase 5) | ✓ | ✗ | ✗ | ✓ **except on cases they requested or ran** | ✓ | ✗ |
 | grc_leader | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | auditor | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
 
@@ -79,6 +79,13 @@ stateDiagram-v2
   - **Faults** are per session, so they can't leak between runs.
   - **Model responses** are stored in the Foundry project through `previous_response_id`; acceptable for synthetic data only (ADR-0012).
   - **Trace redaction v2** keeps numeric usage metrics visible and still redacts string, container and numeric secrets.
+- **Application (Phase 5):**
+  - **Tokens:** signed dev-only tokens (HMAC-SHA256, 1 h). The signer refuses to start outside development or test, or with a secret under 32 characters. Identity comes only from the verified token.
+  - **Isolation:** other tenants get 404. Request bodies with identity fields are rejected.
+  - **Review path:** the review endpoint is the only state-changing path, proven by a state-diff test.
+  - **Segregation of duties:** whoever requested or ran a case can't decide it.
+  - **Storage:** SQLite with parameterized queries. The audit table is append-only, and a tampered audit database refuses to load.
+  - **Secret handling:** the dev secret goes into the user's own `.env` with an append-only command; `.env` is never overwritten or read by tooling.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage

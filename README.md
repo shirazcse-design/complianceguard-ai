@@ -16,7 +16,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P2** | ML baseline: evidence categorization (keyword vs TF-IDF LR), rules → ML triage, regression spike | **Complete, pending review** (LLM arm stubbed, no paid calls) |
 | **P3** | RAG: approved-only ingestion, NumPy vector store, chunking × retriever benchmark, no-substitution grounding gate | **Complete, pending review** |
 | **P4** | MCP server (7 typed tools), single-agent harness, prompt contract, agent evaluation, capped live run | **Complete, pending review** |
-| P5–P10 | App + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
+| **P5** | FastAPI (signed dev auth, separate review endpoint, segregation of duties), SQLite persistence, Streamlit review UI | **Complete, pending review** |
+| P6–P10 | Evals, experiments, UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -28,6 +29,10 @@ What exists now:
 - **redacting Langfuse tracer** (`complianceguard/observability/tracing.py`)
 - **evidence categorization:** keyword rules, a TF-IDF logistic-regression model and an offline-tested LLM slot, plus a rules → ML triage step that never changes a finding's status (`complianceguard/ml/`)
 - **remediation-days regression spike** (`complianceguard/ml/regression.py`)
+- **Application** (`complianceguard/app/`):
+  - FastAPI with signed dev-only tokens and a separate review endpoint
+  - segregation of duties, and SQLite persistence with an append-only, verified audit log
+  - a Streamlit review UI
 - **MCP server and agent** (`complianceguard/mcp/`, `complianceguard/agents/`):
   - 7 typed tools: trusted scope, deny-by-default, rules own the status, no approval tool
   - the state-machine harness with PRD budgets and safe completion
@@ -40,7 +45,7 @@ What exists now:
 - **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
-There is **no API or UI yet** (Phase 5). See the [roadmap](docs/roadmap.md).
+A local demo API and review UI exist (Phase 5); there is no hosted deployment. See the [roadmap](docs/roadmap.md).
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
@@ -79,7 +84,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 
 # Install with pinned versions (needs network access to PyPI)
-python -m pip install -c requirements/constraints.txt -e ".[dev,ml,mcp]"
+python -m pip install -c requirements/constraints.txt -e ".[dev,ml,mcp,app]"
 
 # Create a local .env ONLY if one does not already exist (never overwrite it)
 [ -f .env ] || cp .env.example .env
@@ -107,6 +112,21 @@ python -m complianceguard.datagen.remediation --check
 python -m complianceguard.evals.ml_categorization   # dev CV + one calibration evaluation
 python -m complianceguard.ml.regression             # remediation-days spike
 ```
+
+### Local demo app (offline, no cost)
+First add a dev-auth secret to your **existing** `.env`. This appends one line and never overwrites the file:
+```bash
+grep -q '^CG_DEV_AUTH_SECRET=' .env || echo "CG_DEV_AUTH_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" >> .env
+uvicorn complianceguard.app.api:app --port 8000       # API (seeds demo cases; docs at /docs)
+streamlit run complianceguard/app/ui.py               # review UI (second terminal)
+```
+Demo users:
+- **Analysts:** Ana and Raj
+- **Control owners:** Omar and Olga
+- **Read-only:** Ada (auditor) and Gil (GRC leader)
+- **Another tenant:** Vic (Vega)
+
+Segregation of duties: whoever requested or ran a case can't approve it.
 
 ### Agent evaluation
 ```bash

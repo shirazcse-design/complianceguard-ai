@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr | None = None
     langfuse_base_url: str | None = None
 
+    # Phase 5 application (local demo). The dev-auth secret signs local demo tokens; the app
+    # refuses to start without it or outside development/test.
+    cg_dev_auth_secret: SecretStr | None = None
+    cg_app_db_path: str = "data/private/app.db"
+    cg_api_base_url: str = "http://127.0.0.1:8000"
+
     def missing_live_keys(self) -> list[str]:
         """Names (never values) of live-connectivity settings that are unset."""
         return [key for key in LIVE_REQUIRED_KEYS if getattr(self, key.lower()) in (None, "")]

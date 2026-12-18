@@ -50,7 +50,7 @@ def test_unknown_system_rejected():
         validate_case_request(REQUEST, _analyst(), known_systems=frozenset({"sys-other"}))
 
 
-@pytest.mark.parametrize("role", [Role.AGENT_SERVICE, Role.AUDITOR, Role.CONTROL_OWNER])
+@pytest.mark.parametrize("role", [Role.AGENT_SERVICE, Role.AUDITOR, Role.GRC_LEADER])
 def test_only_authorized_roles_create_cases(role):
     with pytest.raises(IntakeError, match="not authorized"):
         validate_case_request(REQUEST, context(principal(role), case_id=None))

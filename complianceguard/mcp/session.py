@@ -13,6 +13,7 @@ from complianceguard.datagen.policies import load_policies
 from complianceguard.evals.dataset import REPO_ROOT, load_evidence, load_policy
 from complianceguard.guardrails.authorization import Principal, RequestContext, Role
 from complianceguard.mcp.tools import RunSession, ToolBackends
+from complianceguard.observability.audit import AuditLog
 from complianceguard.rag.corpus import chunk_documents, ingest
 from complianceguard.rag.models import Chunk
 from complianceguard.schemas.tools import ToolName, ToolStatus
@@ -63,10 +64,14 @@ def make_session(
     as_of: datetime,
     faults: dict[ToolName, ToolStatus] | None = None,
     backends: ToolBackends | None = None,
+    audit: AuditLog | None = None,
+    run_tag: str = "r1",
 ) -> RunSession:
     return RunSession(
         context=agent_context(tenant_id, case_id),
         as_of=as_of,
         backends=backends or build_backends(),
         faults=dict(faults or {}),
+        audit=audit if audit is not None else AuditLog(),
+        run_tag=run_tag,
     )

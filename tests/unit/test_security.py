@@ -338,3 +338,46 @@ def test_string_and_container_secrets_under_sensitive_keys_are_still_redacted():
     assert out["token"] == REDACTED and out["credentials"] == REDACTED
     assert out["api_keys"] == REDACTED
     assert out["secret"] == REDACTED and out["password"] == REDACTED  # numeric secrets
+
+
+# --- Phase 5: segregation of duties and persisted audit reload ----------------------------------
+
+
+@pytest.mark.parametrize(
+    "action", [ReviewAction.APPROVE, ReviewAction.REJECT, ReviewAction.OVERRIDE]
+)
+def test_segregation_of_duties_blocks_decisions_on_own_case(audit_log, action):
+    owner = principal(Role.CONTROL_OWNER, pid="owner-1")
+    with pytest.raises(AuthorizationError, match="segregation of duties"):
+        apply_review_action(
+            _record(ReviewState.PENDING_REVIEW), action, context(owner), audit_log,
+            comment="c", override_status=FindingStatus.NOT_SATISFIED
+            if action is ReviewAction.OVERRIDE else None,
+            conflicted_principal_ids=frozenset({"owner-1"}),
+        )  # fmt: skip
+    assert audit_log.events[-1].outcome is AuditOutcome.DENIED
+
+
+def test_segregation_of_duties_allows_return_for_rework(audit_log):
+    owner = principal(Role.CONTROL_OWNER, pid="owner-1")
+    back = apply_review_action(
+        _record(ReviewState.PENDING_REVIEW), ReviewAction.RETURN_FOR_REWORK, context(owner),
+        audit_log, conflicted_principal_ids=frozenset({"owner-1"}),
+    )  # fmt: skip
+    assert back.state is ReviewState.DRAFT
+
+
+def test_audit_log_reload_verifies_chain(audit_log):
+    from complianceguard.observability.audit import AuditLog
+
+    _populate(audit_log)
+    persisted = []
+    reloaded = AuditLog.from_events(audit_log.events, sink=persisted.append)
+    reloaded.append(tenant_id=TENANT, case_id=CASE, actor_id="u", actor_role="r", action="x",
+                    outcome=AuditOutcome.SUCCEEDED)  # fmt: skip
+    reloaded.verify()
+    assert len(persisted) == 1 and persisted[0].sequence == 3
+    broken = list(audit_log.events)
+    broken[0] = broken[0].model_copy(update={"actor_id": "tampered"})
+    with pytest.raises(AuditIntegrityError):
+        AuditLog.from_events(broken)

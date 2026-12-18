@@ -128,6 +128,8 @@ class RunSession:
     audit: AuditLog = field(default_factory=AuditLog)
     # Injected tool faults for this run only (never on shared backends, so they can't leak).
     faults: dict[ToolName, ToolStatus] = field(default_factory=dict)
+    # Distinguishes repeated runs of one case so draft IDs never collide across runs.
+    run_tag: str = "r1"
     collected: dict[str, EvidenceRecord] = field(default_factory=dict)
     retrieved_chunks: dict[str, Chunk] = field(default_factory=dict)
     evaluations: dict[str, RuleEvaluation] = field(default_factory=dict)
@@ -304,7 +306,7 @@ def create_assessment_draft(
     if finding.sufficiency.reasons and finding.status is FindingStatus.INSUFFICIENT_EVIDENCE:
         attention.append(f"insufficient evidence: {finding.gap_description}")
     draft = AssessmentDraft(
-        draft_id=f"draft-{s.case_id}-{args.control_id}-{len(s.drafts) + 1}",
+        draft_id=f"draft-{s.case_id}-{args.control_id}-{s.run_tag}-{len(s.drafts) + 1}",
         idempotency_key=args.idempotency_key,
         finding=finding,
         narrative=redact(args.narrative),
@@ -344,7 +346,9 @@ def _create_remediation_draft(s: RunSession, call: ScopedToolCall) -> dict[str, 
     existing = s.remediation_drafts.get(args.idempotency_key)
     if existing is None:
         existing = RemediationDraft(
-            draft_id=f"rem-{s.case_id}-{args.control_id}-{len(s.remediation_drafts) + 1}",
+            draft_id=(
+                f"rem-{s.case_id}-{args.control_id}-{s.run_tag}-{len(s.remediation_drafts) + 1}"
+            ),
             idempotency_key=args.idempotency_key,
             control_id=args.control_id,
             finding_id=finding.finding_id,

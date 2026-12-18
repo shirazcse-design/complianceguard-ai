@@ -7,7 +7,9 @@
 
 Transitions are enforced in code. APPROVE/REJECT/OVERRIDE/RETURN_FOR_REWORK require a human
 principal with the matching permission; agents can at most SUBMIT. Reviewer identity comes
-from the trusted RequestContext. Every attempt, allowed or denied, is audit logged.
+from the trusted RequestContext. Segregation of duties (Phase 5): principals who requested or
+ran the case (`conflicted_principal_ids`) cannot APPROVE, REJECT or OVERRIDE its findings.
+Every attempt, allowed or denied, is audit logged.
 """
 
 from __future__ import annotations
@@ -41,6 +43,10 @@ ACTION_PERMISSIONS: dict[ReviewAction, Action] = {
     ReviewAction.RETURN_FOR_REWORK: Action.RETURN_FOR_REWORK,
 }
 
+DECISION_ACTIONS: frozenset[ReviewAction] = frozenset(
+    {ReviewAction.APPROVE, ReviewAction.REJECT, ReviewAction.OVERRIDE}
+)
+
 HUMAN_ONLY_ACTIONS: frozenset[ReviewAction] = frozenset(
     {
         ReviewAction.APPROVE,
@@ -63,6 +69,7 @@ def apply_review_action(
     *,
     comment: str | None = None,
     override_status: FindingStatus | None = None,
+    conflicted_principal_ids: frozenset[str] = frozenset(),
 ) -> ApprovalRecord:
     """Return a new record after a permitted transition; raise on any violation."""
     principal = context.principal
@@ -95,6 +102,12 @@ def apply_review_action(
     if action in HUMAN_ONLY_ACTIONS and not principal.is_human:
         deny("human-only action attempted by non-human principal")
         raise AuthorizationError(AuthorizationDecision(False, "human approval required"))
+
+    if action in DECISION_ACTIONS and principal.principal_id in conflicted_principal_ids:
+        deny("segregation of duties: reviewer requested or ran this case")
+        raise AuthorizationError(
+            AuthorizationDecision(False, "segregation of duties: cannot review own case")
+        )
 
     to_state = TRANSITIONS.get((record.state, action))
     if to_state is None:
