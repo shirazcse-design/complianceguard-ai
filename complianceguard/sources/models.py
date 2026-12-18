@@ -33,7 +33,9 @@ class SourceArtifact(StrictModel):
     retrieved_at: datetime
     sha256: Sha256Hex
     size_bytes: int = Field(gt=0)
-    media_type: Literal["application/pdf"]
+    media_type: Literal[
+        "application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ]
     publisher_status: PublisherStatus
     withdrawal_date: str | None = None
     superseded_by: str | None = None

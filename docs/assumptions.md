@@ -41,6 +41,7 @@
 | Whether matching outcomes with different account totals across two exports count as a conflict | Open | P2 |
 | `RETENTION_POLICY_MISMATCH`: should 3.3.1[f] also require defined retention ≥ the tenant policy minimum (Orion 365 d vs system 180 d)? | **Open (Phase 6)** | Before release claims |
 | Human labels for judge alignment (22 items) | **Open:** repo owner | Before any judge gates a release |
+| Confirm the 21 staged Rev. 2 → Rev. 3 change-analysis rows; decide on 3.5.2 (label vs summary) and the FPD reference | **Open (Phase 8)** | Before UC3 results are cited |
 | ADR-0015: large + optimized (D) vs small + optimized (C) as default | **Open:** needs verified per-call prices against ≤ $0.15/case | Before release |
 | Human labeling capacity (number of reviewers, hours) | Open | P1/P6 |
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
@@ -124,6 +125,14 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Run p95: large + optimized (D) / small + optimized (C) | 11.4 s / 45.8 s | One session, not interleaved |
 | Tokens per success | 8,203 (F) to 10,839 (B) | Prices not verified |
 | Usage | Agents 139 calls / 337,777 tokens; judges 108 / 86,123 | Within caps |
+
+### C7. UC3 mapping (Phase 8, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Change category: rules / embeddings / LLM | 15/20 / 17/20 / 18/20 | NIST gold (staged); 2 examples each of minor and no-significant change |
+| Overlap (conservative derivation): rules / embeddings / LLM | 18/20 / 19/20 / 20/20 | Only no-significant change counts as FULL |
+| Withdrawn-target retrieval, note hidden | 3/3 for every method | 3 stated targets |
+| Usage | 1 embedding request (2,019 tokens); 25 LLM calls (10,186 tokens) | Prices not verified |
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

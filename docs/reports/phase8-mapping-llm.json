@@ -1,0 +1,336 @@
+{
+  "prompt_version": "r2r3-classify-v1",
+  "target_prompt_version": "r2r3-target-v1",
+  "classification": [
+    {
+      "r2_id": "3.3.1",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.94,
+      "rationale": "Revision 3 shifts from the broad outcome of creating and retaining audit logs to specific foundational tasks requiring organizations to define, review, and update logged event types, adding substantial implementation detail.",
+      "cited_r2": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",
+      "cited_r3": "Specify the following event types selected for logging within the system: [Assignment: organization-defined event types].",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.2",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.99,
+      "rationale": "The Rev. 3 requirement shifts from the general outcome of uniquely tracing user actions for accountability to specifying detailed mandatory audit record content elements, substantially changing and expanding the requirement.",
+      "cited_r2": "uniquely traced to those users, so they can be held accountable for their actions",
+      "cited_r3": "Include the following content in audit records",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.3",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.99,
+      "rationale": "The Rev. 3 requirement replaces reviewing and updating logged events with generating and retaining audit records, changing both the required activities and the outcome substantially.",
+      "cited_r2": "Review and update logged events.",
+      "cited_r3": "Generate audit records for the selected event types and audit record content specified in 03.03.01 and 03.03.02.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.4",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.95,
+      "rationale": "Revision 3 adds specific timing and required follow-on actions beyond merely alerting on failure, expanding the foundational tasks needed to achieve the requirement outcome.",
+      "cited_r2": "Alert in the event of an audit logging process failure.",
+      "cited_r3": "a. Alert organizational personnel or roles within [Assignment: organization-defined time period] in the event of an audit logging process failure.\nb. Take the following additional actions: [Assignment: organization-defined additional actions].",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.5",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.92,
+      "rationale": "Revision 3 expands the requirement from correlating review, analysis, and reporting processes for investigation/response into specific tasks to review/analyze at a defined frequency, report findings, and correlate records across repositories for organization-wide awareness.",
+      "cited_r2": "Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity.",
+      "cited_r3": "Analyze and correlate audit records across different repositories to gain organization-wide situational awareness.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.6",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.97,
+      "rationale": "Revision 3 adds substantive implementation detail and a new preservation requirement beyond the on-demand analysis/reporting outcome in Revision 2.",
+      "cited_r2": "Provide audit record reduction and report generation to support on-demand analysis and reporting.",
+      "cited_r3": "Implement an audit record reduction and report generation capability that supports audit record review, analysis, reporting requirements, and after-the-fact investigations of incidents. b. Preserve the original content and time ordering of audit records.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.7",
+      "method": "llm",
+      "change": "MINOR_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.84,
+      "rationale": "The Rev. 3 requirement preserves the same core outcome of generating audit-record time stamps from internal system clocks, while adding limited specificity about time granularity and acceptable UTC/local offset formatting and omitting the Rev. 2 synchronization-to-authoritative-source wording.",
+      "cited_r2": "compares and synchronizes internal system clocks with an authoritative source to generate time stamps for audit records",
+      "cited_r3": "Use internal system clocks to generate time stamps for audit records.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.8",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.97,
+      "rationale": "Revision 3 retains the original protection requirement and adds a new requirement to restrict management of audit logging functionality to a subset of privileged users or roles, expanding the foundational tasks needed to achieve the outcome.",
+      "cited_r2": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion.",
+      "cited_r3": "b. Authorize access to management of audit logging functionality to only a subset of privileged users or roles.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.3.9",
+      "method": "llm",
+      "change": "WITHDRAWN",
+      "overlap": "NONE",
+      "target_r3_ids": [
+        "03.03.08"
+      ],
+      "confidence": 1.0,
+      "rationale": "The Revision 3 entry explicitly states that this requirement was withdrawn and incorporated into another requirement.",
+      "cited_r2": "Limit management of audit logging functionality to a subset of privileged users.",
+      "cited_r3": "Incorporated into 03.03.08.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.1",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.98,
+      "rationale": "Revision 3 expands the requirement from identification of users, processes, and devices to unique identification and authentication, associating identities to user processes, and adding re-authentication under defined circumstances.",
+      "cited_r2": "Identify system users, processes acting on behalf of users, and devices.",
+      "cited_r3": "Uniquely identify and authenticate system users, and associate that unique identification with processes acting on behalf of those users.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.2",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.95,
+      "rationale": "Revision 3 narrows the requirement from users, processes, or devices generally to uniquely identifying and authenticating organization-defined devices before establishing a system connection, adding specificity and changing the outcome scope.",
+      "cited_r2": "Authenticate (or verify) the identities of users, processes, or devices, as a prerequisite to allowing access to organizational systems.",
+      "cited_r3": "Uniquely identify and authenticate [Assignment: organization-defined devices or types of devices] before establishing a system connection.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.3",
+      "method": "llm",
+      "change": "MINOR_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.89,
+      "rationale": "Revision 3 broadens and simplifies the phrasing by removing the specific distinctions of local versus network access and applying multi-factor authentication to both privileged and non-privileged account access, but the core outcome remains substantially the same.",
+      "cited_r2": "Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.",
+      "cited_r3": "Implement multi-factor authentication for access to privileged and non-privileged accounts.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.4",
+      "method": "llm",
+      "change": "NO_SIGNIFICANT_CHANGE",
+      "overlap": "FULL",
+      "target_r3_ids": [],
+      "confidence": 0.98,
+      "rationale": "The only substantive difference is an editorial wording change from \"Employ\" and \"network access\" to \"Implement\" and \"access,\" with no meaningful change to the required outcome of using replay-resistant authentication for privileged and non-privileged accounts.",
+      "cited_r2": "Employ replay-resistant authentication mechanisms for network access to privileged and non-privileged accounts.",
+      "cited_r3": "Implement replay-resistant authentication mechanisms for access to privileged and non-privileged accounts.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.5",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.98,
+      "rationale": "Revision 3 retains the reuse-prevention outcome but adds multiple foundational identifier management tasks, including authorization, assignment, and unique management of individual identifiers, making the requirement substantially more comprehensive.",
+      "cited_r2": "Prevent reuse of identifiers for a defined period.",
+      "cited_r3": "Prevent the reuse of identifiers for [Assignment: organization-defined time period].",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.6",
+      "method": "llm",
+      "change": "WITHDRAWN",
+      "overlap": "NONE",
+      "target_r3_ids": [],
+      "confidence": 0.99,
+      "rationale": "The Revision 3 entry explicitly marks this requirement as withdrawn, indicating it is no longer retained as a standalone requirement. [quotes not verbatim]",
+      "cited_r2": "Disable identifiers after a defined period of inactivity.",
+      "cited_r3": "Withdrawn",
+      "route_to_review": true,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.7",
+      "method": "llm",
+      "change": "SIGNIFICANT_CHANGE",
+      "overlap": "PARTIAL",
+      "target_r3_ids": [],
+      "confidence": 0.97,
+      "rationale": "Revision 3 expands the requirement from minimum password complexity at creation to a substantially broader password management control covering compromised-password screening, protected transmission and storage, account recovery, and organization-defined complexity rules.",
+      "cited_r2": "Enforce a minimum password complexity and change of characters when new passwords are created.",
+      "cited_r3": "Maintain a list of commonly-used, expected, or compromised passwords",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.8",
+      "method": "llm",
+      "change": "WITHDRAWN",
+      "overlap": "NONE",
+      "target_r3_ids": [],
+      "confidence": 0.99,
+      "rationale": "The Revision 3 entry explicitly marks this requirement as withdrawn, replacing the Rev. 2 password reuse requirement.",
+      "cited_r2": "Prohibit password reuse for a specified number of generations.",
+      "cited_r3": "Consistency with SP 800-53.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.9",
+      "method": "llm",
+      "change": "WITHDRAWN",
+      "overlap": "NONE",
+      "target_r3_ids": [],
+      "confidence": 0.99,
+      "rationale": "The Revision 3 entry explicitly identifies this requirement as withdrawn. [quotes not verbatim]",
+      "cited_r2": "Allow temporary password use for system logons with an immediate change to a permanent password.",
+      "cited_r3": "Withdrawn",
+      "route_to_review": true,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.10",
+      "method": "llm",
+      "change": "WITHDRAWN",
+      "overlap": "NONE",
+      "target_r3_ids": [
+        "03.05.07"
+      ],
+      "confidence": 0.99,
+      "rationale": "The Revision 3 entry explicitly states that this requirement is withdrawn and incorporated into another control.",
+      "cited_r2": "Store and transmit only cryptographically-protected passwords.",
+      "cited_r3": "Incorporated into 03.05.07.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    },
+    {
+      "r2_id": "3.5.11",
+      "method": "llm",
+      "change": "NO_SIGNIFICANT_CHANGE",
+      "overlap": "FULL",
+      "target_r3_ids": [],
+      "confidence": 0.98,
+      "rationale": "The Rev. 3 text adds clarifying context about when the obscuring occurs, but it does not change the required outcome of obscuring authentication feedback.",
+      "cited_r2": "Obscure feedback of authentication information.",
+      "cited_r3": "Obscure feedback of authentication information during the authentication process.",
+      "route_to_review": false,
+      "label_source": "nist_change_analysis"
+    }
+  ],
+  "targets": {
+    "3.3.9": {
+      "target": "03.03.08",
+      "confidence": 0.99,
+      "rationale": "Candidate 03.03.08(b) matches the withdrawn requirement almost verbatim by restricting management of audit logging functionality to only a subset of privileged users or roles.",
+      "candidates": [
+        "03.03.08",
+        "03.03.04",
+        "03.03.06",
+        "03.05.03",
+        "03.03.05"
+      ]
+    },
+    "3.5.6": {
+      "target": null,
+      "confidence": 0.93,
+      "rationale": "The withdrawn requirement concerns disabling inactive identifiers/accounts after inactivity, and none of the listed Revision 3 candidates address inactivity-based disabling; they cover identification, authentication, identifier assignment/reuse, feedback, and authenticator management instead.",
+      "candidates": [
+        "03.05.05",
+        "03.05.02",
+        "03.05.01",
+        "03.05.11",
+        "03.05.12"
+      ]
+    },
+    "3.5.8": {
+      "target": null,
+      "confidence": 0.92,
+      "rationale": "The withdrawn Rev. 2 requirement specifically mandated password history/reuse prevention, and none of the listed Rev. 3 candidates include prohibiting reuse for a number of generations.",
+      "candidates": [
+        "03.05.07",
+        "03.05.04",
+        "03.05.03",
+        "03.05.01",
+        "03.03.08"
+      ]
+    },
+    "3.5.9": {
+      "target": "03.05.07",
+      "confidence": 0.72,
+      "rationale": "The withdrawn requirement about temporary passwords requiring immediate change is most directly covered by Password Management, specifically the requirement to select a new password upon first use after account recovery, though the match is not exact.",
+      "candidates": [
+        "03.05.07",
+        "03.05.03",
+        "03.05.11",
+        "03.05.04",
+        "03.03.08"
+      ]
+    },
+    "3.5.10": {
+      "target": "03.05.07",
+      "confidence": 0.99,
+      "rationale": "Candidate 03.05.07 explicitly requires transmitting passwords only over cryptographically protected channels and storing passwords in a cryptographically protected form, directly covering the withdrawn requirement.",
+      "candidates": [
+        "03.05.07",
+        "03.05.04",
+        "03.05.03",
+        "03.03.08",
+        "03.05.11"
+      ]
+    }
+  },
+  "budget": {
+    "calls": 25,
+    "tokens": 10186
+  }
+}

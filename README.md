@@ -19,7 +19,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P5** | FastAPI (signed dev auth, separate review endpoint, segregation of duties), SQLite persistence, Streamlit review UI | **Complete, pending review** |
 | **P6** | Evaluation: failure taxonomy, offline CI regression gates, three LLM judges with alignment reports, human-labelling workflow | **Complete, pending review** (human labels pending) |
 | **P7** | Model × harness × orchestration experiments A–F (small/large, basic/optimized, cascade, investigator→writer) | **Complete, pending review** (ADR-0015 proposed) |
-| P8–P10 | UC3, deploy, improvement loop | Not started |
+| **P8** | UC3 limited: NIST SP 800-171 Rev. 2 → Rev. 3 mapping (rules, embeddings, LLM) against NIST's official change analysis | **Complete, pending review** |
+| P9–P10 | Release benchmark and deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -55,6 +56,7 @@ A local demo API and review UI exist (Phase 5); there is no hosted deployment. S
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **UC3 mapping (Phase 8):** gold labels are NIST's own Rev. 2 → Rev. 3 change analysis, 20 requirements, awaiting confirmation. The LLM classifies the change category **18/20** (macro F1 0.85) and overlap 20/20, against embeddings 17/20 and rules 15/20. Every method finds the right Rev. 3 home for withdrawn requirements (3/3). n is small. See the [Phase 8 report](docs/reports/phase8-analyze-measure-improve.md).
 - **Experiments (Phase 7, 6 development cases per config):** every config scored 6/6 task success, because the rules own the status.
   - **Completeness:** the optimized harness wrote remediation for 3/3 NOT_SATISFIED findings, while the basic harness wrote 1/3 (small) and 0/3 (large).
   - **Latency:** the large model with the optimized harness had run p95 **11.4 s**; the small model had 45.8 s.
@@ -141,6 +143,11 @@ Segregation of duties: whoever requested or ran a case can't approve it.
 python -m complianceguard.evals.agent_eval                                  # offline scripted baseline
 python -m complianceguard.evals.agent_eval --model foundry-small --confirm-paid --trace   # PAID, capped
 python -m complianceguard.mcp.server --tenant <t> --case <c> --as-of <ISO>  # MCP stdio server (launched by a trusted host)
+```
+
+### UC3 mapping (Rev. 2 → Rev. 3)
+```bash
+python -m complianceguard.evals.mapping_eval     # offline: rules plus cached embeddings and stored LLM predictions
 ```
 
 ### Phase 7 experiments
