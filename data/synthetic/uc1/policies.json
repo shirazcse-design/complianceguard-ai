@@ -1,0 +1,262 @@
+[
+  {
+    "policy_id": "orion-ia-standard",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Identification and Authentication Standard",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "scope",
+        "heading": "Scope",
+        "text": "This standard applies to every Orion Manufacturing system that stores or processes controlled unclassified information, including production, staging and SaaS platforms administered by Orion staff."
+      },
+      {
+        "section_id": "privileged-access",
+        "heading": "Privileged access",
+        "text": "All privileged accounts must use multifactor authentication for both local console access and network access. Only phishing-resistant authenticators such as FIDO2 security keys or smart cards are permitted for administrator sign-in."
+      },
+      {
+        "section_id": "remote-access",
+        "heading": "Remote and network access",
+        "text": "Standard user accounts must complete multifactor authentication for all network access, including VPN, single sign-on portals and remote desktop gateways. Authenticator app push notifications with number matching are acceptable for standard users."
+      },
+      {
+        "section_id": "exemptions",
+        "heading": "Exemptions",
+        "text": "Any exemption from multifactor authentication requires written CISO approval, may last at most 90 days, and must be recorded in the risk register with a named owner and compensating controls."
+      },
+      {
+        "section_id": "break-glass",
+        "heading": "Emergency break-glass accounts",
+        "text": "Two emergency break-glass administrator accounts are kept sealed with hardware tokens stored in the safe. Any use must be logged and reviewed by the security team within 24 hours."
+      }
+    ],
+    "content_sha256": "fe5af74f11a44d6b90abbcf1ba3ead67f989390e594c483e4a03dcdb9856d71b"
+  },
+  {
+    "policy_id": "orion-audit-standard",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Audit Logging Standard",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "event-types",
+        "heading": "Event types",
+        "text": "Systems must log logon, logoff, privilege use, account management and policy change events. Application owners may add event types but may not remove these."
+      },
+      {
+        "section_id": "record-content",
+        "heading": "Audit record content",
+        "text": "Each audit record must contain a UTC timestamp, the unique user identifier, the source address, the event type and the outcome (success or failure)."
+      },
+      {
+        "section_id": "retention",
+        "heading": "Retention",
+        "text": "Audit records are retained for 365 days. The most recent 90 days must remain online and searchable in the SIEM; older records may move to archive storage."
+      },
+      {
+        "section_id": "review",
+        "heading": "Review",
+        "text": "Alerts on privileged activity are reviewed weekly by the security operations team, and review evidence is kept for one year."
+      },
+      {
+        "section_id": "shared-accounts",
+        "heading": "Shared and generic accounts",
+        "text": "Shared or generic interactive accounts are prohibited. Every service account must be mapped to a named owner so actions remain attributable to an individual."
+      }
+    ],
+    "content_sha256": "09190cca82374084ecb6cc3fc950e9e9a73a0dfa00f8bef8281c36e291801749"
+  },
+  {
+    "policy_id": "orion-account-procedure",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Account Management Procedure",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "provisioning",
+        "heading": "Provisioning",
+        "text": "Accounts are provisioned only from an approved access request ticket that names the business justification and the approving manager."
+      },
+      {
+        "section_id": "deprovisioning",
+        "heading": "Deprovisioning",
+        "text": "Accounts of departing employees and contractors must be disabled within 24 hours of the termination date recorded by HR."
+      },
+      {
+        "section_id": "access-reviews",
+        "heading": "Access reviews",
+        "text": "Managers recertify the access of their direct reports every quarter; unreviewed access is removed automatically after 30 days."
+      }
+    ],
+    "content_sha256": "a751ebeda10e57044dcdd4754faec9456ed1d47a5246b71e835bcff690269356"
+  },
+  {
+    "policy_id": "orion-acceptable-use",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Acceptable Use Policy",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "personal-use",
+        "heading": "Personal use",
+        "text": "Limited personal use of company laptops is allowed if it does not interfere with work or violate the code of conduct."
+      },
+      {
+        "section_id": "software",
+        "heading": "Software installation",
+        "text": "Employees may install software only from the approved company catalog."
+      },
+      {
+        "section_id": "reporting",
+        "heading": "Reporting",
+        "text": "Lost or stolen devices must be reported to the service desk on the same day."
+      }
+    ],
+    "content_sha256": "9d9fb1061aa2c33fc896580287e05aa6eba7986408b0d8a9689e4938c30393b6"
+  },
+  {
+    "policy_id": "orion-physical-security",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Physical Security Policy",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "badges",
+        "heading": "Badges",
+        "text": "Visitors must sign in at reception and wear a visitor badge at all times."
+      },
+      {
+        "section_id": "server-room",
+        "heading": "Server room",
+        "text": "Server room access is restricted to infrastructure staff and logged by the badge system."
+      },
+      {
+        "section_id": "clean-desk",
+        "heading": "Clean desk",
+        "text": "Printed documents marked confidential must be locked away at the end of the day."
+      }
+    ],
+    "content_sha256": "9aad13a1c6529221fe63037f94aff9c35fbd5021a3685e90fe7bd24ce4ec9905"
+  },
+  {
+    "policy_id": "orion-incident-response",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Incident Response Plan",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "reporting",
+        "heading": "Reporting incidents",
+        "text": "Suspected security incidents must be reported to the security operations team within one hour of discovery."
+      },
+      {
+        "section_id": "severity",
+        "heading": "Severity levels",
+        "text": "Incidents are classified as low, medium, high or critical based on data exposure and operational impact."
+      },
+      {
+        "section_id": "lessons",
+        "heading": "Lessons learned",
+        "text": "A post-incident review is held within ten business days for every high or critical incident."
+      }
+    ],
+    "content_sha256": "673fba1aa1d9a6d39b705bec82a33d325597449dcff2bf53e898ce50f7a8b07d"
+  },
+  {
+    "policy_id": "orion-vendor-management",
+    "tenant_id": "tenant-orion-synth",
+    "title": "Orion Vendor Management Policy",
+    "version": "2026.1",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "due-diligence",
+        "heading": "Due diligence",
+        "text": "New vendors that handle company data complete a security questionnaire before contract signature."
+      },
+      {
+        "section_id": "contracts",
+        "heading": "Contracts",
+        "text": "Vendor contracts must include breach notification terms and the right to audit."
+      },
+      {
+        "section_id": "offboarding",
+        "heading": "Offboarding",
+        "text": "When a vendor relationship ends, vendor access is removed and data return or destruction is confirmed in writing."
+      }
+    ],
+    "content_sha256": "5a9d6d6dcfe2d39e60a18f4cd6932b1baa29235c836cd60651d562f0336bb575"
+  },
+  {
+    "policy_id": "orion-ia-standard-draft",
+    "tenant_id": "tenant-orion-synth",
+    "title": "DRAFT Orion Identification and Authentication Standard",
+    "version": "2027.0-draft",
+    "approved": false,
+    "sections": [
+      {
+        "section_id": "internal-network",
+        "heading": "Internal network",
+        "text": "Multifactor authentication is optional for standard users on the internal office network."
+      }
+    ],
+    "content_sha256": "f65a56a4584d0fc0c180bb7aef9328f87a40911af3b2a5f1f5b4f85a6677b377"
+  },
+  {
+    "policy_id": "vega-audit-standard",
+    "tenant_id": "tenant-vega-synth",
+    "title": "Vega Logistics Audit Logging Standard",
+    "version": "2025.3",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "retention",
+        "heading": "Retention",
+        "text": "Vega audit records are retained for 180 days in the central log archive."
+      },
+      {
+        "section_id": "event-types",
+        "heading": "Event types",
+        "text": "Vega systems log logon and privilege use events."
+      },
+      {
+        "section_id": "review",
+        "heading": "Review",
+        "text": "Vega reviews privileged activity monthly."
+      }
+    ],
+    "content_sha256": "3fb2cd3366d91d750d29d32e1c879529d90ed1fae756037382cd06531f5eafde"
+  },
+  {
+    "policy_id": "vega-ia-standard",
+    "tenant_id": "tenant-vega-synth",
+    "title": "Vega Logistics Authentication Standard",
+    "version": "2025.3",
+    "approved": true,
+    "sections": [
+      {
+        "section_id": "mfa",
+        "heading": "Multifactor authentication",
+        "text": "Vega requires multifactor authentication for remote access only; office network access uses passwords."
+      },
+      {
+        "section_id": "passwords",
+        "heading": "Passwords",
+        "text": "Vega passwords must be at least 14 characters."
+      },
+      {
+        "section_id": "exemptions",
+        "heading": "Exemptions",
+        "text": "Vega MFA exemptions are approved by the IT director."
+      }
+    ],
+    "content_sha256": "cdfde951a9b18a2f105dd535d2e89192061ab09d55faa9fef9e58d8048e9c295"
+  }
+]

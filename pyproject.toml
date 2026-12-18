@@ -56,6 +56,8 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "tests/**" = ["S101", "S603", "S607"]
 # Template sentences are data; wrapping them would hurt review.
 "complianceguard/datagen/evidence_text.py" = ["E501"]
+"complianceguard/datagen/policies.py" = ["E501"]
+"complianceguard/datagen/rag_queries.py" = ["E501"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "scripts"]

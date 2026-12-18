@@ -11,7 +11,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P0 Foundation | — | 4–6 | **Complete** (PR #1, awaiting merge) |
 | P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | **Complete, pending review**; source text awaits human confirmation |
 | P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | **Complete, pending review** (LLM arm stubbed; Isolation Forest deferred) |
-| P3 RAG and retrieval benchmark | v0.2 | 4–6 | Planned |
+| P3 RAG and retrieval benchmark | v0.2 | 4–6 | **Complete, pending review** (framework text still pending verification) |
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | Planned |
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | Planned |
 | P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | Planned |
@@ -111,6 +111,17 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - an "abstain when there's no source" test
   - a cross-tenant retrieval negative test
 - **Dependencies:** P1 verified corpus.
+
+- **Outcome (2026-12-18):**
+  - **Ingestion:** approved-only, with the hash check. The unapproved draft was rejected, and the pending NIST text is ingested but never citable.
+  - **Retrieval:** NumPy exact search (ADR-0011), with tenant filtering before scoring.
+  - **Benchmark:** 4 chunking strategies × 4 retrievers.
+  - **Selected:** section chunks + `cg-embedding-model`. Development R@5 1.00 / MRR 0.96. Calibration R@5 0.92 vs BM25's 0.67, and paraphrased-query recall 0.83 vs 0.33.
+  - **Grounding gate v2:** no citation substitution. Wrong-source citations went from 2 to 0 on development and 4 to 0 on calibration.
+  - **Cross-tenant leaks:** 0.
+  - **Paid usage:** 2 embedding requests, 5,655 tokens (within the approved cap).
+  - **Report:** `docs/reports/phase3-analyze-measure-improve.md`.
+  - **Acceptance criteria:** benchmark report *met*; abstain-when-no-source test *met*; cross-tenant negative test *met*.
 
 ## P4 — MCP server and single-agent harness (v0.2; CG-03, CG-04, CG-07, CG-B05)
 - **Deliverables:**

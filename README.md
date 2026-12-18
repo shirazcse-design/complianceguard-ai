@@ -14,7 +14,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P0** | Foundation: docs, ADRs, schemas, security boundaries, config, offline tests, CI | **Complete** (PR #1) |
 | **P1** | Source verification, synthetic dataset, rules baseline, tracing | **Complete, pending review** (source text awaits human confirmation) |
 | **P2** | ML baseline: evidence categorization (keyword vs TF-IDF LR), rules → ML triage, regression spike | **Complete, pending review** (LLM arm stubbed, no paid calls) |
-| P3–P10 | RAG, MCP + agent, app + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
+| **P3** | RAG: approved-only ingestion, NumPy vector store, chunking × retriever benchmark, no-substitution grounding gate | **Complete, pending review** |
+| P4–P10 | MCP + agent, app + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -26,17 +27,23 @@ What exists now:
 - **redacting Langfuse tracer** (`complianceguard/observability/tracing.py`)
 - **evidence categorization:** keyword rules, a TF-IDF logistic-regression model and an offline-tested LLM slot, plus a rules → ML triage step that never changes a finding's status (`complianceguard/ml/`)
 - **remediation-days regression spike** (`complianceguard/ml/regression.py`)
+- **RAG** (`complianceguard/rag/`):
+  - approved-only, hash-checked ingestion
+  - section and window chunking
+  - BM25, TF-IDF, embedding and hybrid retrievers, with tenant filtering before scoring
+  - a grounding gate that never cites unverified text or substitutes a weaker source
 - **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
-There is **no agent, RAG, API or UI yet**. See the [roadmap](docs/roadmap.md).
+There is **no agent, API or UI yet**. See the [roadmap](docs/roadmap.md).
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
 - **Langfuse tracing (Phase 1):** one synthetic rules-engine trace, confirmed received through the Langfuse API, with no evidence text in the payload.
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
-- **Agent and RAG quality:** **not yet measured.** Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
+- **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **Agent quality:** **not yet measured.** Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
 
 ## Architecture overview
 Streamlit UI → FastAPI (auth, trusted request context, separate approval endpoint) → Python state-machine agent harness → rules → ML → Azure AI Foundry models (`cg-small-model` / `cg-large-model`) → MCP server with 7 typed tools that is deny-by-default and read-only except for drafts → local vector RAG over verified, versioned sources. Langfuse receives redacted traces, and GitHub Actions gates every change.
@@ -94,6 +101,13 @@ python -m complianceguard.datagen.evidence_text --check
 python -m complianceguard.datagen.remediation --check
 python -m complianceguard.evals.ml_categorization   # dev CV + one calibration evaluation
 python -m complianceguard.ml.regression             # remediation-days spike
+```
+
+### RAG benchmark
+```bash
+python -m complianceguard.rag.embeddings status                 # offline: cache coverage
+python -m complianceguard.rag.embeddings build --confirm-paid   # PAID, capped: only if texts changed
+python -m complianceguard.evals.rag_benchmark                   # offline; embedding arms need the local cache
 ```
 
 ### Source verification (offline, human-gated)
