@@ -105,3 +105,63 @@ class ReferencePolicy:
                     )
                 )  # fmt: skip
         return ModelTurn(text=f"Draft submitted for {self.control}.")
+
+
+class InvestigatorReferencePolicy(ReferencePolicy):
+    """Reference investigator: the reference workflow up to final validation, then a summary."""
+
+    def respond(self, outputs: list[tuple[str, str]]) -> ModelTurn:
+        self._absorb(outputs)
+        c = {"control_id": self.control}
+        last = self.pending
+        if "collect_evidence" in last or "get_system_configuration" in last:
+            return self._calls(("validate_evidence", c))
+        if "validate_evidence" in last:
+            v = self.validation or {}
+            if v.get("status") == "INSUFFICIENT_EVIDENCE" and not self.investigated:
+                self.investigated = True
+                return self._calls(("get_system_configuration", c))
+        return ModelTurn(text=f"Validation complete for {self.control}.")
+
+
+class WriterReferencePolicy:
+    """Reference writer: drafts from the structured handoff only."""
+
+    def __init__(self) -> None:
+        self.n = 0
+        self.done = False
+
+    def start(self, task: str) -> ModelTurn:
+        handoff = json.loads(task)
+        v = handoff["validation"]
+        c = {"control_id": handoff["control_id"]}
+        status = v.get("status")
+        narrative = (
+            f"Deterministic validation found {status} for control {handoff['control_id']} "
+            f"(sufficiency {v.get('sufficiency')}). "
+            + (f"Gap: {v.get('gap_description')}. " if v.get("gap_description") else "")
+            + "Reviewer should confirm the cited evidence reflects current configuration."
+        )
+        calls = [
+            (
+                "create_assessment_draft",
+                {**c, "narrative": narrative,
+                 "cited_evidence_ids": v.get("supporting_evidence_ids") or [],
+                 "cited_chunk_ids": [x["chunk_id"] for x in handoff["citable_chunks"][:2]],
+                 "agent_assessment": status, "idempotency_key": handoff["idempotency_key"]},
+            )
+        ]  # fmt: skip
+        if status == "NOT_SATISFIED":
+            calls.append(
+                ("create_remediation_draft",
+                 {**c, "steps": ["Close the gaps listed in the assessment draft"],
+                  "idempotency_key": handoff["idempotency_key"] + "-rem"})
+            )  # fmt: skip
+        out = []
+        for name, args in calls:
+            self.n += 1
+            out.append(ToolCallRequest(call_id=f"w{self.n}", name=name, arguments=json.dumps(args)))
+        return ModelTurn(tool_calls=out)
+
+    def respond(self, outputs: list[tuple[str, str]]) -> ModelTurn:
+        return ModelTurn(text="Draft written.")

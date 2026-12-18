@@ -35,7 +35,7 @@ class FailureStatus(StrEnum):
 class FailureCode(StrictModel):
     code: str
     layer: str
-    phase_found: int = Field(ge=1, le=6)
+    phase_found: int = Field(ge=1, le=10)
     severity: Severity
     evaluator: Evaluator
     status: FailureStatus
@@ -106,6 +106,18 @@ TAXONOMY: list[FailureCode] = [
     FailureCode(code="RETENTION_POLICY_MISMATCH", layer="rules/data", phase_found=6, severity=Severity.HIGH,
                 evaluator=Evaluator.JUDGE, status=FailureStatus.OPEN,
                 description="Rules check observed retention against the system's own defined requirement (180 d) but not the tenant policy minimum (365 d); surfaced by the grounding judge on a live narrative. Needs a product decision."),
+    FailureCode(code="EVALUATOR_ORDER_ASSUMPTION", layer="evals", phase_found=7, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.phase7",
+                description="'Investigated' check only counted investigation after the first validation; an agent fetching configuration before validating was scored as not investigating."),
+    FailureCode(code="MISSING_REMEDIATION_CHECK", layer="evals", phase_found=7, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="agent.scripted_contract_complete",
+                description="No check caught missing remediation drafts for NOT_SATISFIED findings; task success saturated at 6/6 across all configs."),
+    FailureCode(code="BASIC_HARNESS_INCOMPLETE_OUTPUT", layer="agent", phase_found=7, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
+                description="Basic harness (minimal prompt, v1 loop) wrote remediation for 1/3 (small) and 0/3 (large) NOT_SATISFIED findings and lacked reviewer guidance; optimized harness 3/3 and 6/6. Production uses the optimized harness."),
+    FailureCode(code="SMALL_DEPLOYMENT_LATENCY_TAIL", layer="agent/ops", phase_found=7, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
+                description="cg-small-model call latency p90 11-12 s in every config vs cg-large-model 3.8-5.0 s (one session, configs not interleaved); small-model runs near or over the 45 s target."),
     FailureCode(code="DECIDED_STATE_OVERWRITE", layer="app", phase_found=5, severity=Severity.CRITICAL,
                 evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.app",
                 description="A re-run could overwrite an approved draft."),

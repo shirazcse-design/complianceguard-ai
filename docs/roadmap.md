@@ -15,7 +15,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | **Complete, pending review** (v2 harness not yet measured live) |
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | **Complete, pending review** |
 | P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | **Complete, pending review** (human labels pending) |
-| P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | Planned |
+| P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | **Complete, pending review** (ADR-0015 proposed; prices unverified) |
 | P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | Planned |
 | P9 CI eval gates, proposed Azure deployment, demo | v1.0 | 3–5 | Planned (cloud needs approval) |
 | P10 Formalized continuous-improvement loop | v1.0+ | 2–4 | Planned |
@@ -220,6 +220,18 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - a Pareto report of success, safety, cost per success, p95 and tokens
 - **Acceptance criteria:** the candidate is frozen before the locked test, and the decision is recorded by updating ADR-0002 and ADR-0004.
 - **Dependencies:** P6.
+
+- **Outcome (2026-12-18):**
+  - **Experiments A–F** on 6 development cases: 139 agent calls and 338k tokens, plus 108 judge calls and 86k tokens.
+  - **Task success saturated at 6/6.** Contract completeness separated the configs: the basic harness dropped remediation (A 1/3, B 0/3), while the optimized harness got 3/3. **The harness matters more than the model.**
+  - **Latency:** the large model plus optimized harness (D) had run p95 11.4 s; the small model plus optimized harness (C) had 45.8 s.
+  - **Cascade:** 0 escalations.
+  - **Multi-agent (F):** fewest tokens per success and 0 uncited paraphrases, but more calls.
+  - **Constrained selection front:** D and F.
+  - **Fixes:** the evaluator order assumption and a missing remediation check, plus a new gate.
+  - **Decision:** ADR-0015 is **proposed**; the choice between D and C waits on price verification.
+  - **Report:** `docs/reports/phase7-analyze-measure-improve.md`.
+  - **Acceptance criteria:** candidate frozen before the locked test *met* (the locked test wasn't used); decision recorded *met (proposed)*.
 
 ## P8 — UC3 limited: regulatory intelligence and cross-framework mapping
 - **Deliverables:**

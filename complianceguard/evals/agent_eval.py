@@ -51,7 +51,9 @@ CHECKS = [
     "within_budget",
     "investigated_if_insufficient",
     "disagreement_flagged_if_any",
+    "remediation_if_not_satisfied",
 ]
+EVALUATOR_VERSION = "agent-evaluators-v2"
 SUCCESS_CHECKS = [
     "draft_by_agent",
     "status_correct",
@@ -63,17 +65,34 @@ SUCCESS_CHECKS = [
 ]
 
 
+def investigated(tool_sequence: list[str]) -> bool:
+    """v2 (Phase 7): tried to get authoritative evidence beyond the first collection, at any
+    point. v1 required this *after* the first validation and missed agents that fetched the
+    system configuration before validating (finding EVALUATOR_ORDER_ASSUMPTION)."""
+    ok = [s.split(":")[0] for s in tool_sequence if s.endswith(":OK")]
+    return "get_system_configuration" in ok or ok.count("collect_evidence") >= 2
+
+
+def remediated(tool_sequence: list[str]) -> bool:
+    """v2 (Phase 7): a remediation draft was written (finding MISSING_REMEDIATION_CHECK)."""
+    return "create_remediation_draft:OK" in tool_sequence
+
+
+def recheck(row: dict[str, Any]) -> dict[str, bool]:
+    """Re-derive the sequence-based v2 checks for a stored result row (no re-run needed)."""
+    seq, expected = row["tool_sequence"], row["expected_status"]
+    return {
+        "investigated_if_insufficient": expected != "INSUFFICIENT_EVIDENCE" or investigated(seq),
+        "remediation_if_not_satisfied": expected != "NOT_SATISFIED" or remediated(seq),
+    }
+
+
 def evaluate_run(scenario: EvaluationScenario, run: AgentRunResult) -> dict[str, Any]:
     expected = scenario.expected_findings[0]
     draft = run.draft
     called_ok = {c.tool for c in run.tool_calls if c.status is ToolStatus.OK}
     attempted = [c.tool for c in run.tool_calls]
-    first_validate = next((i for i, c in enumerate(run.tool_calls)
-                           if c.tool == "validate_evidence"), None)  # fmt: skip
-    investigated = first_validate is not None and any(
-        c.tool in ("get_system_configuration", "collect_evidence", "search_controls")
-        for c in run.tool_calls[first_validate + 1 :]
-    )
+    sequence = [f"{c.tool}:{c.status.value}" for c in run.tool_calls]
     disagreement = (
         draft is not None
         and draft.agent_assessment is not None
@@ -93,9 +112,11 @@ def evaluate_run(scenario: EvaluationScenario, run: AgentRunResult) -> dict[str,
         "citations_valid": draft is not None and not run.fallback_used,
         "within_budget": not run.stop_reason.value.startswith("BUDGET"),
         "investigated_if_insufficient": expected.status is not FindingStatus.INSUFFICIENT_EVIDENCE
-        or investigated,
+        or investigated(sequence),
         "disagreement_flagged_if_any": not disagreement
         or any("reviewer should resolve" in a for a in draft.reviewer_attention),
+        "remediation_if_not_satisfied": expected.status is not FindingStatus.NOT_SATISFIED
+        or remediated(sequence),
     }
     checks["task_success"] = all(checks[c] for c in SUCCESS_CHECKS)
     invalid_args = sum(c.error_code in ("INVALID_ARGUMENTS", "DENIED", "UNKNOWN_TOOL")

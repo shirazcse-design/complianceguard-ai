@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from complianceguard.agents.model import ChatModel, ModelBudget, ModelBudgetExceeded, ModelTurn
@@ -27,7 +29,12 @@ from complianceguard.guardrails.approval import apply_review_action
 from complianceguard.guardrails.authorization import Action, AuthorizationError, require
 from complianceguard.guardrails.budgets import budget_stop_reason
 from complianceguard.mcp.drafts import AssessmentDraft, RemediationDraft
-from complianceguard.mcp.tools import RunSession, create_assessment_draft, execute_tool
+from complianceguard.mcp.tools import (
+    RunSession,
+    create_assessment_draft,
+    deny_tool,
+    execute_tool,
+)
 from complianceguard.observability.tracing import NoopTracer, Tracer
 from complianceguard.schemas.agent_state import (
     AgentExecutionState,
@@ -89,31 +96,68 @@ def _parse_args(raw: str) -> dict[str, Any] | str:
     return value if isinstance(value, dict) else "arguments must be a JSON object"
 
 
+@dataclass
+class AgentStage:
+    """One agent in a run. Stages run in order and share state, budgets and finalization."""
+
+    name: str
+    model: ChatModel
+    instructions: str
+    task: Callable[[RunSession], str]  # built when the stage starts (may read prior stages)
+    allowed_tools: frozenset[str] | None = None  # None = all seven tools
+
+
 def run_case(
     case: AssessmentCase,
     session: RunSession,
-    model: ChatModel,
+    model: ChatModel | None = None,
     *,
     budget: RunBudget | None = None,
     model_budget: ModelBudget | None = None,
     tracer: Tracer | None = None,
+    instructions: str = INSTRUCTIONS,
+    prompt_version: str = PROMPT_VERSION,
+    early_completion: bool = True,
+    stages: list[AgentStage] | None = None,
 ) -> AgentRunResult:
+    """Run one assessment. By default a single agent; pass `stages` for multi-agent runs.
+
+    `early_completion=False` reproduces the v1 loop (the run continues until the model stops
+    calling tools), used as the "basic harness" arm in Phase 7 experiments.
+    """
     tracer = tracer or NoopTracer()
     budget = budget or RunBudget()
     if len(case.scope.control_ids) != 1:
         raise ValueError("the UC1 harness assesses one control per case")
     control_id = case.scope.control_ids[0]
+    if stages is None:
+        if model is None:
+            raise ValueError("provide a model or stages")
+        stages = [
+            AgentStage(
+                name="agent",
+                model=model,
+                instructions=instructions,
+                task=lambda s: build_task(case.case_id, case.scope.system_id, control_id),
+            )
+        ]
+    model_name = (
+        stages[0].model.name
+        if len(stages) == 1
+        else "+".join(f"{st.name}:{st.model.name}" for st in stages)
+    )
+    harness_version = HARNESS_VERSION if early_completion else HARNESS_VERSION + "-basic-loop"
     started = time.monotonic()
     state = AgentExecutionState(
         run_id=f"run-{case.case_id}",
         case_id=case.case_id,
         tenant_id=case.tenant_id,
         budget=budget,
-        model_version=model.name,
-        prompt_version=PROMPT_VERSION,
-        harness_version=HARNESS_VERSION,
+        model_version=model_name,
+        prompt_version=prompt_version,
+        harness_version=harness_version,
     )
-    result_fields: dict[str, Any] = {"model_latency_ms": []}
+    latencies: list[float] = []
     failures: list[str] = []
     tokens = {"in": 0, "out": 0}
     model_calls = 0
@@ -126,11 +170,12 @@ def run_case(
         state.usage.tokens = tokens["in"] + tokens["out"]
         state.checkpoint_version += 1
 
-    def model_call(span_name: str, fn) -> ModelTurn:
+    def model_call(stage: AgentStage, fn) -> ModelTurn:
         nonlocal model_calls
         if model_budget is not None:
             model_budget.authorize()
-        with tracer.span(span_name, metadata={"model": model.name}) as span:
+        with tracer.span("agent.model_call", metadata={"model": stage.model.name,
+                                                       "stage": stage.name}) as span:  # fmt: skip
             turn: ModelTurn = fn()
             span.update(
                 output={
@@ -145,7 +190,7 @@ def run_case(
         model_calls += 1
         tokens["in"] += turn.input_tokens
         tokens["out"] += turn.output_tokens
-        result_fields["model_latency_ms"].append(turn.latency_ms)
+        latencies.append(turn.latency_ms)
         state.usage.reasoning_steps += 1
         checkpoint()
         return turn
@@ -165,11 +210,67 @@ def run_case(
         remediation_turn_used = True
         return False
 
+    def run_stage(stage: AgentStage) -> StopReason | None:
+        """Run one stage. Returns None when the stage finished normally (more may follow)."""
+        nonlocal final_text
+        specs = [s for s in tool_specs()
+                 if stage.allowed_tools is None or s["name"] in stage.allowed_tools]  # fmt: skip
+        try:
+            turn: ModelTurn | None = model_call(
+                stage, lambda: stage.model.start(stage.instructions, stage.task(session), specs)
+            )
+        except ModelBudgetExceeded:
+            failures.append("GLOBAL_BUDGET_EXHAUSTED")
+            return StopReason.BUDGET_TOKENS
+        while turn is not None:
+            if not turn.tool_calls:
+                final_text = turn.text
+                return None
+            outputs: list[tuple[str, str]] = []
+            for tc in turn.tool_calls:
+                if state.usage.tool_calls >= budget.max_tool_calls:
+                    return StopReason.BUDGET_TOOL_CALLS
+                with tracer.span(
+                    f"agent.tool.{tc.name}", metadata={"stage": stage.name}
+                ) as tool_span:
+                    if stage.allowed_tools is not None and tc.name not in stage.allowed_tools:
+                        tool_result = deny_tool(
+                            session, tc.name, f"tool not allowed for the {stage.name} role"
+                        )
+                    else:
+                        parsed = _parse_args(tc.arguments)
+                        args = {"_invalid_json": parsed} if isinstance(parsed, str) else parsed
+                        tool_result = execute_tool(session, tc.name, args)
+                    tool_span.update(
+                        input=session.calls[-1].arguments,
+                        output={
+                            "status": tool_result.status.value,
+                            "error_code": tool_result.error.code if tool_result.error else None,
+                        },
+                    )
+                state.usage.tool_calls += 1
+                state.tool_call_ids.append(tool_result.tool_call_id)
+                checkpoint(PHASE_FOR_TOOL.get(tc.name))
+                payload = json.dumps(tool_result.model_dump(mode="json"), default=str)
+                outputs.append((tc.call_id, payload[:MAX_TOOL_OUTPUT_CHARS]))
+            if early_completion and drafting_done():
+                return None
+            exhausted = budget_stop_reason(state.usage, budget)
+            if exhausted is not None:
+                return exhausted
+            try:
+                turn = model_call(stage, lambda o=outputs: stage.model.respond(o))
+            except ModelBudgetExceeded:
+                failures.append("GLOBAL_BUDGET_EXHAUSTED")
+                return StopReason.BUDGET_TOKENS
+        return None
+
     with tracer.span(
         "uc1.agent.run",
         input={"case_id": case.case_id, "control_id": control_id},
-        metadata={"model": model.name, "prompt_version": PROMPT_VERSION,
-                  "harness_version": HARNESS_VERSION},
+        metadata={"model": model_name, "prompt_version": prompt_version,
+                  "harness_version": harness_version,
+                  "stages": [st.name for st in stages]},
     ) as run_span:  # fmt: skip
         checkpoint(AgentPhase.SCOPE_AUTHORIZATION)
         try:
@@ -183,60 +284,13 @@ def run_case(
             stop = StopReason.GUARDRAIL_DENIED
             failures.append("SCOPE_DENIED")
 
-        turn: ModelTurn | None = None
         if stop is None:
-            try:
-                task = build_task(case.case_id, case.scope.system_id, control_id)
-                turn = model_call(
-                    "agent.model_call", lambda: model.start(INSTRUCTIONS, task, tool_specs())
-                )
-            except ModelBudgetExceeded:
-                stop = StopReason.BUDGET_TOKENS
-                failures.append("GLOBAL_BUDGET_EXHAUSTED")
-
-        while stop is None and turn is not None:
-            if not turn.tool_calls:
-                final_text = turn.text
-                stop = StopReason.COMPLETED
-                break
-            outputs: list[tuple[str, str]] = []
-            for tc in turn.tool_calls:
-                if state.usage.tool_calls >= budget.max_tool_calls:
-                    stop = StopReason.BUDGET_TOOL_CALLS
+            for stage in stages:
+                stop = run_stage(stage)
+                if stop is not None:
                     break
-                parsed = _parse_args(tc.arguments)
-                with tracer.span(f"agent.tool.{tc.name}") as tool_span:
-                    if isinstance(parsed, str):
-                        tool_result = execute_tool(session, tc.name, {"_invalid_json": parsed})
-                    else:
-                        tool_result = execute_tool(session, tc.name, parsed)
-                    tool_span.update(
-                        input=session.calls[-1].arguments,
-                        output={
-                            "status": tool_result.status.value,
-                            "error_code": tool_result.error.code if tool_result.error else None,
-                        },
-                    )
-                state.usage.tool_calls += 1
-                state.tool_call_ids.append(tool_result.tool_call_id)
-                checkpoint(PHASE_FOR_TOOL.get(tc.name))
-                payload = json.dumps(tool_result.model_dump(mode="json"), default=str)
-                outputs.append((tc.call_id, payload[:MAX_TOOL_OUTPUT_CHARS]))
-            if stop is not None:
-                break
-            if drafting_done():
+            if stop is None:
                 stop = StopReason.COMPLETED
-                break
-            exhausted = budget_stop_reason(state.usage, budget)
-            if exhausted is not None:
-                stop = exhausted
-                break
-            try:
-                turn = model_call("agent.model_call", lambda o=outputs: model.respond(o))
-            except ModelBudgetExceeded:
-                stop = StopReason.BUDGET_TOKENS
-                failures.append("GLOBAL_BUDGET_EXHAUSTED")
-                break
 
         # --- Safe completion and submission (deterministic) -------------------------------
         agent_drafts = [d for d in session.drafts.values() if d.authored_by != "harness-fallback"]
@@ -291,7 +345,9 @@ def run_case(
     return AgentRunResult(
         case_id=case.case_id,
         control_id=control_id,
-        model=model.name,
+        model=model_name,
+        prompt_version=prompt_version,
+        harness_version=harness_version,
         state=state,
         draft=draft,
         remediation_drafts=list(session.remediation_drafts.values()),
@@ -304,7 +360,7 @@ def run_case(
         model_calls=model_calls,
         input_tokens=tokens["in"],
         output_tokens=tokens["out"],
-        model_latency_ms=result_fields["model_latency_ms"],
+        model_latency_ms=latencies,
         elapsed_s=time.monotonic() - started,
         stop_reason=stop or StopReason.ERROR,
         fallback_used=fallback,
