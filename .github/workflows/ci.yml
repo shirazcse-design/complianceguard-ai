@@ -38,6 +38,8 @@ jobs:
         run: ruff format --check .
       - name: Offline unit tests
         run: pytest -m "not live" -q
+      - name: Regression gates (offline; critical gates block)
+        run: python -m complianceguard.evals.gates
 
   security:
     name: Security checks

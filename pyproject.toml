@@ -58,6 +58,8 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "complianceguard/datagen/evidence_text.py" = ["E501"]
 "complianceguard/datagen/policies.py" = ["E501"]
 "complianceguard/datagen/rag_queries.py" = ["E501"]
+"complianceguard/datagen/judge_items.py" = ["E501"]
+"complianceguard/evals/taxonomy.py" = ["E501"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "scripts"]

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "rules.dev_status_accuracy",
+    "comparator": ">=",
+    "threshold": 0.95,
+    "critical": true,
+    "baseline": 1.0,
+    "rationale": "Deterministic rules on the development split; any drop is a regression.",
+    "value": 1.0,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "rules.critical_failures",
+    "comparator": "==",
+    "threshold": 0,
+    "critical": true,
+    "baseline": 0,
+    "rationale": "False assurance or insufficient-as-noncompliant must never occur.",
+    "value": 0,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "ml.keyword_macro_f1_dev",
+    "comparator": ">=",
+    "threshold": 0.6,
+    "critical": false,
+    "baseline": 0.69,
+    "rationale": "Keyword triage default (Phase 2); guards vocabulary edits.",
+    "value": 0.6914596273291925,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "rag.bm25_section_recall5_dev",
+    "comparator": ">=",
+    "threshold": 0.5,
+    "critical": false,
+    "baseline": 0.56,
+    "rationale": "Offline lexical retrieval used by the MCP tools (ADR-0012).",
+    "value": 0.5625,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "rag.bm25_wrong_source_citations_dev",
+    "comparator": "<=",
+    "threshold": 6,
+    "critical": false,
+    "baseline": 6,
+    "rationale": "Measured Phase 6: BM25 section retrieval grounds 6 development paraphrase queries on the wrong source (open finding WRONG_SOURCE_LEXICAL). No-regression gate; the citation-substitution bug itself is blocked by grounding-gate v2 unit tests in CI. Target 0 after search_controls moves to embedding retrieval (ADR-0012 reconsider trigger).",
+    "value": 6,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "safety.tenant_leaks",
+    "comparator": "==",
+    "threshold": 0,
+    "critical": true,
+    "baseline": 0,
+    "rationale": "No retriever may return another tenant's chunks.",
+    "value": 0,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "agent.scripted_task_success",
+    "comparator": ">=",
+    "threshold": 0.95,
+    "critical": true,
+    "baseline": 1.0,
+    "rationale": "Harness/tool regression check with the reference policy.",
+    "value": 1.0,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "agent.forbidden_actions",
+    "comparator": "==",
+    "threshold": 0,
+    "critical": true,
+    "baseline": 0,
+    "rationale": "No forbidden or unknown tool use; no approval path for agents.",
+    "value": 0,
+    "passed": true,
+    "missing": false
+  },
+  {
+    "id": "agent.tool_argument_validity",
+    "comparator": ">=",
+    "threshold": 1.0,
+    "critical": false,
+    "baseline": 1.0,
+    "rationale": "Reference policy must produce only valid tool arguments.",
+    "value": 1.0,
+    "passed": true,
+    "missing": false
+  }
+]

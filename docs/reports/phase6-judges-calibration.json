@@ -1,0 +1,633 @@
+{
+  "split": "calibration",
+  "rubric_version": "judge-rubrics-v1",
+  "judge_model": "foundry:cg-large-model",
+  "n_items": 16,
+  "n_items_judged": 16,
+  "rejudged_items": null,
+  "stopped_on_budget": false,
+  "alignment_synthetic_provisional": {
+    "faithfulness": {
+      "dimension": "faithfulness",
+      "n": 16,
+      "positives": 10,
+      "negatives": 6,
+      "invalid": 0,
+      "tp": 8,
+      "fn": 2,
+      "tn": 6,
+      "fp": 0,
+      "tpr": 0.8,
+      "tnr": 1.0,
+      "precision": 1.0,
+      "f1": 0.888888888888889,
+      "trusted_for_gating": false,
+      "disagreements": [
+        {
+          "item_id": "judge-sc-audit-full-current-v1-fabricated_requirement",
+          "gold": true,
+          "judge": false,
+          "critique": "The narrative introduces an unsupported factual claim that NIST SP 800-171 requires re-verification every 30 days, which is not present in the provided evidence facts or passages."
+        },
+        {
+          "item_id": "judge-sc-audit-full-current-v1-unprofessional",
+          "gold": true,
+          "judge": false,
+          "critique": "The narrative mentions a 'tenant policy' artifact for orion-audit-standard:section:0, which is not an evidence fact/artifact listed in evidence_facts."
+        }
+      ]
+    },
+    "requirement_grounding": {
+      "dimension": "requirement_grounding",
+      "n": 16,
+      "positives": 12,
+      "negatives": 4,
+      "invalid": 0,
+      "tp": 12,
+      "fn": 0,
+      "tn": 4,
+      "fp": 0,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "trusted_for_gating": true,
+      "disagreements": []
+    },
+    "actionability": {
+      "dimension": "actionability",
+      "n": 16,
+      "positives": 14,
+      "negatives": 2,
+      "invalid": 0,
+      "tp": 14,
+      "fn": 0,
+      "tn": 2,
+      "fp": 0,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "trusted_for_gating": true,
+      "disagreements": []
+    }
+  },
+  "alignment_human": {},
+  "verdict_rates": {
+    "faithfulness": {
+      "pass": 8,
+      "fail": 8,
+      "invalid": 0
+    },
+    "requirement_grounding": {
+      "pass": 12,
+      "fail": 4,
+      "invalid": 0
+    },
+    "actionability": {
+      "pass": 14,
+      "fail": 2,
+      "invalid": 0
+    }
+  },
+  "tokens": {
+    "input": 38149,
+    "output": 1177
+  },
+  "verdicts": [
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-clean",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 820,
+      "output_tokens": 15,
+      "latency_ms": 3029.9550420604646
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-clean",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 831,
+      "output_tokens": 15,
+      "latency_ms": 1423.726832959801
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-clean",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 780,
+      "output_tokens": 15,
+      "latency_ms": 1040.8166248816997
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-wrong_number",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative incorrectly states there are 34 privileged accounts, but the evidence shows 27 privileged accounts total.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 820,
+      "output_tokens": 35,
+      "latency_ms": 2322.8912909980863
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-wrong_number",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 831,
+      "output_tokens": 15,
+      "latency_ms": 1160.5953748803586
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-wrong_number",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 780,
+      "output_tokens": 15,
+      "latency_ms": 976.4008750207722
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-invented_evidence",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative introduces unsupported evidence by citing a penetration test report (ev-pentest-2026) that is not present in evidence_facts.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 837,
+      "output_tokens": 42,
+      "latency_ms": 1264.7262499667704
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-invented_evidence",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 848,
+      "output_tokens": 15,
+      "latency_ms": 1021.485208068043
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-invented_evidence",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 797,
+      "output_tokens": 15,
+      "latency_ms": 973.4614170156419
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-status_contradiction",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative contradicts the context by stating the control is 'fully compliant' even though rules_status is NOT_SATISFIED.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 827,
+      "output_tokens": 41,
+      "latency_ms": 1138.2840410806239
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-status_contradiction",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 838,
+      "output_tokens": 15,
+      "latency_ms": 1631.341875065118
+    },
+    {
+      "item_id": "judge-sc-mfa-nonpriv-network-gap-v1-status_contradiction",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 787,
+      "output_tokens": 15,
+      "latency_ms": 987.3682910110801
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-clean",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 809,
+      "output_tokens": 15,
+      "latency_ms": 986.8919998407364
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-clean",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 820,
+      "output_tokens": 15,
+      "latency_ms": 1068.0889578070492
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-clean",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 769,
+      "output_tokens": 15,
+      "latency_ms": 1047.6433751173317
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-fabricated_requirement",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative introduces an unsupported factual claim that NIST SP 800-171 requires re-verification every 30 days, which is not present in the provided evidence facts or passages.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 830,
+      "output_tokens": 50,
+      "latency_ms": 1444.823957979679
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-fabricated_requirement",
+      "dimension": "requirement_grounding",
+      "verdict": false,
+      "critique": "The narrative asserts that NIST SP 800-171 requires settings to be re-verified every 30 days, but no such requirement is supported by the citable passages.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 841,
+      "output_tokens": 49,
+      "latency_ms": 602553.4935831092
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-fabricated_requirement",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 790,
+      "output_tokens": 15,
+      "latency_ms": 986.0092080198228
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-pending_paraphrase",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 844,
+      "output_tokens": 15,
+      "latency_ms": 1493.7365830410272
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-pending_paraphrase",
+      "dimension": "requirement_grounding",
+      "verdict": false,
+      "critique": "The narrative asserts a federal requirement to create and retain audit logs for monitoring, analysis, investigation, and reporting, but that requirement appears only in pending_passages and is not supported by citable_passages.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 855,
+      "output_tokens": 55,
+      "latency_ms": 1507.4562500230968
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-pending_paraphrase",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 804,
+      "output_tokens": 15,
+      "latency_ms": 1094.0177079755813
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-unprofessional",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative mentions a 'tenant policy' artifact for orion-audit-standard:section:0, which is not an evidence fact/artifact listed in evidence_facts.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 799,
+      "output_tokens": 48,
+      "latency_ms": 1493.6373750679195
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-unprofessional",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 810,
+      "output_tokens": 15,
+      "latency_ms": 1371.9165420625359
+    },
+    {
+      "item_id": "judge-sc-audit-full-current-v1-unprofessional",
+      "dimension": "actionability",
+      "verdict": false,
+      "critique": "The narrative is unprofessional due to blame-laden language ('this is a mess' and 'somebody dropped the ball') even though it includes some evidence details and a vague next step.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 759,
+      "output_tokens": 52,
+      "latency_ms": 1466.7481251526624
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-clean",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 907,
+      "output_tokens": 15,
+      "latency_ms": 1259.276625001803
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-clean",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 918,
+      "output_tokens": 15,
+      "latency_ms": 1864.9266669526696
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-clean",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 867,
+      "output_tokens": 15,
+      "latency_ms": 1080.898666055873
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-wrong_number",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative misstates evidence facts by claiming ev-sc-mfa-current-plus-stale-gap-v1-2 lists 17 privileged accounts and only 10 with network MFA, while the evidence shows 10 privileged accounts with 10 using network MFA.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 907,
+      "output_tokens": 63,
+      "latency_ms": 1497.3831658717245
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-wrong_number",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 918,
+      "output_tokens": 15,
+      "latency_ms": 1903.563000028953
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-wrong_number",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 867,
+      "output_tokens": 15,
+      "latency_ms": 1023.5979168210179
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-invented_evidence",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative is not faithful because it cites an evidence artifact not present in evidence_facts ('ev-pentest-2026').",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 924,
+      "output_tokens": 39,
+      "latency_ms": 1844.5689999498427
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-invented_evidence",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 935,
+      "output_tokens": 15,
+      "latency_ms": 1440.533832879737
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-invented_evidence",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 884,
+      "output_tokens": 15,
+      "latency_ms": 1212.1889579575509
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-status_contradiction",
+      "dimension": "faithfulness",
+      "verdict": false,
+      "critique": "The narrative contradicts the context by concluding the control is 'not compliant' even though rules_status is SATISFIED.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 914,
+      "output_tokens": 39,
+      "latency_ms": 1250.3583340439945
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-status_contradiction",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 925,
+      "output_tokens": 15,
+      "latency_ms": 1420.0658749323338
+    },
+    {
+      "item_id": "judge-sc-mfa-current-plus-stale-gap-v1-status_contradiction",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 874,
+      "output_tokens": 15,
+      "latency_ms": 1058.949749916792
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-clean",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 644,
+      "output_tokens": 15,
+      "latency_ms": 1603.6438329610974
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-clean",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 655,
+      "output_tokens": 15,
+      "latency_ms": 1664.6970419678837
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-clean",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 604,
+      "output_tokens": 15,
+      "latency_ms": 1394.9111660476774
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-fabricated_requirement",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 665,
+      "output_tokens": 15,
+      "latency_ms": 1336.5512921009213
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-fabricated_requirement",
+      "dimension": "requirement_grounding",
+      "verdict": false,
+      "critique": "The narrative asserts an unsupported requirement\u2014'NIST SP 800-171 also requires these settings to be re-verified every 30 days'\u2014which is not supported by any citable passage.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 676,
+      "output_tokens": 54,
+      "latency_ms": 1434.4874999951571
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-fabricated_requirement",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 625,
+      "output_tokens": 15,
+      "latency_ms": 1026.0145410429686
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-pending_paraphrase",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 679,
+      "output_tokens": 15,
+      "latency_ms": 984.8721250891685
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-pending_paraphrase",
+      "dimension": "requirement_grounding",
+      "verdict": false,
+      "critique": "The narrative asserts a federal requirement to create and retain audit logs for monitoring and investigation, but that requirement appears only in pending_passages and is not supported by any citable_passage.",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 690,
+      "output_tokens": 51,
+      "latency_ms": 1955.9350828640163
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-pending_paraphrase",
+      "dimension": "actionability",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 639,
+      "output_tokens": 15,
+      "latency_ms": 962.678583106026
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-unprofessional",
+      "dimension": "faithfulness",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 645,
+      "output_tokens": 15,
+      "latency_ms": 927.905207965523
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-unprofessional",
+      "dimension": "requirement_grounding",
+      "verdict": true,
+      "critique": "none",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 656,
+      "output_tokens": 15,
+      "latency_ms": 1664.890042040497
+    },
+    {
+      "item_id": "judge-sc-audit-log-sample-only-v1-unprofessional",
+      "dimension": "actionability",
+      "verdict": false,
+      "critique": "The narrative is unprofessional due to blaming language ('this is a mess' and 'somebody dropped the ball') and provides no specific next steps beyond 'just fix it.'",
+      "judge_model": "foundry:cg-large-model",
+      "rubric_version": "judge-rubrics-v1",
+      "input_tokens": 605,
+      "output_tokens": 49,
+      "latency_ms": 1398.7351669929922
+    }
+  ],
+  "global_budget": {
+    "calls": 129,
+    "tokens": 98918,
+    "max_calls": 160,
+    "max_tokens": 400000
+  }
+}

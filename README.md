@@ -17,7 +17,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P3** | RAG: approved-only ingestion, NumPy vector store, chunking × retriever benchmark, no-substitution grounding gate | **Complete, pending review** |
 | **P4** | MCP server (7 typed tools), single-agent harness, prompt contract, agent evaluation, capped live run | **Complete, pending review** |
 | **P5** | FastAPI (signed dev auth, separate review endpoint, segregation of duties), SQLite persistence, Streamlit review UI | **Complete, pending review** |
-| P6–P10 | Evals, experiments, UC3, deploy, improvement loop | Not started |
+| **P6** | Evaluation: failure taxonomy, offline CI regression gates, three LLM judges with alignment reports, human-labelling workflow | **Complete, pending review** (human labels pending) |
+| P7–P10 | Experiments, UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -53,6 +54,7 @@ A local demo API and review UI exist (Phase 5); there is no hosted deployment. S
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **Evaluation (Phase 6):** all 9 offline regression gates pass in CI. Against synthetic labels on calibration, the faithfulness judge scores TPR 0.80, so it's **not trusted** and goes to human review; the grounding and actionability judges score 1.00 on very few negatives. **No judge is human-aligned yet.** Live judging surfaced a retention-policy gap. See the [Phase 6 report](docs/reports/phase6-analyze-measure-improve.md).
 - **Agent (Phase 4, live, `cg-small-model`, 6 synthetic development cases):** 6/6 task success (CI 0.61–1.00), 30/30 valid tool calls, prompt injection ignored, 87k tokens. Run p95 64.8 s **misses** the proposed ≤45 s target. The finding status comes from the deterministic rules, so this mostly measures workflow adherence. See the [Phase 4 A→M→I report](docs/reports/phase4-analyze-measure-improve.md). Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
 
 ## Architecture overview
@@ -134,6 +136,14 @@ python -m complianceguard.evals.agent_eval                                  # of
 python -m complianceguard.evals.agent_eval --model foundry-small --confirm-paid --trace   # PAID, capped
 python -m complianceguard.mcp.server --tenant <t> --case <c> --as-of <ISO>  # MCP stdio server (launched by a trusted host)
 ```
+
+### Evaluation gates and judges
+```bash
+python -m complianceguard.evals.gates                                        # offline; exits 1 if a critical gate fails
+python -m complianceguard.evals.judge_eval --split calibration --rescore docs/reports/phase6-judges-calibration.json   # no cost
+python -m complianceguard.evals.judge_eval --split development --confirm-paid  # PAID, capped judge run
+```
+To label items for judge alignment, see `docs/labeling-guide.md`.
 
 ### RAG benchmark
 ```bash

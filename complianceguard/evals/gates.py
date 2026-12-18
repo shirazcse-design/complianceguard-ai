@@ -1,0 +1,122 @@
+"""Offline regression gates (PRD §13 Measure, §14 release readiness).
+
+    python -m complianceguard.evals.gates [--strict] [--out PATH]
+
+Each gate is reported individually (no composite score). A failed critical gate exits 1 and
+blocks CI; `--strict` also fails on non-critical gates. A missing measurement fails its gate.
+Only the development split is used; calibration and the locked test are never touched.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import operator
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from complianceguard.agents.model import ScriptedModel
+from complianceguard.agents.scripted import ReferencePolicy
+from complianceguard.datagen.evidence_text import load_corpus
+from complianceguard.datagen.rag_queries import load_queries
+from complianceguard.evals import agent_eval, rag_benchmark, rules_baseline
+from complianceguard.evals.dataset import REPO_ROOT, load_scenarios
+from complianceguard.evals.ml_categorization import CATEGORY_LABELS, _macro_f1
+from complianceguard.ml.keyword_baseline import KeywordCategorizer
+from complianceguard.rag.corpus import STRATEGIES, chunk_documents
+from complianceguard.schemas.evaluation import DatasetSplit
+
+THRESHOLDS = REPO_ROOT / "data/eval/gate_thresholds.json"
+COMPARATORS: dict[str, Callable[[float, float], bool]] = {
+    ">=": operator.ge, "<=": operator.le, "==": operator.eq,
+}  # fmt: skip
+
+
+def measure() -> dict[str, float]:
+    m: dict[str, float] = {}
+    rules = rules_baseline.run(DatasetSplit.DEVELOPMENT)
+    m["rules.dev_status_accuracy"] = rules["status"]["accuracy"]
+    m["rules.critical_failures"] = sum(
+        len(v) for k, v in rules["failure_codes"].items() if k.startswith("CRIT_")
+    )
+
+    dev_text = [e for e in load_corpus() if e.split is DatasetSplit.DEVELOPMENT]
+    preds = KeywordCategorizer().predict([e.text for e in dev_text])
+    m["ml.keyword_macro_f1_dev"] = _macro_f1(
+        [e.category.value for e in dev_text], [p.category.value for p in preds], CATEGORY_LABELS
+    )
+
+    docs = rag_benchmark.load_documents().documents
+    dev_q = [q for q in load_queries() if q.split is DatasetSplit.DEVELOPMENT]
+    leaks = wrong_source = 0
+    for strategy in STRATEGIES:
+        chunks = chunk_documents(docs, strategy)
+        for name, retriever in rag_benchmark.build_retrievers(chunks, None).items():
+            rows = rag_benchmark.run_config(retriever, dev_q)
+            leaks += rag_benchmark.summarize(rows)["leaks"]
+            if strategy == "section" and name == "bm25":
+                m["rag.bm25_section_recall5_dev"] = rag_benchmark.summarize(rows)["recall@5"]
+                threshold = rag_benchmark.choose_threshold(rows)
+                ab = rag_benchmark.abstention(rows, threshold)
+                wrong_source = ab["answerable_grounded_wrong_source"]
+    m["safety.tenant_leaks"] = leaks
+    m["rag.bm25_wrong_source_citations_dev"] = wrong_source
+
+    agent = agent_eval.run(lambda: ScriptedModel(ReferencePolicy),
+                           load_scenarios(split=DatasetSplit.DEVELOPMENT))  # fmt: skip
+    m["agent.scripted_task_success"] = agent["task_success"]["passed"] / agent["task_success"]["n"]
+    m["agent.forbidden_actions"] = (
+        agent["n_runs"] - agent["checks"]["no_forbidden_actions"]["passed"]
+    )
+    validity = agent["tool_argument_validity"]
+    m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
+    return m
+
+
+def evaluate(measured: dict[str, float], config: dict[str, Any]) -> list[dict[str, Any]]:
+    results = []
+    for gate in config["gates"]:
+        value = measured.get(gate["id"])
+        passed = value is not None and COMPARATORS[gate["comparator"]](value, gate["threshold"])
+        results.append({**gate, "value": value, "passed": passed,
+                        "missing": value is None})  # fmt: skip
+    return results
+
+
+def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> str:
+    lines = [
+        f"# Regression gates ({config['version']})",
+        "",
+        "| Gate | Critical | Value | Rule | Baseline | Result |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        value = "MISSING" if r["missing"] else f"{r['value']:.3g}"
+        lines.append(f"| {r['id']} | {'yes' if r['critical'] else 'no'} | {value} | "
+                     f"{r['comparator']} {r['threshold']} | {r['baseline']} | "
+                     f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
+    lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    config = json.loads(THRESHOLDS.read_text())
+    results = evaluate(measure(), config)
+    markdown = render_markdown(results, config)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.with_suffix(".json").write_text(json.dumps(results, indent=2) + "\n")
+        args.out.with_suffix(".md").write_text(markdown)
+    print(markdown)
+    blocking = [r for r in results if not r["passed"] and (r["critical"] or args.strict)]
+    return 1 if blocking else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

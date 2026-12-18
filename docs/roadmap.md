@@ -14,7 +14,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P3 RAG and retrieval benchmark | v0.2 | 4–6 | **Complete, pending review** (framework text still pending verification) |
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | **Complete, pending review** (v2 harness not yet measured live) |
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | **Complete, pending review** |
-| P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | Planned |
+| P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | **Complete, pending review** (human labels pending) |
 | P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | Planned |
 | P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | Planned |
 | P9 CI eval gates, proposed Azure deployment, demo | v1.0 | 3–5 | Planned (cloud needs approval) |
@@ -200,6 +200,19 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - an alignment report giving TPR, TNR, precision, recall and F1 with disagreement examples
   - judges below a TPR/TNR of 0.90 route to human review
 - **Dependencies:** P4 traces and human labelers.
+
+- **Outcome (2026-12-18):**
+  - **Taxonomy:** 24 binary codes.
+  - **Regression gates:** 9 offline gates in CI, 5 critical. My BM25 wrong-source baseline was corrected from 0 to the measured 6 and logged as an open finding.
+  - **Judges:** three binary `cg-large-model` judges, 147 calls and 113k tokens.
+  - **Alignment (synthetic, provisional):** development 20/20 after a judge-found data fix. Calibration faithfulness TPR **0.80**, so **not trusted** and routed to human review; grounding and actionability 1.00, but with only 4 and 2 negatives.
+  - **Live judging** surfaced `RETENTION_POLICY_MISMATCH` (a product gap) and `JUDGE_CONTEXT_INCOMPLETE`.
+  - **Human labels pending:** sheet and guide are ready; re-scoring costs nothing.
+  - **Report:** `docs/reports/phase6-analyze-measure-improve.md`.
+  - **Acceptance criteria:**
+    - alignment report with TPR, TNR, P/R/F1 and disagreements *met (synthetic, provisional)*
+    - judges below 0.90 routed to human review *met*
+    - human labels *pending*
 
 ## P7 — Multi-agent and model/harness experiments (v0.3; CG-05)
 - **Deliverables:**
