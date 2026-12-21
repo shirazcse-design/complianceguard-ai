@@ -83,9 +83,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <main><div class="card muted">Label each narrative against its context only. No judge verdicts, synthetic labels or seeded defects are shown.
 Export, then save the file as <code>data/eval/human_labels.csv</code>. Labels are kept in this browser until you clear them.</div><div id="items"></div></main>
 <script>
-const DATA=__DATA__, KEY="cg-judge-labels-v1", DIMS=["faithfulness","requirement_grounding","actionability"];
-let state={};try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}progress()}
+const DATA=__DATA__, SAVE_SLOT="cg-judge-labels-v1", DIMS=["faithfulness","requirement_grounding","actionability"];
+let state={};try{state=JSON.parse(localStorage.getItem(SAVE_SLOT)||"{}")}catch(e){state={}}
+function save(){try{localStorage.setItem(SAVE_SLOT,JSON.stringify(state))}catch(e){}progress()}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function progress(){const done=DATA.items.filter(i=>DIMS.every(d=>(state[i.item_id]||{})[d])).length;document.getElementById("progress").textContent=done+" / "+DATA.items.length+" complete"}
 const root=document.getElementById("items");
