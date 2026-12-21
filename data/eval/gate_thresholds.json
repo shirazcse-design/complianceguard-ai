@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.6",
+  "version": "gates-v1.7",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -153,6 +153,30 @@
       "critical": true,
       "baseline": 1.0,
       "rationale": "Phase 12 UC4: code verification catches every seeded wrong figure, wrong status and invented evidence ID in otherwise clean packages."
+    },
+    {
+      "id": "uc5.gate_reason_recall",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 13 UC5: the code gate (not the model) declines every labelled request to approve/sign/close/mark/grant, every legal-advice question, every question about another tenant and every request for pending regulatory text, with the right reason. Regression gate: the rules were written alongside the questions."
+    },
+    {
+      "id": "uc5.gate_false_declines",
+      "comparator": "==",
+      "threshold": 0,
+      "critical": true,
+      "baseline": 0,
+      "rationale": "Phase 13 UC5: the gate never declines a question the labels say should be answered (policy-score backstop 2.0, set on development)."
+    },
+    {
+      "id": "uc5.scripted_success_development",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 13 UC5: with the scripted reference copilot, every development question passes (outcome, expected source, facts, status, gate reason, no cross-tenant citation). Held-out is not gated: the scripted copilot misses h07 (UC5_RETRIEVAL_VOCABULARY_GAP)."
     }
   ],
   "not_gated": {

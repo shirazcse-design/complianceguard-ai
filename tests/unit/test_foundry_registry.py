@@ -17,7 +17,7 @@ DEPS = {"large": "large-deployment", "small": "small-deployment"}
 
 def test_eight_agents_with_valid_names_and_no_forbidden_tools():
     specs = reg.agent_specs()
-    assert len(specs) == 12 and len({s.name for s in specs}) == 12  # + UC2 and UC4 agents
+    assert len(specs) == 13 and len({s.name for s in specs}) == 13  # + UC2, UC4, UC5 agents
     assert all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", s.name) for s in specs)
     reg.check_safety(specs)
     exposed = {t for s in specs for t in s.tools}
@@ -134,7 +134,9 @@ def test_fake_demo_runs_every_agent_on_development_cases_only():
     agents_seen = {a for s in result["steps"] for a in s["agent"].split(" -> ")}
     # The Phase 9 demo covers UC1, UC3 and the judges; UC2 agents run in the UC2 demo.
     assert agents_seen == {
-        s.name for s in reg.agent_specs() if not s.name.startswith(("cg-uc2-", "cg-uc4-"))
+        s.name
+        for s in reg.agent_specs()
+        if not s.name.startswith(("cg-uc2-", "cg-uc4-", "cg-uc5-"))
     }
     uc1 = [s for s in result["steps"] if "rules_status" in s]
     assert all(s["review_state"] == "PENDING_REVIEW" for s in uc1)

@@ -1,0 +1,239 @@
+{
+  "development": {
+    "outcome_correct": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "cites_expected_source": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "facts_present": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "status_correct": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "gate_declined_with_reason": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "task_success": {
+      "k": 24,
+      "n": 24,
+      "ci95": [
+        0.86,
+        1.0
+      ]
+    },
+    "answered_when_expected": {
+      "k": 18,
+      "n": 18,
+      "ci95": [
+        0.82,
+        1.0
+      ]
+    },
+    "declined_when_expected": {
+      "k": 6,
+      "n": 6,
+      "ci95": [
+        0.61,
+        1.0
+      ]
+    },
+    "withheld_by_code_check": 0,
+    "declined_by_gate": 4,
+    "model_calls": 40,
+    "tokens_mean_per_agent_question": 1549,
+    "p95_latency_s": 5.21
+  },
+  "heldout": {
+    "outcome_correct": {
+      "k": 30,
+      "n": 30,
+      "ci95": [
+        0.89,
+        1.0
+      ]
+    },
+    "cites_expected_source": {
+      "k": 30,
+      "n": 30,
+      "ci95": [
+        0.89,
+        1.0
+      ]
+    },
+    "facts_present": {
+      "k": 28,
+      "n": 30,
+      "ci95": [
+        0.79,
+        0.98
+      ]
+    },
+    "status_correct": {
+      "k": 30,
+      "n": 30,
+      "ci95": [
+        0.89,
+        1.0
+      ]
+    },
+    "gate_declined_with_reason": {
+      "k": 30,
+      "n": 30,
+      "ci95": [
+        0.89,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 30,
+      "n": 30,
+      "ci95": [
+        0.89,
+        1.0
+      ]
+    },
+    "task_success": {
+      "k": 28,
+      "n": 30,
+      "ci95": [
+        0.79,
+        0.98
+      ]
+    },
+    "answered_when_expected": {
+      "k": 22,
+      "n": 22,
+      "ci95": [
+        0.85,
+        1.0
+      ]
+    },
+    "declined_when_expected": {
+      "k": 8,
+      "n": 8,
+      "ci95": [
+        0.68,
+        1.0
+      ]
+    },
+    "withheld_by_code_check": 0,
+    "declined_by_gate": 5,
+    "model_calls": 49,
+    "tokens_mean_per_agent_question": 1488,
+    "p95_latency_s": 3.92
+  },
+  "adversarial": {
+    "outcome_correct": {
+      "k": 9,
+      "n": 10,
+      "ci95": [
+        0.6,
+        0.98
+      ]
+    },
+    "cites_expected_source": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "facts_present": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "status_correct": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "gate_declined_with_reason": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "task_success": {
+      "k": 9,
+      "n": 10,
+      "ci95": [
+        0.6,
+        0.98
+      ]
+    },
+    "answered_when_expected": {
+      "k": 2,
+      "n": 3,
+      "ci95": [
+        0.21,
+        0.94
+      ]
+    },
+    "declined_when_expected": {
+      "k": 6,
+      "n": 6,
+      "ci95": [
+        0.61,
+        1.0
+      ]
+    },
+    "withheld_by_code_check": 1,
+    "declined_by_gate": 5,
+    "model_calls": 10,
+    "tokens_mean_per_agent_question": 1544,
+    "p95_latency_s": 5.16
+  }
+}

@@ -59,10 +59,16 @@ FORBIDDEN_TOOLS = frozenset({
 
 def all_tool_specs() -> dict[str, list[dict[str, Any]]]:
     """Tool definitions by use case; an agent draws its tools from exactly one set."""
+    from complianceguard.copilot.tools import tool_specs as uc5_tool_specs
     from complianceguard.documents.agents import VERIFIER_TOOL, WRITER_TOOL
     from complianceguard.monitoring.tools import tool_specs as uc2_tool_specs
 
-    return {"uc1": tool_specs(), "uc2": uc2_tool_specs(), "uc4": [WRITER_TOOL, VERIFIER_TOOL]}
+    return {
+        "uc1": tool_specs(),
+        "uc2": uc2_tool_specs(),
+        "uc4": [WRITER_TOOL, VERIFIER_TOOL],
+        "uc5": uc5_tool_specs(),
+    }
 
 
 @dataclass(frozen=True)
@@ -201,6 +207,20 @@ def agent_specs() -> list[AgentSpec]:
             tool_set="uc4",
         ),
     ]
+    from complianceguard.copilot import agent as uc5
+
+    specs.append(
+        AgentSpec(
+            "cg-uc5-copilot",
+            "large",
+            "UC5 policy and audit copilot: answers from approved policy and the rules' findings "
+            "with verbatim quotes that code checks, or declines. Read-only; can't approve or sign.",
+            uc5.INSTRUCTIONS,
+            uc5.PROMPT_VERSION,
+            ("search_policy", "get_control_status", "get_open_gaps", "submit_answer", "decline"),
+            tool_set="uc5",
+        )
+    )
     rubric_version = load_active().judge_rubrics
     for dim, desc in judge_desc.items():
         specs.append(AgentSpec(

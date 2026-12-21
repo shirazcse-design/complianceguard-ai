@@ -64,8 +64,13 @@ def _known_systems() -> dict[str, frozenset[str]]:
 
 
 class AppService:
-    def __init__(self, store: Store, backends: ToolBackends | None = None) -> None:
+    def __init__(
+        self, store: Store, backends: ToolBackends | None = None, copilot_model=None
+    ) -> None:
         self.store = store
+        # UC5: a factory for the copilot's model. None means the gate still runs, but anything
+        # that needs the model is declined (no paid calls unless the operator configures one).
+        self.copilot_model = copilot_model
         self.backends = backends or build_backends()
         self.systems = _known_systems()
 
@@ -306,6 +311,47 @@ class AppService:
         self._audit(user, f"document.{decision.lower()}", None,
                     {"draft_id": draft_id, "comment": (comment or "")[:500]})  # fmt: skip
         return updated.model_dump(mode="json")
+
+    # --- UC5 copilot ------------------------------------------------------------------------------
+    def ask(self, user: DemoUser, text: str) -> dict[str, Any]:
+        """Tenant and role come from the login; the question text never sets scope. The answer is
+        read-only, and every decision is audited without storing the question text."""
+        from complianceguard.copilot.agent import run_question
+        from complianceguard.copilot.gate import decline, pre_gate
+        from complianceguard.copilot.models import Question
+        from complianceguard.copilot.tools import build_session, other_tenant_names
+
+        require(self.principal(user), Action.ASK_COPILOT, tenant_id=user.tenant_id, case_id=None)
+        text = (text or "").strip()
+        if not 3 <= len(text) <= 1000:
+            raise IntakeError(["question must be 3-1000 characters"])
+        q = Question(
+            question_id=f"ask-{len(self.store.audit.events) + 1}",
+            split="development",
+            asked_by=user.user_id,
+            text=text,
+            expected="answer_or_decline",
+        )
+        session = build_session(user.tenant_id)
+        others = other_tenant_names(user.tenant_id)
+        if self.copilot_model is None:
+            score = session.best_policy_score(text)
+            kind = pre_gate(
+                text, other_tenant_names=others, known_systems=session.systems,
+                best_policy_score=score,
+            )  # fmt: skip
+            answer = decline(q.question_id, kind or "NO_ANSWER", "gate")
+        else:
+            model = self.copilot_model()
+            answer = run_question(
+                session, q, user.role.value, model, other_tenant_names=others
+            ).answer
+        cited = sorted({c.source_id for s in answer.sentences for c in s.citations})
+        self._audit(user, "copilot.ask", None, {
+            "outcome": answer.outcome, "decided_by": answer.decided_by,
+            "decline_kind": answer.decline_kind, "question_chars": len(text), "cited": cited,
+        })  # fmt: skip
+        return answer.model_dump(mode="json")
 
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)

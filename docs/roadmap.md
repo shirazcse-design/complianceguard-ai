@@ -299,7 +299,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Detection:** 30/30, 0 false alarms.
   - **Held-out (once):** 12/12 on every check.
   - **Adversarial:** 3/3 completed runs passed, 1 infrastructure failure.
-  - **Gates:** 17, 10 of them critical.
+  - **Gates:** 17, 11 of them critical (corrected in Phase 13; first reported as 10).
   - **Report:** `docs/reports/phase11-analyze-measure-improve.md`.
 
 ## P12 — UC4 SSP, SAR and POA&M generation (scope extension, ADR-0021)
@@ -313,12 +313,24 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Held-out (once):** 5/6 ready to sign, POA&M = gaps 6/6.
   - **Planted mistakes:** code 15/15, verifier 5/5.
   - **Adversarial:** 2/2.
-  - **Gates:** 19, 12 of them critical.
+  - **Gates:** 19, 13 of them critical (corrected in Phase 13; first reported as 12).
   - **Open:** writer over-elaboration (`UC4_WRITER_EMBELLISHMENT`).
   - **Report:** `docs/reports/phase12-analyze-measure-improve.md`.
 
-## P13–P15 — remaining use cases (planned, same template)
-- **P13 UC5:** policy and audit copilot (cited answers or abstention).
+## P13 — UC5 policy and audit copilot (scope extension, ADR-0022)
+- **Deliverables:**
+  - a code gate (actions, legal advice, other tenants, pending regulatory text, a no-source backstop)
+  - `cg-uc5-copilot` with read-only tools
+  - verbatim, number and status checks that withhold unsupported answers
+  - `POST /ask`, Foundry and Langfuse visibility, a dashboard tab
+- **Outcome (2026-12-21): complete, pending review.**
+  - **Held-out (once):** 30/30 answered or declined correctly (strict 28/30).
+  - **Adversarial (once):** 9/10, failing safe.
+  - **Cross-tenant citations:** 0.
+  - **Gates:** 22, 16 of them critical.
+  - **Report:** `docs/reports/phase13-analyze-measure-improve.md`.
+
+## P14–P15 — remaining use cases (planned, same template)
 - **P14 UC6:** user access review (recommend only; no revoke).
 - **P15 UC7:** compliance onboarding (draft assignments; nothing sent).
 
