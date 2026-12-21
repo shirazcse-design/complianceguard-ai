@@ -54,11 +54,14 @@ FORBIDDEN_TOOLS = frozenset({
     "create_ticket", "close_ticket", "close_alert", "decide_ticket", "send_notification",
     # UC4 (Phase 12): documents are drafted and verified; only a human signs off or publishes.
     "sign_off_document", "publish_document",
+    # UC6 (Phase 14): access is only recommended for review; only a human decides, IT revokes.
+    "revoke_access", "disable_account", "modify_entitlement", "decide_access_review",
 })  # fmt: skip
 
 
 def all_tool_specs() -> dict[str, list[dict[str, Any]]]:
     """Tool definitions by use case; an agent draws its tools from exactly one set."""
+    from complianceguard.access.tools import tool_specs as uc6_tool_specs
     from complianceguard.copilot.tools import tool_specs as uc5_tool_specs
     from complianceguard.documents.agents import VERIFIER_TOOL, WRITER_TOOL
     from complianceguard.monitoring.tools import tool_specs as uc2_tool_specs
@@ -68,6 +71,7 @@ def all_tool_specs() -> dict[str, list[dict[str, Any]]]:
         "uc2": uc2_tool_specs(),
         "uc4": [WRITER_TOOL, VERIFIER_TOOL],
         "uc5": uc5_tool_specs(),
+        "uc6": uc6_tool_specs(),
     }
 
 
@@ -219,6 +223,20 @@ def agent_specs() -> list[AgentSpec]:
             uc5.PROMPT_VERSION,
             ("search_policy", "get_control_status", "get_open_gaps", "submit_answer", "decline"),
             tool_set="uc5",
+        )
+    )
+    from complianceguard.access import agent as uc6
+
+    specs.append(
+        AgentSpec(
+            "cg-uc6-access-reviewer",
+            "large",
+            "UC6 access reviewer: recommends revoke-request, keep or needs-info on access flags "
+            "raised by the rules, with quotes that code checks. Read-only; can't revoke or decide.",
+            uc6.INSTRUCTIONS,
+            uc6.PROMPT_VERSION,
+            ("get_person", "get_entitlements", "search_policy", "submit_recommendation"),
+            tool_set="uc6",
         )
     )
     rubric_version = load_active().judge_rubrics

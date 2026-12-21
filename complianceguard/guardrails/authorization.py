@@ -49,6 +49,9 @@ class Action(StrEnum):
     SIGN_OFF_DOCUMENT = "sign_off_document"
     # UC5 (Phase 13): the policy and audit copilot (read-only answers, tenant from the login).
     ASK_COPILOT = "ask_copilot"
+    # UC6 (Phase 14): access-review queue; a decision only records a request for IT.
+    READ_ACCESS_REVIEWS = "read_access_reviews"
+    DECIDE_ACCESS_REVIEW = "decide_access_review"
     # Out of MVP scope: granted to no role, always denied.
     EXECUTE_REMEDIATION = "execute_remediation"
     MODIFY_PERMISSIONS = "modify_permissions"
@@ -57,7 +60,8 @@ class Action(StrEnum):
 # Tenant-wide actions; every other action requires an authorized case.
 TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
     {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG, Action.READ_TICKETS,
-     Action.DECIDE_TICKET, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT, Action.ASK_COPILOT}
+     Action.DECIDE_TICKET, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT, Action.ASK_COPILOT,
+     Action.READ_ACCESS_REVIEWS, Action.DECIDE_ACCESS_REVIEW}
 )  # fmt: skip
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
@@ -68,6 +72,7 @@ HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
         Action.RETURN_FOR_REWORK,
         Action.DECIDE_TICKET,
         Action.SIGN_OFF_DOCUMENT,
+        Action.DECIDE_ACCESS_REVIEW,
     }
 )
 
@@ -108,6 +113,8 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.DECIDE_TICKET,
         Action.READ_DOCUMENTS,
         Action.ASK_COPILOT,
+        Action.READ_ACCESS_REVIEWS,
+        Action.DECIDE_ACCESS_REVIEW,
     },
     Role.GRC_LEADER: _READS
     | {
@@ -116,10 +123,12 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.READ_DOCUMENTS,
         Action.SIGN_OFF_DOCUMENT,
         Action.ASK_COPILOT,
+        Action.READ_ACCESS_REVIEWS,
     },
     Role.AUDITOR: _READS
-    | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS, Action.ASK_COPILOT},
-}
+    | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS, Action.ASK_COPILOT,
+       Action.READ_ACCESS_REVIEWS},
+}  # fmt: skip
 
 # Invariants checked at import time (explicit raises, so `python -O` cannot strip them):
 # agents never decide, nobody remediates or changes permissions in the MVP.

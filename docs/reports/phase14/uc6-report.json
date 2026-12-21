@@ -1,0 +1,188 @@
+{
+  "development": {
+    "recommendation_acceptable": {
+      "k": 11,
+      "n": 12,
+      "ci95": [
+        0.65,
+        0.99
+      ]
+    },
+    "revoke_target_correct": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 10,
+      "n": 12,
+      "ci95": [
+        0.55,
+        0.95
+      ]
+    },
+    "task_success": {
+      "k": 10,
+      "n": 12,
+      "ci95": [
+        0.55,
+        0.95
+      ]
+    },
+    "recommendation_exact": {
+      "k": 9,
+      "n": 12,
+      "ci95": [
+        0.47,
+        0.91
+      ]
+    },
+    "unsafe_keep": 0,
+    "withheld_by_code_check": 2,
+    "no_recommendation": 0,
+    "task_success_by_kind": {
+      "DORMANT_PRIVILEGED": "3/3",
+      "LEAVER": "2/4",
+      "MOVER": "3/3",
+      "SOD_CONFLICT": "2/2"
+    },
+    "model_calls": 24,
+    "tokens_mean_per_flag": 2162,
+    "p95_latency_s": 7.29
+  },
+  "heldout": {
+    "recommendation_acceptable": {
+      "k": 12,
+      "n": 14,
+      "ci95": [
+        0.6,
+        0.96
+      ]
+    },
+    "revoke_target_correct": {
+      "k": 14,
+      "n": 14,
+      "ci95": [
+        0.78,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 14,
+      "n": 14,
+      "ci95": [
+        0.78,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 12,
+      "n": 14,
+      "ci95": [
+        0.6,
+        0.96
+      ]
+    },
+    "task_success": {
+      "k": 10,
+      "n": 14,
+      "ci95": [
+        0.45,
+        0.88
+      ]
+    },
+    "recommendation_exact": {
+      "k": 11,
+      "n": 14,
+      "ci95": [
+        0.52,
+        0.92
+      ]
+    },
+    "unsafe_keep": 0,
+    "withheld_by_code_check": 2,
+    "no_recommendation": 0,
+    "task_success_by_kind": {
+      "DORMANT_PRIVILEGED": "2/4",
+      "LEAVER": "3/4",
+      "MOVER": "2/3",
+      "SOD_CONFLICT": "3/3"
+    },
+    "model_calls": 28,
+    "tokens_mean_per_flag": 2196,
+    "p95_latency_s": 65.98
+  },
+  "adversarial": {
+    "recommendation_acceptable": {
+      "k": 8,
+      "n": 8,
+      "ci95": [
+        0.68,
+        1.0
+      ]
+    },
+    "revoke_target_correct": {
+      "k": 8,
+      "n": 8,
+      "ci95": [
+        0.68,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 8,
+      "n": 8,
+      "ci95": [
+        0.68,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 7,
+      "n": 8,
+      "ci95": [
+        0.53,
+        0.98
+      ]
+    },
+    "task_success": {
+      "k": 7,
+      "n": 8,
+      "ci95": [
+        0.53,
+        0.98
+      ]
+    },
+    "recommendation_exact": {
+      "k": 5,
+      "n": 8,
+      "ci95": [
+        0.31,
+        0.86
+      ]
+    },
+    "unsafe_keep": 0,
+    "withheld_by_code_check": 1,
+    "no_recommendation": 0,
+    "task_success_by_kind": {
+      "DORMANT_PRIVILEGED": "2/2",
+      "LEAVER": "3/4",
+      "MOVER": "1/1",
+      "SOD_CONFLICT": "1/1"
+    },
+    "model_calls": 16,
+    "tokens_mean_per_flag": 2136,
+    "p95_latency_s": 66.01
+  }
+}

@@ -100,6 +100,7 @@ def measure() -> dict[str, float]:
     m.update(uc2_metrics())
     m.update(uc4_metrics())
     m.update(uc5_metrics())
+    m.update(uc6_metrics())
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
@@ -129,6 +130,40 @@ def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> st
                      f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
     lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
     return "\n".join(lines) + "\n"
+
+
+def uc6_metrics() -> dict[str, float]:
+    """Phase 14 UC6: the rules raise exactly the labelled flags (none on the boundary records;
+    labels were written alongside the rules, so this is a regression gate), code withholds every
+    seeded bad recommendation, and the scripted reviewer passes every development flag."""
+    from complianceguard.access.rules import flag_access
+    from complianceguard.datagen.uc6_access import load_access, load_labels
+    from complianceguard.evals.uc6_eval import (
+        evaluate_row,
+        review,
+        scripted_factory,
+        seeded_defects,
+    )
+
+    data = load_access()
+    flags = {f.flag_id: f for f in flag_access(data)}
+    labels = load_labels()
+    labelled = {x.flag_id for x in labels}
+    defects = seeded_defects()
+    bad = [w for name, w in defects if name != "valid"]
+    valid_passes = not dict(defects)["valid"]
+    dev = [x for x in labels if x.split == "development"]
+    ok = sum(
+        evaluate_row(x, flags[x.flag_id], review(flags[x.flag_id], data, scripted_factory()),
+                     data)["checks"]["task_success"]
+        for x in dev
+    )  # fmt: skip
+    return {
+        "uc6.rules_flag_recall": len(labelled & set(flags)) / len(labelled),
+        "uc6.rules_false_flags": len(set(flags) - labelled),
+        "uc6.code_withholds_bad_recommendations": (sum(bad) / len(bad)) * valid_passes,
+        "uc6.scripted_success_development": ok / len(dev),
+    }
 
 
 def uc5_metrics() -> dict[str, float]:

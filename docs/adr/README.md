@@ -26,3 +26,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0020](0020-scope-extension-and-uc2-monitoring.md) | Scope extended to UC2–UC7 (lean but measured, one phase each); UC2 monitor, two agents, human ticket queue |
 | [0021](0021-uc4-document-generation.md) | UC4: rules-built fact sheets, structured claims checked by code, verifier agent, any failure blocks, GRC-leader sign-off |
 | [0022](0022-uc5-policy-audit-copilot.md) | UC5 copilot: code gate before the model, read-only tenant-scoped tools, verbatim/number/status checks withhold unsupported answers |
+| [0023](0023-uc6-access-review.md) | UC6 access review: rules flag, one agent recommends, code checks, a control owner decides; no revoke tool, nothing executed |
