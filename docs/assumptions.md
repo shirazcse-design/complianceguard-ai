@@ -39,7 +39,7 @@
 | NIST SP 800-171 Rev. 2 vs Rev. 3 applicability for CMMC L2 at build time | **Open.** Both downloaded NIST PDFs say they were withdrawn on 2024-05-14 and superseded by Rev. 3 / 171Ar3. The PRD pins Rev. 2. Confirm against the official CMMC program sources | Before release claims |
 | Human confirmation of the 15 staged extracts (and canonical 3.3.2 wording: Rev. 2 has a comma that 171A lacks) | **Open:** awaiting repo owner | Before UC1 text is used in prompts or citations (P3/P4) |
 | Whether matching outcomes with different account totals across two exports count as a conflict | Open | P2 |
-| `RETENTION_POLICY_MISMATCH`: should 3.3.1[f] also require defined retention ≥ the tenant policy minimum (Orion 365 d vs system 180 d)? | **Open (Phase 6)** | Before release claims |
+| `RETENTION_POLICY_MISMATCH`: should 3.3.1[f] also require defined retention ≥ the tenant policy minimum (Orion 365 d vs system 180 d)? | **Open (Phase 6);** rediscovered by the UC4 verifier in Phase 12, and UC4 documents now state it as a reviewer note. Changing the rule needs a new release candidate. | Before release claims |
 | Human labels for judge alignment (22 items) | **Open:** repo owner | Before any judge gates a release |
 | Confirm the 21 staged Rev. 2 → Rev. 3 change-analysis rows; decide on 3.5.2 (label vs summary) and the FPD reference | **Open (Phase 8)** | Before UC3 results are cited |
 | ADR-0015: large + optimized (D) vs small + optimized (C) as default | **Open:** needs verified per-call prices against ≤ $0.15/case | Before release |
@@ -52,6 +52,7 @@
 | "Macro F1" gate interpretation (finding status vs ML categorization) | **Open (Phase 9):** gated on finding status | Before v1.0 |
 | Judge context v2 and rubric (tool history, summaries, tenant filter, cited policy facts) | **Measured (Phase 10, IMP-0001):** 6/7 criteria met; awaiting your approve/reject decision | Before judges can be trusted |
 | IMP-0002 writer prompt v2 | **Proposed (Phase 10):** sandbox deferred; not on the v1.0 path | When config F matters |
+| UC4 writer v3 for over-elaboration (`UC4_WRITER_EMBELLISHMENT`) | **Open (Phase 12):** 2/4 development packages blocked by the verifier under v2 | Before UC4 is shown as production-ready |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
 | Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |

@@ -1,0 +1,511 @@
+{
+  "draft_id": "doc-pkg-uc4-billing",
+  "package_id": "pkg-uc4-billing",
+  "tenant_id": "tenant-orion-synth",
+  "system_id": "sys-uc4-billing-10",
+  "ssp": [
+    {
+      "control_id": "3.5.3",
+      "text": "The system identifies privileged and nonprivileged accounts. MFA is implemented for all 30 privileged accounts for network access and for all 278 nonprivileged accounts for network access. However, the control is not fully implemented because only 28 of 30 privileged accounts use MFA for local console access. The Orion Identification and Authentication Standard requires all privileged accounts to use MFA for both local console access and network access. No MFA exemption is described here for the two privileged accounts without local MFA.",
+      "claims": [
+        {
+          "claim_id": "3.5.3-s-1",
+          "statement": "Control 3.5.3 is not satisfied.",
+          "kind": "status",
+          "ref": "3.5.3",
+          "value": "NOT_SATISFIED"
+        },
+        {
+          "claim_id": "3.5.3-f-1",
+          "statement": "There are 30 privileged accounts.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_accounts_total",
+          "value": "30"
+        },
+        {
+          "claim_id": "3.5.3-f-2",
+          "statement": "28 privileged accounts use MFA for local access.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_local_mfa_count",
+          "value": "28"
+        },
+        {
+          "claim_id": "3.5.3-f-3",
+          "statement": "30 privileged accounts use MFA for network access.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_network_mfa_count",
+          "value": "30"
+        },
+        {
+          "claim_id": "3.5.3-f-4",
+          "statement": "There are 278 nonprivileged accounts.",
+          "kind": "figure",
+          "ref": "3.5.3:nonprivileged_accounts_total",
+          "value": "278"
+        },
+        {
+          "claim_id": "3.5.3-f-5",
+          "statement": "278 nonprivileged accounts use MFA for network access.",
+          "kind": "figure",
+          "ref": "3.5.3:nonprivileged_network_mfa_count",
+          "value": "278"
+        },
+        {
+          "claim_id": "3.5.3-e-1",
+          "statement": "Configuration export supports the implementation description.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.5.3-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.5.3-d-1",
+          "statement": "The configuration export was observed on 2026-11-18.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.5.3-1:observed_at",
+          "value": "2026-11-18"
+        },
+        {
+          "claim_id": "3.5.3-d-2",
+          "statement": "The configuration export is valid until 2027-11-18.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.5.3-1:valid_until",
+          "value": "2027-11-18"
+        },
+        {
+          "claim_id": "3.5.3-p-1",
+          "statement": "Privileged accounts must use MFA for both local and network access.",
+          "kind": "policy",
+          "ref": "orion-ia-standard:section:1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.5.3-p-2",
+          "statement": "Any MFA exemption requires written CISO approval, time limits, and risk register entry.",
+          "kind": "policy",
+          "ref": "orion-ia-standard:section:3",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "control_id": "3.3.1",
+      "text": "The system defines required audit event types and audit record content, and retention exceeds the 365-day requirement with 528 days observed. The required event types listed are logon, logoff, privilege use, account management, and policy change. Audit records are defined to contain the required content. However, the control is not implemented because audit logging is disabled.",
+      "claims": [
+        {
+          "claim_id": "3.3.1-s-1",
+          "statement": "Control 3.3.1 is not satisfied.",
+          "kind": "status",
+          "ref": "3.3.1",
+          "value": "NOT_SATISFIED"
+        },
+        {
+          "claim_id": "3.3.1-f-1",
+          "statement": "Audit logging is disabled.",
+          "kind": "figure",
+          "ref": "3.3.1:audit_logging_enabled",
+          "value": "False"
+        },
+        {
+          "claim_id": "3.3.1-f-2",
+          "statement": "The specified logged event types are logon, logoff, privilege use, account management, and policy change.",
+          "kind": "figure",
+          "ref": "3.3.1:logged_event_types",
+          "value": "logon, logoff, privilege_use, account_management, policy_change"
+        },
+        {
+          "claim_id": "3.3.1-f-3",
+          "statement": "Records contain the defined content.",
+          "kind": "figure",
+          "ref": "3.3.1:records_contain_defined_content",
+          "value": "True"
+        },
+        {
+          "claim_id": "3.3.1-f-4",
+          "statement": "The retention requirement is 365 days.",
+          "kind": "figure",
+          "ref": "3.3.1:retention_requirement_days",
+          "value": "365"
+        },
+        {
+          "claim_id": "3.3.1-f-5",
+          "statement": "Observed retention is 528 days.",
+          "kind": "figure",
+          "ref": "3.3.1:observed_retention_days",
+          "value": "528"
+        },
+        {
+          "claim_id": "3.3.1-e-1",
+          "statement": "Configuration export supports the audit logging assessment.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.3.1-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-d-1",
+          "statement": "The configuration export was observed on 2026-11-24.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.1-1:observed_at",
+          "value": "2026-11-24"
+        },
+        {
+          "claim_id": "3.3.1-d-2",
+          "statement": "The configuration export is valid until 2027-11-24.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.1-1:valid_until",
+          "value": "2027-11-24"
+        },
+        {
+          "claim_id": "3.3.1-p-1",
+          "statement": "Systems must log required event types.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:0",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-p-2",
+          "statement": "Each audit record must contain required content fields.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-p-3",
+          "statement": "Audit records are retained for 365 days.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:2",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "control_id": "3.3.2",
+      "text": "The system's audit record design includes unique user identifiers, and the available evidence indicates audit records include a unique user ID. No shared interactive accounts are reported. Based on the available information, the control is implemented.",
+      "claims": [
+        {
+          "claim_id": "3.3.2-s-1",
+          "statement": "Control 3.3.2 is satisfied.",
+          "kind": "status",
+          "ref": "3.3.2",
+          "value": "SATISFIED"
+        },
+        {
+          "claim_id": "3.3.2-f-1",
+          "statement": "User identity content is defined.",
+          "kind": "figure",
+          "ref": "3.3.2:user_identity_content_defined",
+          "value": "True"
+        },
+        {
+          "claim_id": "3.3.2-f-2",
+          "statement": "Records include a unique user ID.",
+          "kind": "figure",
+          "ref": "3.3.2:records_include_unique_user_id",
+          "value": "True"
+        },
+        {
+          "claim_id": "3.3.2-f-3",
+          "statement": "There are zero shared accounts.",
+          "kind": "figure",
+          "ref": "3.3.2:shared_account_count",
+          "value": "0"
+        },
+        {
+          "claim_id": "3.3.2-e-1",
+          "statement": "Configuration export supports the attribution assessment.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.3.2-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.2-d-1",
+          "statement": "The configuration export was observed on 2026-11-20.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.2-1:observed_at",
+          "value": "2026-11-20"
+        },
+        {
+          "claim_id": "3.3.2-d-2",
+          "statement": "The configuration export is valid until 2027-11-20.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.2-1:valid_until",
+          "value": "2027-11-20"
+        },
+        {
+          "claim_id": "3.3.2-p-1",
+          "statement": "Shared or generic interactive accounts are prohibited, and service accounts must map to a named owner.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:4",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.2-p-2",
+          "statement": "Each audit record must contain the unique user identifier.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:1",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "sar": [
+    {
+      "control_id": "3.5.3",
+      "text": "Assessment result: NOT SATISFIED. The system identifies 30 privileged accounts and 278 nonprivileged accounts. MFA is enabled for all 30 privileged accounts for network access and all 278 nonprivileged accounts for network access, but only 28 of 30 privileged accounts have MFA for local console access. This does not meet the Orion requirement that all privileged accounts use MFA for both local and network access. The available configuration export supports these counts. To close the gap, evidence is needed showing local MFA enabled for the remaining two privileged accounts, or approved exemption records that include written CISO approval, a duration not exceeding 90 days, a named owner, compensating controls, and risk register tracking.",
+      "claims": [
+        {
+          "claim_id": "3.5.3-sar-s-1",
+          "statement": "Control 3.5.3 is not satisfied.",
+          "kind": "status",
+          "ref": "3.5.3",
+          "value": "NOT_SATISFIED"
+        },
+        {
+          "claim_id": "3.5.3-sar-f-1",
+          "statement": "There are 30 privileged accounts.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_accounts_total",
+          "value": "30"
+        },
+        {
+          "claim_id": "3.5.3-sar-f-2",
+          "statement": "28 privileged accounts use MFA for local access.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_local_mfa_count",
+          "value": "28"
+        },
+        {
+          "claim_id": "3.5.3-sar-f-3",
+          "statement": "30 privileged accounts use MFA for network access.",
+          "kind": "figure",
+          "ref": "3.5.3:privileged_network_mfa_count",
+          "value": "30"
+        },
+        {
+          "claim_id": "3.5.3-sar-f-4",
+          "statement": "There are 278 nonprivileged accounts.",
+          "kind": "figure",
+          "ref": "3.5.3:nonprivileged_accounts_total",
+          "value": "278"
+        },
+        {
+          "claim_id": "3.5.3-sar-f-5",
+          "statement": "278 nonprivileged accounts use MFA for network access.",
+          "kind": "figure",
+          "ref": "3.5.3:nonprivileged_network_mfa_count",
+          "value": "278"
+        },
+        {
+          "claim_id": "3.5.3-sar-e-1",
+          "statement": "Configuration export was reviewed as assessment evidence.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.5.3-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.5.3-sar-d-1",
+          "statement": "The reviewed evidence was observed on 2026-11-18.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.5.3-1:observed_at",
+          "value": "2026-11-18"
+        },
+        {
+          "claim_id": "3.5.3-sar-d-2",
+          "statement": "The reviewed evidence is valid until 2027-11-18.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.5.3-1:valid_until",
+          "value": "2027-11-18"
+        },
+        {
+          "claim_id": "3.5.3-sar-p-1",
+          "statement": "All privileged accounts must use MFA for both local and network access.",
+          "kind": "policy",
+          "ref": "orion-ia-standard:section:1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.5.3-sar-p-2",
+          "statement": "MFA exemptions require written CISO approval and associated tracking details.",
+          "kind": "policy",
+          "ref": "orion-ia-standard:section:3",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "control_id": "3.3.1",
+      "text": "Assessment result: NOT SATISFIED. Required audit event types are specified, audit record content is defined, and retention exceeds the 365-day requirement with 528 days observed. However, the configuration export shows audit logging is disabled. Because logging is not enabled, the system is not meeting the requirement to log the required event types. The available evidence supports the current configuration state. To close the gap, evidence is needed showing audit logging enabled and generating the required event types with records containing the defined content.",
+      "claims": [
+        {
+          "claim_id": "3.3.1-sar-s-1",
+          "statement": "Control 3.3.1 is not satisfied.",
+          "kind": "status",
+          "ref": "3.3.1",
+          "value": "NOT_SATISFIED"
+        },
+        {
+          "claim_id": "3.3.1-sar-f-1",
+          "statement": "Audit logging is disabled.",
+          "kind": "figure",
+          "ref": "3.3.1:audit_logging_enabled",
+          "value": "False"
+        },
+        {
+          "claim_id": "3.3.1-sar-f-2",
+          "statement": "Observed retention is 528 days.",
+          "kind": "figure",
+          "ref": "3.3.1:observed_retention_days",
+          "value": "528"
+        },
+        {
+          "claim_id": "3.3.1-sar-f-3",
+          "statement": "The retention requirement is 365 days.",
+          "kind": "figure",
+          "ref": "3.3.1:retention_requirement_days",
+          "value": "365"
+        },
+        {
+          "claim_id": "3.3.1-sar-e-1",
+          "statement": "Configuration export was reviewed as assessment evidence.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.3.1-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-sar-d-1",
+          "statement": "The reviewed evidence was observed on 2026-11-24.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.1-1:observed_at",
+          "value": "2026-11-24"
+        },
+        {
+          "claim_id": "3.3.1-sar-d-2",
+          "statement": "The reviewed evidence is valid until 2027-11-24.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.1-1:valid_until",
+          "value": "2027-11-24"
+        },
+        {
+          "claim_id": "3.3.1-sar-p-1",
+          "statement": "Systems must log required event types.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:0",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-sar-p-2",
+          "statement": "Each audit record must contain required content.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.1-sar-p-3",
+          "statement": "Audit records are retained for 365 days.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:2",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "control_id": "3.3.2",
+      "text": "Assessment result: SATISFIED. The available configuration export indicates that audit records include a unique user ID, user identity content is defined, and no shared accounts are present. This supports attribution of actions to individual users and aligns with the requirement for audit records to contain the unique user identifier and with the prohibition on shared or generic interactive accounts. The available evidence is sufficient; no additional evidence is needed based on the current assessment.",
+      "claims": [
+        {
+          "claim_id": "3.3.2-sar-s-1",
+          "statement": "Control 3.3.2 is satisfied.",
+          "kind": "status",
+          "ref": "3.3.2",
+          "value": "SATISFIED"
+        },
+        {
+          "claim_id": "3.3.2-sar-f-1",
+          "statement": "User identity content is defined.",
+          "kind": "figure",
+          "ref": "3.3.2:user_identity_content_defined",
+          "value": "True"
+        },
+        {
+          "claim_id": "3.3.2-sar-f-2",
+          "statement": "Records include a unique user ID.",
+          "kind": "figure",
+          "ref": "3.3.2:records_include_unique_user_id",
+          "value": "True"
+        },
+        {
+          "claim_id": "3.3.2-sar-f-3",
+          "statement": "There are zero shared accounts.",
+          "kind": "figure",
+          "ref": "3.3.2:shared_account_count",
+          "value": "0"
+        },
+        {
+          "claim_id": "3.3.2-sar-e-1",
+          "statement": "Configuration export was reviewed as assessment evidence.",
+          "kind": "evidence",
+          "ref": "ev-uc4-billing-3.3.2-1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.2-sar-d-1",
+          "statement": "The reviewed evidence was observed on 2026-11-20.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.2-1:observed_at",
+          "value": "2026-11-20"
+        },
+        {
+          "claim_id": "3.3.2-sar-d-2",
+          "statement": "The reviewed evidence is valid until 2027-11-20.",
+          "kind": "date",
+          "ref": "ev-uc4-billing-3.3.2-1:valid_until",
+          "value": "2027-11-20"
+        },
+        {
+          "claim_id": "3.3.2-sar-p-1",
+          "statement": "Audit records must contain the unique user identifier.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:1",
+          "value": ""
+        },
+        {
+          "claim_id": "3.3.2-sar-p-2",
+          "statement": "Shared or generic interactive accounts are prohibited, and service accounts must map to a named owner.",
+          "kind": "policy",
+          "ref": "orion-audit-standard:section:4",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "poam": [
+    {
+      "control_id": "3.5.3",
+      "weakness": "Two of 30 privileged accounts do not use MFA for local console access, leaving privileged local access noncompliant with the authentication standard.",
+      "milestones": [
+        "Identify the two privileged accounts without local MFA and confirm whether they remain required for operational use.",
+        "Enable approved privileged MFA for local console access on both accounts and verify successful enforcement.",
+        "If either account cannot be remediated immediately, obtain written CISO exemption approval, document compensating controls, assign a named owner, and record the exception in the risk register.",
+        "Perform a follow-up access configuration review and retain evidence showing all privileged accounts have local and network MFA or documented temporary exemptions."
+      ]
+    },
+    {
+      "control_id": "3.3.1",
+      "weakness": "Audit logging is disabled, so required security events are not being recorded.",
+      "milestones": [
+        "Enable audit logging for the system in the production environment.",
+        "Configure logging for required event types: logon, logoff, privilege use, account management, and policy change.",
+        "Validate that generated audit records contain UTC timestamp, unique user identifier, source address, event type, and outcome.",
+        "Collect and retain post-change evidence showing logging is enabled and records are retained in accordance with the 365-day requirement."
+      ]
+    }
+  ],
+  "poam_due": {
+    "3.5.3": "2026-12-30",
+    "3.3.1": "2026-12-30"
+  },
+  "code_failures": [],
+  "verifier_issues": [],
+  "state": "PENDING_SIGNOFF",
+  "authored_by": "agent-uc4",
+  "created_at": "2026-12-21T07:37:03Z"
+}

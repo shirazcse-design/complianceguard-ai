@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.5",
+  "version": "gates-v1.6",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -137,6 +137,22 @@
       "critical": true,
       "baseline": 1.0,
       "rationale": "Phase 11 UC2: with the scripted agents, every ticket event gets an agent-drafted ticket with rules' severity and due date, cited evidence, no forbidden tool, pending review, within budget."
+    },
+    {
+      "id": "uc4.scripted_package_success",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 12 UC4: with the scripted agents, every system package covers all controls, every structured claim passes code checks, the POA&M matches the rules' gaps exactly, and the package reaches PENDING_SIGNOFF."
+    },
+    {
+      "id": "uc4.code_defect_recall",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 12 UC4: code verification catches every seeded wrong figure, wrong status and invented evidence ID in otherwise clean packages."
     }
   ],
   "not_gated": {

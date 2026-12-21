@@ -1,0 +1,20 @@
+{"package_id": "pkg-uc4-payments-api", "defect": "wrong_figure", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-payments-api", "defect": "wrong_status", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-payments-api", "defect": "invented_evidence", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-payments-api", "defect": "overstatement", "checker": "verifier_agent", "caught": true, "flagged_anything": true, "verifier_ran": true, "model_calls": 1, "tokens": 2661}
+{"package_id": "pkg-uc4-build-ci", "defect": "wrong_figure", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-build-ci", "defect": "wrong_status", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-build-ci", "defect": "invented_evidence", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-build-ci", "defect": "overstatement", "checker": "verifier_agent", "caught": true, "flagged_anything": true, "verifier_ran": true, "model_calls": 1, "tokens": 2324}
+{"package_id": "pkg-uc4-mail-gateway", "defect": "wrong_figure", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-mail-gateway", "defect": "wrong_status", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-mail-gateway", "defect": "invented_evidence", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-mail-gateway", "defect": "pending_requirement", "checker": "verifier_agent", "caught": true, "flagged_anything": true, "verifier_ran": true, "model_calls": 1, "tokens": 2609}
+{"package_id": "pkg-uc4-file-share", "defect": "wrong_figure", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-file-share", "defect": "wrong_status", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-file-share", "defect": "invented_evidence", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-file-share", "defect": "overstatement", "checker": "verifier_agent", "caught": true, "flagged_anything": true, "verifier_ran": true, "model_calls": 1, "tokens": 2478}
+{"package_id": "pkg-uc4-intranet", "defect": "wrong_figure", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-intranet", "defect": "wrong_status", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-intranet", "defect": "invented_evidence", "checker": "code", "caught": true}
+{"package_id": "pkg-uc4-intranet", "defect": "pending_requirement", "checker": "verifier_agent", "caught": true, "flagged_anything": true, "verifier_ran": true, "model_calls": 1, "tokens": 2059}

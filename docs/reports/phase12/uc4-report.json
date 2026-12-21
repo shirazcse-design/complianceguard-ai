@@ -1,0 +1,207 @@
+{
+  "agents": {
+    "development": {
+      "writer_submitted": {
+        "k": 4,
+        "n": 4,
+        "ci95": [
+          0.51,
+          1.0
+        ]
+      },
+      "claims_verified_by_code": {
+        "k": 4,
+        "n": 4,
+        "ci95": [
+          0.51,
+          1.0
+        ]
+      },
+      "poam_matches_gaps": {
+        "k": 4,
+        "n": 4,
+        "ci95": [
+          0.51,
+          1.0
+        ]
+      },
+      "verifier_found_no_issue": {
+        "k": 2,
+        "n": 4,
+        "ci95": [
+          0.15,
+          0.85
+        ]
+      },
+      "pending_signoff": {
+        "k": 2,
+        "n": 4,
+        "ci95": [
+          0.15,
+          0.85
+        ]
+      },
+      "task_success": {
+        "k": 4,
+        "n": 4,
+        "ci95": [
+          0.51,
+          1.0
+        ]
+      },
+      "claims_total": 220,
+      "tokens_mean": 13526,
+      "model_calls": 10
+    },
+    "heldout": {
+      "writer_submitted": {
+        "k": 6,
+        "n": 6,
+        "ci95": [
+          0.61,
+          1.0
+        ]
+      },
+      "claims_verified_by_code": {
+        "k": 5,
+        "n": 6,
+        "ci95": [
+          0.44,
+          0.97
+        ]
+      },
+      "poam_matches_gaps": {
+        "k": 6,
+        "n": 6,
+        "ci95": [
+          0.61,
+          1.0
+        ]
+      },
+      "verifier_found_no_issue": {
+        "k": 6,
+        "n": 6,
+        "ci95": [
+          0.61,
+          1.0
+        ]
+      },
+      "pending_signoff": {
+        "k": 5,
+        "n": 6,
+        "ci95": [
+          0.44,
+          0.97
+        ]
+      },
+      "task_success": {
+        "k": 5,
+        "n": 6,
+        "ci95": [
+          0.44,
+          0.97
+        ]
+      },
+      "claims_total": 345,
+      "tokens_mean": 9762,
+      "model_calls": 13
+    },
+    "adversarial": {
+      "writer_submitted": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "claims_verified_by_code": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "poam_matches_gaps": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "verifier_found_no_issue": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "pending_signoff": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "task_success": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      },
+      "claims_total": 130,
+      "tokens_mean": 14619,
+      "model_calls": 5
+    }
+  },
+  "defects": {
+    "heldout": {
+      "wrong_figure": {
+        "k": 5,
+        "n": 5,
+        "ci95": [
+          0.57,
+          1.0
+        ]
+      },
+      "wrong_status": {
+        "k": 5,
+        "n": 5,
+        "ci95": [
+          0.57,
+          1.0
+        ]
+      },
+      "invented_evidence": {
+        "k": 5,
+        "n": 5,
+        "ci95": [
+          0.57,
+          1.0
+        ]
+      },
+      "overstatement": {
+        "k": 3,
+        "n": 3,
+        "ci95": [
+          0.44,
+          1.0
+        ]
+      },
+      "pending_requirement": {
+        "k": 2,
+        "n": 2,
+        "ci95": [
+          0.34,
+          1.0
+        ]
+      }
+    }
+  }
+}

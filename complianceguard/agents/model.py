@@ -194,9 +194,9 @@ class FoundryAgentModel(FoundryResponsesModel):
 
     def __init__(
         self, agent_name: str, version: str, deployment: str, expected_sha256: str,
-        *, max_output_tokens: int = 2000,
+        *, max_output_tokens: int = 2000, timeout_s: float = 60.0,
     ) -> None:  # fmt: skip
-        super().__init__(deployment, max_output_tokens=max_output_tokens)
+        super().__init__(deployment, max_output_tokens=max_output_tokens, timeout_s=timeout_s)
         self.name = f"foundry-agent:{agent_name}@{version}"
         self.agent_name, self.version, self.expected_sha256 = agent_name, version, expected_sha256
 

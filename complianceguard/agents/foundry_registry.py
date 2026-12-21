@@ -52,14 +52,17 @@ FORBIDDEN_TOOLS = frozenset({
     "modify_permissions", "apply_review_action",
     # UC2 (Phase 11): tickets are drafted for humans; nothing is created, closed or sent.
     "create_ticket", "close_ticket", "close_alert", "decide_ticket", "send_notification",
+    # UC4 (Phase 12): documents are drafted and verified; only a human signs off or publishes.
+    "sign_off_document", "publish_document",
 })  # fmt: skip
 
 
 def all_tool_specs() -> dict[str, list[dict[str, Any]]]:
     """Tool definitions by use case; an agent draws its tools from exactly one set."""
+    from complianceguard.documents.agents import VERIFIER_TOOL, WRITER_TOOL
     from complianceguard.monitoring.tools import tool_specs as uc2_tool_specs
 
-    return {"uc1": tool_specs(), "uc2": uc2_tool_specs()}
+    return {"uc1": tool_specs(), "uc2": uc2_tool_specs(), "uc4": [WRITER_TOOL, VERIFIER_TOOL]}
 
 
 @dataclass(frozen=True)
@@ -172,6 +175,30 @@ def agent_specs() -> list[AgentSpec]:
             uc2.WRITER_PROMPT_VERSION,
             tuple(n for n in uc2_names if n in UC2_WRI),
             tool_set="uc2",
+        ),
+    ]
+    from complianceguard.documents import agents as uc4
+
+    specs += [
+        AgentSpec(
+            "cg-uc4-document-writer",
+            "large",
+            "UC4 document writer: drafts the SSP, SAR and POA&M for one system from its "
+            "rules-decided fact sheet, with every material claim structured for code checks.",
+            uc4.WRITER_INSTRUCTIONS,
+            uc4.WRITER_PROMPT_VERSION,
+            ("submit_package",),
+            tool_set="uc4",
+        ),
+        AgentSpec(
+            "cg-uc4-claim-verifier",
+            "large",
+            "UC4 claim verifier: flags overstated or unsupported sentences in a drafted package. "
+            "Any issue blocks the package from sign-off; it can't sign anything.",
+            uc4.VERIFIER_INSTRUCTIONS,
+            uc4.VERIFIER_PROMPT_VERSION,
+            ("report_issues",),
+            tool_set="uc4",
         ),
     ]
     rubric_version = load_active().judge_rubrics

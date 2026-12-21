@@ -48,6 +48,12 @@ CREATE TABLE IF NOT EXISTS ticket_drafts (
     state TEXT NOT NULL,
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS document_drafts (
+    draft_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    state TEXT NOT NULL,
+    body TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_events (
     sequence INTEGER PRIMARY KEY,
     body TEXT NOT NULL
@@ -183,6 +189,32 @@ class Store:
             "SELECT body FROM ticket_drafts WHERE tenant_id = ? ORDER BY ticket_id", (tenant_id,)
         )
         return [TicketDraft.model_validate_json(r[0]) for r in rows]
+
+    # --- UC4 system documents -------------------------------------------------------------------
+    def save_document(self, draft) -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO document_drafts (draft_id, tenant_id, state, body) "
+                "VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(draft_id) DO UPDATE SET state = excluded.state, body = excluded.body",
+                (draft.draft_id, draft.tenant_id, draft.state, draft.model_dump_json()),
+            )
+
+    def get_document(self, draft_id: str):
+        from complianceguard.documents.models import PackageDraft
+
+        row = self._db.execute(
+            "SELECT body FROM document_drafts WHERE draft_id = ?", (draft_id,)
+        ).fetchone()
+        return PackageDraft.model_validate_json(row[0]) if row else None
+
+    def list_documents(self, tenant_id: str) -> list:
+        from complianceguard.documents.models import PackageDraft
+
+        rows = self._db.execute(
+            "SELECT body FROM document_drafts WHERE tenant_id = ? ORDER BY draft_id", (tenant_id,)
+        )
+        return [PackageDraft.model_validate_json(r[0]) for r in rows]
 
     def review_state_snapshot(self) -> dict[str, tuple[str, str]]:
         """draft_id -> (review_state, proposed status); used by state-diff tests."""

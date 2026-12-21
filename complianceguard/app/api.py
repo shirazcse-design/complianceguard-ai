@@ -40,6 +40,12 @@ class TicketDecision(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
 
 
+class SignOff(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: str = Field(pattern="^(APPROVE|REJECT)$")
+    comment: str | None = Field(default=None, max_length=2000)
+
+
 class ReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: ReviewAction
@@ -146,6 +152,14 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/tickets/{ticket_id}/decision")
     def decide_ticket(ticket_id: str, body: TicketDecision, user: User) -> dict[str, Any]:
         return service.decide_ticket(user, ticket_id, body.decision, body.comment)
+
+    @app.get("/documents")
+    def list_documents(user: User) -> list[dict[str, Any]]:
+        return service.list_documents(user)
+
+    @app.post("/documents/{draft_id}/signoff")
+    def sign_off(draft_id: str, body: SignOff, user: User) -> dict[str, Any]:
+        return service.sign_off_document(user, draft_id, body.decision, body.comment)
 
     @app.get("/audit")
     def audit(user: User) -> dict[str, Any]:
