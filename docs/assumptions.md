@@ -50,7 +50,8 @@
 | Cloud region, retention period (trace retention proposed at 30 days) | Open: the Phase 9 proposal uses 30-day Log Analytics retention; region to match the Foundry project | Before deployment |
 | Deploy the Azure proposal (`docs/deployment-proposal.md`) | **Open:** needs verified prices and explicit approval | — |
 | "Macro F1" gate interpretation (finding status vs ML categorization) | **Open (Phase 9):** gated on finding status | Before v1.0 |
-| Judge context v2 and rubric (tool history, summaries, tenant filter, cited policy facts) | **Open (Phase 9):** rc2 evaluator change | Before judges can be trusted |
+| Judge context v2 and rubric (tool history, summaries, tenant filter, cited policy facts) | **Measured (Phase 10, IMP-0001):** 6/7 criteria met; awaiting your approve/reject decision | Before judges can be trusted |
+| IMP-0002 writer prompt v2 | **Proposed (Phase 10):** sandbox deferred; not on the v1.0 path | When config F matters |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
 | Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |

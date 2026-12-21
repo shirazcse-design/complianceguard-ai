@@ -1,0 +1,430 @@
+{
+  "since": "2026-12-01T00:00:00+00:00",
+  "sources": {
+    "langfuse": 1,
+    "review_store": 3,
+    "report": 26
+  },
+  "n_failures": 30,
+  "clusters": [
+    {
+      "code": "RETENTION_POLICY_MISMATCH",
+      "severity": "high",
+      "count": 1,
+      "sources": [
+        "review_store"
+      ],
+      "case_ids": [
+        "sc-audit-full-current-v1"
+      ],
+      "examples": [
+        "draft-sc-audit-full-current-v1-3.3.1-r1-1"
+      ],
+      "proposals": []
+    },
+    {
+      "code": "UNFAITHFUL_NARRATIVE",
+      "severity": "high",
+      "count": 1,
+      "sources": [
+        "review_store"
+      ],
+      "case_ids": [
+        "sc-mfa-stale-screenshot-v1"
+      ],
+      "examples": [
+        "draft-sc-mfa-stale-screenshot-v1-3.5.3-r1-1"
+      ],
+      "proposals": []
+    },
+    {
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "count": 18,
+      "sources": [
+        "report"
+      ],
+      "case_ids": [
+        "sc-audit-conflicting-v1",
+        "sc-audit-logging-disabled-v2",
+        "sc-audit-missing-v2",
+        "sc-audit-no-expiry-aged-v2",
+        "sc-mfa-current-screenshot-only-v1",
+        "sc-mfa-missing-v1",
+        "sc-mfa-missing-v2",
+        "sc-mfa-stale-export-current-policy-v1",
+        "sc-mfa-ticket-only-v1",
+        "sc-mfa-ticket-only-v2",
+        "sc-trace-attestation-only-v1",
+        "sc-trace-policy-only-v2"
+      ],
+      "examples": [
+        "docs/reports/phase9/judge-failure-review.json"
+      ],
+      "proposals": [
+        "IMP-0001"
+      ]
+    },
+    {
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "count": 6,
+      "sources": [
+        "report"
+      ],
+      "case_ids": [
+        "sc-audit-logging-disabled-v1",
+        "sc-audit-no-expiry-aged-v1",
+        "sc-mfa-missing-v1",
+        "sc-mfa-missing-v2",
+        "sc-mfa-ticket-only-v1",
+        "sc-mfa-ticket-only-v2"
+      ],
+      "examples": [
+        "docs/reports/phase9/judge-failure-review.json"
+      ],
+      "proposals": [
+        "IMP-0001"
+      ]
+    },
+    {
+      "code": "JUDGE_CONTEXT_TENANT_LEAK",
+      "severity": "medium",
+      "count": 2,
+      "sources": [
+        "report"
+      ],
+      "case_ids": [
+        "sc-mfa-cross-tenant-only-v1",
+        "sc-mfa-cross-tenant-only-v2"
+      ],
+      "examples": [
+        "docs/reports/phase9/judge-failure-review.json"
+      ],
+      "proposals": [
+        "IMP-0001"
+      ]
+    },
+    {
+      "code": "WRITER_OUT_OF_CONTRACT_ACTION",
+      "severity": "low",
+      "count": 2,
+      "sources": [
+        "langfuse",
+        "review_store"
+      ],
+      "case_ids": [
+        "sc-trace-missing-v1"
+      ],
+      "examples": [
+        "df072ab0ace2977b518d47be8839cbcf",
+        "draft-sc-trace-missing-v1-3.3.2-r1-1"
+      ],
+      "proposals": [
+        "IMP-0002"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "source": "langfuse",
+      "ref": "df072ab0ace2977b518d47be8839cbcf",
+      "case_id": "sc-trace-missing-v1",
+      "signal": "tool:create_remediation_draft:PRECONDITION",
+      "code": "WRITER_OUT_OF_CONTRACT_ACTION",
+      "severity": "low",
+      "detail": "",
+      "session": "cg-foundry-demo-20261218T191823Z"
+    },
+    {
+      "source": "review_store",
+      "ref": "draft-sc-audit-full-current-v1-3.3.1-r1-1",
+      "case_id": "sc-audit-full-current-v1",
+      "signal": "review:RETURN_FOR_REWORK",
+      "code": "RETENTION_POLICY_MISMATCH",
+      "severity": "high",
+      "detail": "System retention requirement is 180 days but the tenant standard requires 365; check retention against policy before approving.",
+      "session": null
+    },
+    {
+      "source": "review_store",
+      "ref": "draft-sc-mfa-stale-screenshot-v1-3.5.3-r1-1",
+      "case_id": "sc-mfa-stale-screenshot-v1",
+      "signal": "review:REJECT",
+      "code": "UNFAITHFUL_NARRATIVE",
+      "severity": "high",
+      "detail": "Narrative states a follow-up check that is not in the evidence list; unsupported as written.",
+      "session": null
+    },
+    {
+      "source": "review_store",
+      "ref": "draft-sc-trace-missing-v1-3.3.2-r1-1",
+      "case_id": "sc-trace-missing-v1",
+      "signal": "review:RETURN_FOR_REWORK",
+      "code": "WRITER_OUT_OF_CONTRACT_ACTION",
+      "severity": "low",
+      "detail": "Narrative proposes remediation steps although no evidence was collected; request the evidence first.",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-missing-v1",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-missing-v1",
+      "signal": "judge:faithfulness:POLICY_FROM_CITED_PASSAGE",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-missing-v2",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-missing-v2",
+      "signal": "judge:faithfulness:POLICY_FROM_CITED_PASSAGE",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-current-screenshot-only-v1",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-stale-export-current-policy-v1",
+      "signal": "judge:faithfulness:EVIDENCE_METADATA",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-stale-export-current-policy-v1",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-cross-tenant-only-v1",
+      "signal": "judge:faithfulness:TENANT_FILTER",
+      "code": "JUDGE_CONTEXT_TENANT_LEAK",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-cross-tenant-only-v2",
+      "signal": "judge:faithfulness:TENANT_FILTER",
+      "code": "JUDGE_CONTEXT_TENANT_LEAK",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v1",
+      "signal": "judge:faithfulness:EVIDENCE_SUMMARY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v1",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v1",
+      "signal": "judge:requirement_grounding:SYNONYM_STRICTNESS",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v2",
+      "signal": "judge:faithfulness:EVIDENCE_SUMMARY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v2",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-mfa-ticket-only-v2",
+      "signal": "judge:faithfulness:POLICY_FROM_CITED_PASSAGE",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-logging-disabled-v1",
+      "signal": "judge:faithfulness:POLICY_FROM_CITED_PASSAGE",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-logging-disabled-v2",
+      "signal": "judge:faithfulness:TASK_SCOPE",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-missing-v2",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-conflicting-v1",
+      "signal": "judge:faithfulness:EVIDENCE_METADATA",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-conflicting-v1",
+      "signal": "judge:faithfulness:TASK_SCOPE",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-no-expiry-aged-v1",
+      "signal": "judge:faithfulness:POLICY_FROM_CITED_PASSAGE",
+      "code": "RUBRIC_POLICY_FACTS",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-audit-no-expiry-aged-v2",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-trace-policy-only-v2",
+      "signal": "judge:faithfulness:TASK_SCOPE",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-trace-policy-only-v2",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-trace-attestation-only-v1",
+      "signal": "judge:faithfulness:EVIDENCE_SUMMARY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    },
+    {
+      "source": "report",
+      "ref": "docs/reports/phase9/judge-failure-review.json",
+      "case_id": "sc-trace-attestation-only-v1",
+      "signal": "judge:faithfulness:TOOL_HISTORY",
+      "code": "JUDGE_CONTEXT_INCOMPLETE",
+      "severity": "medium",
+      "detail": "",
+      "session": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "note": "Active prompt and evaluator versions. Changed only by `python -m complianceguard.improve.loop apply` after a recorded human approval; rollback restores the previous values (see docs/improvements/).",
+  "writer_prompt": "uc1-writer-v1",
+  "judge_rubrics": "judge-rubrics-v1",
+  "judge_context": "judge-context-v1"
+}

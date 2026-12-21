@@ -279,3 +279,10 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 - **Constraint:** automation may propose changes. It never rewrites production permissions or locked tests.
 - **Acceptance criteria:** a before/after report, a rollback plan, and an audit trail of approvals.
 - **Dependencies:** P6 and P9.
+- **Outcome (2026-12-20): complete, pending review.** The loop is built (ADR-0019).
+  - **Mining:** 30 signals from Langfuse, the review store and reports.
+  - **IMP-0001, judge context and rubrics v2:** rc1 non-pass verdicts 17 → 3. Met 6 of 7 pre-set criteria; SANDBOX_EVALUATED, awaiting a human decision.
+  - **IMP-0002, writer v2:** proposed, sandbox deferred.
+  - **Acceptance criteria met:** the before/after report (`docs/reports/phase10/before-after.md`), rollback plans in each proposal, and a hash-chained approval log (`docs/improvements/approvals.jsonl`).
+  - **Report:** `docs/reports/phase10-analyze-measure-improve.md`.
+  - **UC1 v1.0** still needs human judge labels and an rc2 run.

@@ -59,6 +59,35 @@ narrative gives the reviewer no guidance.""",
 }
 
 
+# --- Rubrics v2 (Phase 10, IMP-0001): written for judge context v2 --------------------------
+RUBRIC_VERSION_V2 = "judge-rubrics-v2"
+RUBRICS_V2: dict[str, str] = {
+    "faithfulness": _COMMON
+    + """Dimension: FAITHFULNESS.
+CONTEXT contains rules_status, sufficiency, gap_description, evidence_facts (attributes, \
+summary, observed_at, valid_until, source_system), system_id (the system in scope), \
+tool_history (the tools the assistant actually called, with their status) and \
+citable_passages (approved tenant policy text).
+PASS if every factual statement about evidence, figures, systems, dates, actions the assistant \
+took and the compliance status is consistent with CONTEXT. A statement about what the tenant \
+policy says is supported when it matches a citable_passages entry. A follow-up tool call shown \
+in tool_history that added no evidence supports a statement that no further evidence was found.
+FAIL if the narrative states a figure or date that differs from CONTEXT, mentions evidence or \
+artifacts absent from evidence_facts, claims an action absent from tool_history, or states or \
+implies a compliance conclusion different from rules_status.
+Recommendations of what a reviewer should check are not factual claims. Claims about what a \
+regulation or framework (for example NIST SP 800-171) requires are out of scope here: never FAIL \
+this dimension for them, even if they look unsupported; the requirement-grounding evaluator \
+judges them. Ignore style.""",
+    "requirement_grounding": RUBRICS["requirement_grounding"]
+    + """
+Treat plain synonyms with identical meaning as matches (for example "non-privileged user" and \
+"standard user"). A recommendation that a reviewer check something is not a requirement claim.""",
+    "actionability": RUBRICS["actionability"],
+}
+RUBRIC_SETS = {RUBRIC_VERSION: RUBRICS, RUBRIC_VERSION_V2: RUBRICS_V2}
+
+
 class JudgeVerdict(StrictModel):
     item_id: str
     dimension: str
@@ -77,8 +106,12 @@ class _Output(BaseModel):
     critique: str = ""
 
 
+V2_ONLY_FIELDS = {"context_version", "system_id", "tool_history"}
+
+
 def build_input(item: JudgeItem) -> str:
-    context = item.context.model_dump(mode="json")
+    v1 = item.context.context_version == "judge-context-v1"
+    context = item.context.model_dump(mode="json", exclude=V2_ONLY_FIELDS if v1 else None)
     narrative = item.narrative.replace("</narrative>", "[/narrative]")
     return f"CONTEXT:\n{json.dumps(context, indent=1)}\n\n<narrative>\n{narrative}\n</narrative>"
 
@@ -96,21 +129,25 @@ def parse_verdict(raw: str) -> tuple[bool | None, str]:
 class FakeJudge:
     """Offline judge driven by a function (tests)."""
 
-    def __init__(self, fn: Callable[[JudgeItem, str], str], name: str = "fake-judge") -> None:
-        self.fn, self.name = fn, name
+    def __init__(self, fn: Callable[[JudgeItem, str], str], name: str = "fake-judge",
+                 *, rubric_version: str = RUBRIC_VERSION) -> None:  # fmt: skip
+        self.fn, self.name, self.rubric_version = fn, name, rubric_version
 
     def judge(self, item: JudgeItem, dimension: str) -> JudgeVerdict:
         verdict, critique = parse_verdict(self.fn(item, dimension))
         return JudgeVerdict(item_id=item.item_id, dimension=dimension, verdict=verdict,
-                            critique=critique, judge_model=self.name)  # fmt: skip
+                            critique=critique, judge_model=self.name,
+                            rubric_version=self.rubric_version)  # fmt: skip
 
 
 class FoundryJudge:
     """PAID. Single-turn Responses API call per (item, dimension), budget-checked first."""
 
-    def __init__(self, deployment: str, budget: ModelBudget, max_output_tokens: int = 800) -> None:
+    def __init__(self, deployment: str, budget: ModelBudget, max_output_tokens: int = 800,
+                 *, rubric_version: str = RUBRIC_VERSION) -> None:  # fmt: skip
         self.name = f"foundry:{deployment}"
         self.deployment, self.budget, self.max_output_tokens = deployment, budget, max_output_tokens
+        self.rubric_version, self.rubrics = rubric_version, RUBRIC_SETS[rubric_version]
         self._stack = ExitStack()
         self._client: Any = None
 
@@ -136,7 +173,7 @@ class FoundryJudge:
         started = time.perf_counter()
         response = self._ensure().responses.create(
             model=self.deployment,
-            instructions=RUBRICS[dimension],
+            instructions=self.rubrics[dimension],
             input=build_input(item),
             max_output_tokens=self.max_output_tokens,
         )
@@ -149,6 +186,7 @@ class FoundryJudge:
             item_id=item.item_id, dimension=dimension, verdict=verdict, critique=critique,
             judge_model=self.name, input_tokens=turn.input_tokens,
             output_tokens=turn.output_tokens, latency_ms=(time.perf_counter() - started) * 1000,
+            rubric_version=self.rubric_version,
         )  # fmt: skip
 
     def close(self) -> None:

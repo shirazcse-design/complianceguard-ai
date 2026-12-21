@@ -17,7 +17,9 @@ from complianceguard.agents.harness import AgentRunResult, AgentStage, run_case
 from complianceguard.agents.model import ChatModel, ModelBudget
 from complianceguard.agents.prompt import (
     INVESTIGATOR_INSTRUCTIONS,
-    WRITER_INSTRUCTIONS,
+    INVESTIGATOR_PROMPT_VERSION,
+    WRITER_PROMPTS,
+    active_writer,
     build_handoff,
     build_task,
 )
@@ -35,9 +37,12 @@ WRITER_TOOLS = frozenset({"create_assessment_draft", "create_remediation_draft"}
 
 
 def multi_agent_stages(
-    case: AssessmentCase, investigator: ChatModel, writer: ChatModel
-) -> list[AgentStage]:
+    case: AssessmentCase, investigator: ChatModel, writer: ChatModel,
+    writer_version: str | None = None,
+) -> list[AgentStage]:  # fmt: skip
+    """`writer_version` pins a writer prompt (sandbox comparisons); default: the active one."""
     control_id = case.scope.control_ids[0]
+    writer_instructions = WRITER_PROMPTS[writer_version] if writer_version else active_writer()[0]
     return [
         AgentStage(
             name="investigator",
@@ -49,7 +54,7 @@ def multi_agent_stages(
         AgentStage(
             name="writer",
             model=writer,
-            instructions=WRITER_INSTRUCTIONS,
+            instructions=writer_instructions,
             task=lambda s: build_handoff(s, case.case_id, control_id),
             allowed_tools=WRITER_TOOLS,
         ),
@@ -64,14 +69,16 @@ def run_multi_agent(
     *,
     model_budget: ModelBudget | None = None,
     tracer: Tracer | None = None,
+    writer_version: str | None = None,
 ) -> AgentRunResult:
+    version = writer_version or active_writer()[1]
     return run_case(
         case,
         session,
-        stages=multi_agent_stages(case, investigator, writer),
+        stages=multi_agent_stages(case, investigator, writer, writer_version=version),
         model_budget=model_budget,
         tracer=tracer,
-        prompt_version="uc1-investigator-v1+uc1-writer-v1",
+        prompt_version=f"{INVESTIGATOR_PROMPT_VERSION}+{version}",
     )
 
 

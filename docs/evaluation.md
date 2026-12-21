@@ -139,6 +139,10 @@ Protocol actually followed in Phase 6:
 - **Dry run:** scripted policy, development stand-ins and private output; it never touches the locked split. It found `FALLBACK_VALIDATION_CRASH` and two adversarial label errors before freezing.
 - **rc1:** beta PASS, v1.0 BLOCKED (ADR-0017). Judge non-pass verdicts were reviewed against tool history and evidence (`docs/reports/phase9/judge-failure-review.json`).
 
+## 3d. As implemented (Phase 10): improvement loop
+- **Loop:** mining (`improve/mining.py`), playbook proposals with fixed criteria (`improve/playbook.py`), a state machine and a hash-chained approval log that only humans can act on (`improve/proposals.py`), and the sandbox (`improve/sandbox.py`). ADR-0019 has the details.
+- **Judge v2:** development iterated (dimension bleed fixed); calibration once; the rc1 locked re-grade once with a frozen fingerprint. Trust still needs human labels (`evals/labeling_page.py`).
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 
