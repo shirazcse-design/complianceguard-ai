@@ -62,11 +62,14 @@ def build_task(case_id: str, system_id: str, control_id: str) -> str:
 def _inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
     defs = schema.pop("$defs", {})
 
-    def resolve(node: Any) -> Any:
+    def resolve(node: Any, property_names: bool = False) -> Any:
+        # Drop JSON-Schema "title" metadata, but never a property that happens to be named
+        # "title" (Phase 11: removing it left `required` naming a missing property).
         if isinstance(node, dict):
-            if "$ref" in node:
+            if "$ref" in node and not property_names:
                 return resolve(copy.deepcopy(defs[node["$ref"].split("/")[-1]]))
-            return {k: resolve(v) for k, v in node.items() if k != "title"}
+            return {k: resolve(v, property_names=(k == "properties" and not property_names))
+                    for k, v in node.items() if property_names or k != "title"}  # fmt: skip
         if isinstance(node, list):
             return [resolve(v) for v in node]
         return node

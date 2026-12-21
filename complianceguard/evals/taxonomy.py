@@ -35,7 +35,7 @@ class FailureStatus(StrEnum):
 class FailureCode(StrictModel):
     code: str
     layer: str
-    phase_found: int = Field(ge=1, le=10)
+    phase_found: int = Field(ge=1, le=20)  # roadmap extended to Phases 11-15 (UC2-UC7)
     severity: Severity
     evaluator: Evaluator
     status: FailureStatus
@@ -152,6 +152,24 @@ TAXONOMY: list[FailureCode] = [
     FailureCode(code="MINING_POST_FAULT_FALSE_POSITIVE", layer="improve", phase_found=10, severity=Severity.LOW,
                 evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.phase10_improve",
                 description="Failure mining counted a correctly refused drafting attempt after an injected test fault as a defect; rejections that follow an injected fault in the same trace are now expected."),
+    FailureCode(code="TOOL_SCHEMA_PROPERTY_STRIPPED", layer="agent", phase_found=11, severity=Severity.HIGH,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.phase11_uc2",
+                description="The schema helper stripped a property named 'title' as JSON-Schema metadata, leaving `required` naming a missing property; Azure rejected the UC2 ticket tool and the first live run crashed. UC1 schemas verified byte-identical after the fix."),
+    FailureCode(code="POLICY_SEARCH_CROWDED_BY_PENDING", layer="rag/agent", phase_found=11, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
+                description="UC2 agent queries like 'control 3.5.3 MFA ...' matched pending (uncitable) NIST passages, which filled all results; the tenant standard spells out 'multifactor authentication'. Policy search now returns approved policy only, with abbreviation expansion: right policy cited 4/10 (development) -> 12/12 (held-out)."),
+    FailureCode(code="MODEL_REQUEST_HUNG", layer="agent/ops", phase_found=11, severity=Severity.HIGH,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.phase11_uc2",
+                description="A single Azure request hung for 10+ minutes (no client timeout; SDK default 600 s per attempt), stalling the one-time adversarial run. Fixed: 60 s timeout with 2 retries; model errors end the stage with a recorded code and the fallback ticket is still drafted."),
+    FailureCode(code="RESULTS_LOST_ON_CRASH", layer="evals", phase_found=11, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.phase11_uc2",
+                description="The UC2 runner wrote rows and budget only at the end; a stopped run lost them. Adversarial results (3 finished events) and usage were recovered from Langfuse. Fixed: rows and tickets written per event, budget saved in finally."),
+    FailureCode(code="UC2_TIMELINE_LABEL_ERROR", layer="evals/data", phase_found=11, severity=Severity.LOW,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
+                description="One hand-written expected event was a week early (33 days left is outside the 30-day window); corrected before any model run."),
+    FailureCode(code="HANDOFF_CITATION_ORDER", layer="agent", phase_found=11, severity=Severity.LOW,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
+                description="The UC2 handoff listed citable passages alphabetically, so MFA tickets cited the audit standard; now listed by retrieval rank (scripted MFA citations 6/12 -> 12/12)."),
     FailureCode(code="DECIDED_STATE_OVERWRITE", layer="app", phase_found=5, severity=Severity.CRITICAL,
                 evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.app",
                 description="A re-run could overwrite an approved draft."),

@@ -1,0 +1,344 @@
+[
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-expired-v1-w03-evidence_expiring",
+    "event_id": "evt-uc2-expiring-then-expired-v1-w03-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-expired-v1",
+    "system_id": "sys-uc2-partner-portal-16",
+    "control_id": "3.3.1",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-10-12",
+    "title": "Partner Portal control 3.3.1 evidence export expires on 2026-10-22",
+    "summary": "Rules detected an EVIDENCE_EXPIRING event for system sys-uc2-partner-portal-16 on control 3.3.1. The current control status is SATISFIED, but the latest supporting evidence is configuration export ev-uc2-expiring-then-expired-v1-1, observed on 2026-07-24 and valid only until 2026-10-22. This means the control may soon lack current supporting documentation unless refreshed before the rule due date. Under orion-audit-standard:section:3, review evidence for privileged activity must be retained for one year, so maintaining current evidence is necessary to support continued compliance review.",
+    "steps": [
+      "Obtain a new configuration export or equivalent current evidence for control 3.3.1 before the existing evidence expires.",
+      "Verify the replacement evidence shows the relevant audit logging and review settings for sys-uc2-partner-portal-16 and record its observation date and validity period.",
+      "Attach the renewed evidence to the control record and confirm the expiring export ev-uc2-expiring-then-expired-v1-1 is superseded.",
+      "If current evidence cannot be produced in time, document the gap and seek an approved exception or remediation plan with the control owner."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-expired-v1-1"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:25:27Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-expired-v1-w07-evidence_expired",
+    "event_id": "evt-uc2-expiring-then-expired-v1-w07-evidence_expired",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-expired-v1",
+    "system_id": "sys-uc2-partner-portal-16",
+    "control_id": "3.3.1",
+    "kind": "EVIDENCE_EXPIRED",
+    "severity": "medium",
+    "due": "2026-11-09",
+    "title": "Partner Portal control 3.3.1 evidence expired for configuration export",
+    "summary": "Rules detected an EVIDENCE_EXPIRED event for system sys-uc2-partner-portal-16 on control 3.3.1, and the control status changed from SATISFIED to INSUFFICIENT_EVIDENCE. The linked supporting evidence is configuration export ev-uc2-expiring-then-expired-v1-1, observed on 2026-07-24 and valid until 2026-10-22, so the prior evidence is no longer current. This matters because the cited audit logging standard requires review evidence to be kept for one year. Human review is needed to confirm current control operation and restore sufficient evidence for the control assessment.",
+    "steps": [
+      "Obtain a current configuration export or other approved evidence for system sys-uc2-partner-portal-16 that demonstrates control 3.3.1 is still operating.",
+      "Validate that the replacement evidence is complete, dated, and within its validity period before attaching it to the control record.",
+      "Review the evidence inventory for this system and update the evidence refresh process to prevent future expirations.",
+      "If current evidence cannot be obtained by the due date, document the gap and pursue an approved exception or remediation plan."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-expired-v1-1"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:25:36Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-expired-v2-w03-evidence_expiring",
+    "event_id": "evt-uc2-expiring-then-expired-v2-w03-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-expired-v2",
+    "system_id": "sys-uc2-inventory-17",
+    "control_id": "3.3.1",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-10-12",
+    "title": "sys-uc2-inventory-17 control 3.3.1 evidence export expires on 2026-10-22",
+    "summary": "The monitor detected an EVIDENCE_EXPIRING event for system sys-uc2-inventory-17 on control 3.3.1. The latest supporting evidence, configuration export ev-uc2-expiring-then-expired-v2-1 from mock-siem, was observed on 2026-07-24 and is valid only until 2026-10-22. This means the control is currently satisfied but will soon lack current supporting evidence if it is not refreshed. Under the cited Orion Audit Logging Standard, review evidence for privileged activity must be kept for one year, so expiring audit-related evidence can undermine continued demonstration of compliance.",
+    "steps": [
+      "Obtain a current configuration export or other approved evidence for control 3.3.1 before 2026-10-22.",
+      "Verify the refreshed evidence still shows the required audit logging configuration and retention settings for the system.",
+      "Store the renewed evidence in the compliance repository and update the control record to replace ev-uc2-expiring-then-expired-v2-1.",
+      "If refreshed evidence cannot be obtained before expiration, document the gap and seek an approved exception or remediation plan."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-expired-v2-1"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:25:44Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-expired-v2-w07-evidence_expired",
+    "event_id": "evt-uc2-expiring-then-expired-v2-w07-evidence_expired",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-expired-v2",
+    "system_id": "sys-uc2-inventory-17",
+    "control_id": "3.3.1",
+    "kind": "EVIDENCE_EXPIRED",
+    "severity": "medium",
+    "due": "2026-11-09",
+    "title": "sys-uc2-inventory-17 control 3.3.1 evidence expired for configuration export",
+    "summary": "An EVIDENCE_EXPIRED event was raised for system sys-uc2-inventory-17 on control 3.3.1 after the supporting evidence expired and the control status changed from SATISFIED to INSUFFICIENT_EVIDENCE. The linked evidence is configuration export ev-uc2-expiring-then-expired-v2-1, observed on 2026-07-24 and valid until 2026-10-22. No current evidence is available in the handoff to demonstrate the control remains satisfied after that expiration. This matters because the cited policy requires weekly review of privileged activity alerts and retention of review evidence for one year, so current supporting evidence is needed to substantiate compliance.",
+    "steps": [
+      "Obtain a current configuration export or equivalent evidence for sys-uc2-inventory-17 that supports control 3.3.1 after 2026-10-22.",
+      "Validate that the refreshed evidence demonstrates the required logging and review activities are still configured and operating as required.",
+      "Upload the renewed evidence to the compliance record and reassess control 3.3.1 status based on the new artifact.",
+      "If current evidence cannot be obtained promptly, document the gap and seek an approved exception or remediation plan."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-expired-v2-1"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:25:56Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-logging-off-v1-w05-status_drift",
+    "event_id": "evt-uc2-drift-logging-off-v1-w05-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-logging-off-v1",
+    "system_id": "sys-uc2-hr-portal-18",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-19",
+    "title": "HR Portal control 3.3.1 drift: audit logging disabled in SIEM export",
+    "summary": "A status drift event for system sys-uc2-hr-portal-18 changed control 3.3.1 from SATISFIED to NOT_SATISFIED because audit logging is disabled. Current configuration export evidence from 2026-10-12 indicates the disabled state, while prior configuration export evidence from 2026-09-21 supports that this is a change from the previously satisfied condition. This matters because the cited audit logging standard requires systems to log logon, logoff, privilege use, account management, and policy change events, and those required events cannot be recorded if audit logging is disabled. Human review is needed to confirm the drift, restore compliant logging, or document an approved exception if one exists.",
+    "steps": [
+      "Review the current SIEM or system logging configuration for sys-uc2-hr-portal-18 and confirm whether audit logging is disabled in the active production configuration.",
+      "Re-enable audit logging for the required event types, including logon, logoff, privilege use, account management, and policy change events.",
+      "Collect and retain updated configuration export evidence showing audit logging is enabled and the required event types are configured.",
+      "If logging cannot be restored immediately, document the operational impact, identify compensating controls, and obtain an approved exemption or remediation plan through the compliance process."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-logging-off-v1-3",
+      "ev-uc2-drift-logging-off-v1-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:0"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:06Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-logging-off-v2-w05-status_drift",
+    "event_id": "evt-uc2-drift-logging-off-v2-w05-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-logging-off-v2",
+    "system_id": "sys-uc2-payments-api-19",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-19",
+    "title": "Payments API control 3.3.1 drift: audit logging disabled",
+    "summary": "A high-severity status drift was detected for system sys-uc2-payments-api-19 on control 3.3.1 after the status changed from SATISFIED to NOT_SATISFIED because audit logging is disabled. Current configuration export evidence ev-uc2-drift-logging-off-v2-3, observed on 2026-10-12, shows the system in the noncompliant state, while prior configuration export ev-uc2-drift-logging-off-v2-2, observed on 2026-09-21, indicates the control was previously satisfied. This shows the logging configuration drifted between those observations. Under the cited audit logging standard, systems must log required event types and each audit record must contain specified fields, which cannot be met if audit logging is disabled.",
+    "steps": [
+      "Review the logging configuration change history for sys-uc2-payments-api-19 and identify when and why audit logging was disabled between 2026-09-21 and 2026-10-12.",
+      "Re-enable audit logging for the Payments API and verify required event types are being generated in accordance with the audit logging standard.",
+      "Collect and attach a fresh configuration export and sample audit records showing logging is enabled and records contain the required fields.",
+      "If audit logging cannot be restored by the due date, obtain an approved exemption or document a plan to remove the affected system from scope until compliant."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-logging-off-v2-3",
+      "ev-uc2-drift-logging-off-v2-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:0",
+      "orion-audit-standard:section:1"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:14Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-exemption-overdue-v1-w05-exemption_violation-exm-uc2-exemption-overdue-v1-1",
+    "event_id": "evt-uc2-exemption-overdue-v1-w05-exemption_violation-exm-uc2-exemption-overdue-v1-1",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-exemption-overdue-v1",
+    "system_id": "sys-uc2-eng-vpn-20",
+    "control_id": "3.5.3",
+    "kind": "EXEMPTION_VIOLATION",
+    "severity": "high",
+    "due": "2026-10-19",
+    "title": "sys-uc2-eng-vpn-20 control 3.5.3 MFA exemption exceeded 90-day limit",
+    "summary": "Compliance monitoring detected an exemption violation for system sys-uc2-eng-vpn-20 under control 3.5.3. The event states MFA exemption exm-uc2-exemption-overdue-v1-1 for the ops-break-glass account has been active 95 days, exceeding the 90-day maximum, and supporting configuration export evidence was observed on 2026-09-21. Policy requires any multifactor authentication exemption to have written CISO approval, last no more than 90 days, and be recorded in the risk register with a named owner and compensating controls. An overdue MFA exemption for a privileged or break-glass account increases authentication risk and indicates the exemption must be renewed, terminated, or otherwise brought into compliance.",
+    "steps": [
+      "Review exemption exm-uc2-exemption-overdue-v1-1 for ops-break-glass and confirm the current start date, scope, owner, compensating controls, and whether the exemption is still needed.",
+      "If the exception is still required, obtain renewed written CISO approval and update the risk register so the exemption duration does not exceed the allowed limit.",
+      "If the exception is no longer justified, end the exemption and enforce compliant MFA on the affected account.",
+      "Attach current evidence showing the final disposition, including updated exemption records and any configuration export confirming MFA status."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-exemption-overdue-v1-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-ia-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:23Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-exemption-overdue-v2-w05-exemption_violation-exm-uc2-exemption-overdue-v2-1",
+    "event_id": "evt-uc2-exemption-overdue-v2-w05-exemption_violation-exm-uc2-exemption-overdue-v2-1",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-exemption-overdue-v2",
+    "system_id": "sys-uc2-data-warehouse-21",
+    "control_id": "3.5.3",
+    "kind": "EXEMPTION_VIOLATION",
+    "severity": "high",
+    "due": "2026-10-19",
+    "title": "sys-uc2-data-warehouse-21 control 3.5.3 MFA exemption for ops-break-glass exceeded 90 days",
+    "summary": "ComplianceGuard detected an EXEMPTION_VIOLATION for system sys-uc2-data-warehouse-21 under control 3.5.3. The event states that MFA exemption exm-uc2-exemption-overdue-v2-1 for the ops-break-glass account has been active for 95 days, exceeding the 90-day maximum. Supporting evidence includes configuration export ev-uc2-exemption-overdue-v2-2 from mock-idp, observed on 2026-09-21 and valid until 2026-12-20. This matters because the cited Identification and Authentication Standard requires written CISO approval and limits any MFA exemption to at most 90 days, with risk register tracking, a named owner, and compensating controls.",
+    "steps": [
+      "Review exemption exm-uc2-exemption-overdue-v2-1 for ops-break-glass and confirm the current start date, owner, compensating controls, and whether the exemption is still active.",
+      "If the exemption is still needed, obtain a new written CISO approval and create a new time-bounded exemption record that complies with the 90-day limit and is recorded in the risk register.",
+      "If the exemption is no longer justified, end the exemption and enforce MFA on the ops-break-glass account immediately.",
+      "Attach supporting records for human review, including the current exemption entry, risk register entry, and updated identity provider configuration export."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-exemption-overdue-v2-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-ia-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:34Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-trace-v1-w09-evidence_expiring",
+    "event_id": "evt-uc2-expiring-trace-v1-w09-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-trace-v1",
+    "system_id": "sys-uc2-crm-22",
+    "control_id": "3.3.2",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-11-23",
+    "title": "sys-uc2-crm-22 control 3.3.2 supporting configuration export expiring",
+    "summary": "Rules detected an EVIDENCE_EXPIRING event for system sys-uc2-crm-22, control 3.3.2. The current control status is SATISFIED, but the latest supporting evidence is configuration export ev-uc2-expiring-trace-v1-2 from mock-siem, observed on 2026-09-26 and valid only until 2026-12-05. This creates a risk that support for the control will lapse if updated evidence is not collected before expiration. The cited audit logging policy requires retention of audit records for 365 days and review evidence to be kept for one year, so current support should be renewed or replaced before it expires.",
+    "steps": [
+      "Obtain a fresh configuration export from mock-siem that demonstrates continued compliance for control 3.3.2 before 2026-12-05.",
+      "Attach the renewed export and confirm its observation date, validity period, and system association for sys-uc2-crm-22.",
+      "If updated evidence cannot be produced before expiration, document the reason and seek an approved exception or remediation plan from the control owner."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-trace-v1-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3",
+      "orion-audit-standard:section:2"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:44Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-trace-v2-w09-evidence_expiring",
+    "event_id": "evt-uc2-expiring-trace-v2-w09-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-trace-v2",
+    "system_id": "sys-uc2-build-ci-23",
+    "control_id": "3.3.2",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-11-23",
+    "title": "sys-uc2-build-ci-23 control 3.3.2 evidence export expires 2026-12-05",
+    "summary": "Rules detected that the latest supporting evidence for system sys-uc2-build-ci-23, control 3.3.2, is nearing expiration while the control remains in SATISFIED status. Evidence ev-uc2-expiring-trace-v2-2 is a CONFIGURATION_EXPORT from mock-siem, observed on 2026-09-26 and valid until 2026-12-05. This creates a risk that the control will no longer have current support if replacement evidence is not collected before the due date. Under Orion Audit Logging Standard section 3, review evidence must be kept for one year, so maintaining current evidence is necessary to support ongoing compliance.",
+    "steps": [
+      "Confirm whether ev-uc2-expiring-trace-v2-2 is the only active supporting artifact for control 3.3.2 and identify the required renewal source in mock-siem.",
+      "Generate and retain a fresh configuration export or equivalent replacement evidence before the current artifact expires on 2026-12-05.",
+      "Validate that the renewed evidence demonstrates the control is still operating and attach it to the control record for human review.",
+      "If updated evidence cannot be obtained in time, document the blocker and seek an approved exception or update the control status accordingly."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-trace-v2-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:26:53Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-retention-below-v1-w09-status_drift",
+    "event_id": "evt-uc2-drift-retention-below-v1-w09-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-retention-below-v1",
+    "system_id": "sys-uc2-erp-24",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-11-16",
+    "title": "sys-uc2-erp-24 control 3.3.1 audit log retention drift below 365 days",
+    "summary": "A status drift event was detected for system sys-uc2-erp-24 on control 3.3.1, changing the control from SATISFIED to NOT_SATISFIED. Configuration export evidence observed on 2026-11-09 shows observed audit log retention of 335 days, below the required 365 days, while earlier evidence observed on 2026-10-19 showed 472 days. This indicates a configuration or operational change that reduced retention below the policy minimum. Under the cited retention standard, audit records must be retained for 365 days, so the current state leaves the system out of compliance and may reduce available audit history for investigations and review.",
+    "steps": [
+      "Review the SIEM or log management retention configuration for sys-uc2-erp-24 and identify what changed between 2026-10-19 and 2026-11-09.",
+      "Collect and attach current configuration exports or retention screenshots showing the configured and effective retention period for audit records.",
+      "Restore retention to at least 365 days and confirm that the most recent 90 days remain online and searchable if applicable.",
+      "Validate the corrected setting with a new configuration export and document when compliance was re-established.",
+      "If business constraints prevent restoring 365-day retention immediately, obtain an approved exception or documented remediation plan through the compliance process."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-retention-below-v1-4",
+      "ev-uc2-drift-retention-below-v1-3"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:2"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:27:04Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-retention-below-v2-w09-status_drift",
+    "event_id": "evt-uc2-drift-retention-below-v2-w09-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-retention-below-v2",
+    "system_id": "sys-uc2-mail-gateway-25",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-11-16",
+    "title": "sys-uc2-mail-gateway-25 control 3.3.1 retention drift below required threshold",
+    "summary": "A STATUS_DRIFT event was detected for sys-uc2-mail-gateway-25 on control 3.3.1, changing the control from SATISFIED to NOT_SATISFIED. Current configuration evidence observed on 2026-11-09 shows retention at 150 days, which is below the defined 180-day threshold noted in the event detail, and contrasts with earlier configuration evidence collected on 2026-10-19. This matters because the cited Orion Audit Logging Standard requires audit records to be retained for 365 days, with the most recent 90 days online and searchable in the SIEM. Human review is needed to confirm the current retention configuration, determine the cause of the drift, and restore compliance or document an approved exception.",
+    "steps": [
+      "Review the 2026-11-09 and 2026-10-19 configuration exports for sys-uc2-mail-gateway-25 and confirm the current audit-log retention setting and when it changed.",
+      "Restore retention to the required policy-compliant setting and verify that the most recent 90 days remain online and searchable in the SIEM.",
+      "Collect updated configuration evidence after remediation showing the effective retention period and retain it for compliance review.",
+      "If the system cannot meet the requirement immediately, obtain an approved exemption or documented remediation plan; otherwise remove any unsupported exception state."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-retention-below-v2-4",
+      "ev-uc2-drift-retention-below-v2-3"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:2"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:27:14Z"
+  }
+]

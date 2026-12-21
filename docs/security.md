@@ -93,6 +93,10 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **UC2 monitoring (Phase 11):**
+  - **Scope and tools:** tool scope comes only from the monitor's trusted session, and model arguments with scope fields are rejected. Evidence text and exemption notes are labelled untrusted. There are no create, close or send tools, and attempts are refused.
+  - **Ticket decisions:** `decide_ticket` is a tenant-scoped human decision held only by control owners. Dismissals need a reason, decided tickets are final, other tenants get 404, and every decision is audited.
+  - **Model client:** 60 s request timeout with 2 retries; on failure the harness drafts a fallback ticket instead of dropping the event.
 - **Improvement loop (Phase 10):**
   - **Who can act:** automation can propose, sandbox and record, but can't approve, apply or roll back. Those need a named human who isn't the proposer, and a note.
   - **What it can change:** proposals can change only the prompt and evaluator pointers in `active_versions.json`, never permissions, data, gates or locked tests.

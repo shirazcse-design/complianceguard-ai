@@ -104,10 +104,15 @@ class ScriptedModel:
 class FoundryResponsesModel:
     """PAID. One instance per evaluation run; `start` begins a fresh conversation."""
 
-    def __init__(self, deployment: str, *, max_output_tokens: int = 2000) -> None:
+    def __init__(
+        self, deployment: str, *, max_output_tokens: int = 2000, timeout_s: float = 60.0
+    ) -> None:
         self.name = f"foundry:{deployment}"
         self.deployment = deployment
         self.max_output_tokens = max_output_tokens
+        # Phase 11 finding: without an explicit timeout one hung request stalled a run for 10+
+        # minutes (the SDK default is 600 s per attempt). Fail fast; callers fall back safely.
+        self.timeout_s = timeout_s
         self._stack = ExitStack()
         self._client: Any = None
         self._instructions = ""
@@ -128,7 +133,8 @@ class FoundryResponsesModel:
             project = self._stack.enter_context(
                 AIProjectClient(endpoint=endpoint, credential=credential)
             )
-            self._client = self._stack.enter_context(project.get_openai_client())
+            client = self._stack.enter_context(project.get_openai_client())
+            self._client = client.with_options(timeout=self.timeout_s, max_retries=2)
         return self._client
 
     def _call(self, input_items: Any) -> ModelTurn:

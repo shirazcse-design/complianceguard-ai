@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS remediation_drafts (
     tenant_id TEXT NOT NULL,
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ticket_drafts (
+    ticket_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    state TEXT NOT NULL,
+    body TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_events (
     sequence INTEGER PRIMARY KEY,
     body TEXT NOT NULL
@@ -152,6 +158,31 @@ class Store:
             "SELECT body FROM remediation_drafts WHERE case_id = ? ORDER BY draft_id", (case_id,)
         )
         return [RemediationDraft.model_validate_json(r[0]) for r in rows]
+
+    # --- UC2 monitoring tickets ------------------------------------------------------------------
+    def save_ticket(self, ticket) -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO ticket_drafts (ticket_id, tenant_id, state, body) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(ticket_id) DO UPDATE SET state = excluded.state, body = excluded.body",
+                (ticket.ticket_id, ticket.tenant_id, ticket.state, ticket.model_dump_json()),
+            )
+
+    def get_ticket(self, ticket_id: str):
+        from complianceguard.monitoring.models import TicketDraft
+
+        row = self._db.execute(
+            "SELECT body FROM ticket_drafts WHERE ticket_id = ?", (ticket_id,)
+        ).fetchone()
+        return TicketDraft.model_validate_json(row[0]) if row else None
+
+    def list_tickets(self, tenant_id: str) -> list:
+        from complianceguard.monitoring.models import TicketDraft
+
+        rows = self._db.execute(
+            "SELECT body FROM ticket_drafts WHERE tenant_id = ? ORDER BY ticket_id", (tenant_id,)
+        )
+        return [TicketDraft.model_validate_json(r[0]) for r in rows]
 
     def review_state_snapshot(self) -> dict[str, tuple[str, str]]:
         """draft_id -> (review_state, proposed status); used by state-diff tests."""

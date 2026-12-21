@@ -23,3 +23,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0017](0017-release-rc1-decision.md) | Release candidate rc1: beta PASS, v1.0 BLOCKED (untrusted grounding judge); locked test run once |
 | [0018](0018-foundry-agents-langfuse-observability.md) | 8 agents registered in Azure AI Foundry; agent observability in Langfuse (typed observations, sessions, scores) |
 | [0019](0019-continuous-improvement-loop.md) | Continuous-improvement loop: mining → proposals with fixed criteria → sandbox → human-only approval → apply/rollback via active-version pointers |
+| [0020](0020-scope-extension-and-uc2-monitoring.md) | Scope extended to UC2–UC7 (lean but measured, one phase each); UC2 monitor, two agents, human ticket queue |

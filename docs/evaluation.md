@@ -143,6 +143,11 @@ Protocol actually followed in Phase 6:
 - **Loop:** mining (`improve/mining.py`), playbook proposals with fixed criteria (`improve/playbook.py`), a state machine and a hash-chained approval log that only humans can act on (`improve/proposals.py`), and the sandbox (`improve/sandbox.py`). ADR-0019 has the details.
 - **Judge v2:** development iterated (dimension bleed fixed); calibration once; the rc1 locked re-grade once with a frozen fingerprint. Trust still needs human labels (`evals/labeling_page.py`).
 
+## 3e. As implemented (Phase 11): UC2 lean-but-measured evaluation
+- **Detection:** deterministic, exact match on (pair, week, kind) against hand-written events; a CI gate.
+- **Agents:** binary checks per ticket event. The development split may be iterated; held-out and adversarial run once (a ledger refuses repeats).
+- **Crash recovery:** stopped runs were recovered from Langfuse scores, and unfinished runs count as not passed.
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 
