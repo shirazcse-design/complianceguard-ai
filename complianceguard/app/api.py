@@ -51,6 +51,12 @@ class AccessDecision(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
 
 
+class OnboardingApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: str = Field(pattern="^(APPROVE|RETURN)$")
+    comment: str | None = Field(default=None, max_length=2000)
+
+
 class SignOff(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: str = Field(pattern="^(APPROVE|REJECT)$")
@@ -183,6 +189,14 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/access-reviews/{review_id}/decision")
     def decide_access_review(review_id: str, body: AccessDecision, user: User) -> dict[str, Any]:
         return service.decide_access_review(user, review_id, body.decision, body.comment)
+
+    @app.get("/onboarding")
+    def list_onboarding(user: User) -> list[dict[str, Any]]:
+        return service.list_onboarding(user)
+
+    @app.post("/onboarding/{draft_id}/approval")
+    def approve_onboarding(draft_id: str, body: OnboardingApproval, user: User) -> dict[str, Any]:
+        return service.approve_onboarding(user, draft_id, body.decision, body.comment)
 
     @app.get("/audit")
     def audit(user: User) -> dict[str, Any]:

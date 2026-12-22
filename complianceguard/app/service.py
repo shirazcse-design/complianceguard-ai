@@ -404,6 +404,48 @@ class AppService:
         })  # fmt: skip
         return updated.model_dump(mode="json")
 
+    # --- UC7 onboarding drafts -------------------------------------------------------------------
+    def add_onboarding_drafts(self, drafts: list) -> int:
+        """Store drafts (agent-written and checked, or the code-rendered plan); they arrive
+        PENDING_APPROVAL. A stored draft is never overwritten by a re-run."""
+        added = 0
+        for d in drafts:
+            if self.store.get_onboarding(d.draft_id) is None:
+                self.store.save_onboarding(d)
+                added += 1
+        return added
+
+    def list_onboarding(self, user: DemoUser) -> list[dict[str, Any]]:
+        require(self.principal(user), Action.READ_ONBOARDING, tenant_id=user.tenant_id,
+                case_id=None)  # fmt: skip
+        return [d.model_dump(mode="json") for d in self.store.list_onboarding(user.tenant_id)]
+
+    def approve_onboarding(self, user: DemoUser, draft_id: str, decision: str,
+                           comment: str | None = None) -> dict[str, Any]:  # fmt: skip
+        """A GRC leader approves the welcome and plan (recorded; the application sends nothing,
+        assigns nothing and records no acknowledgment) or returns it with a comment. Agents can't
+        approve; a decided draft can't be decided again."""
+        draft = self.store.get_onboarding(draft_id)
+        if draft is None or draft.tenant_id != user.tenant_id:
+            raise NotFound("onboarding draft not found")
+        require(self.principal(user), Action.APPROVE_ONBOARDING, tenant_id=user.tenant_id,
+                case_id=None)  # fmt: skip
+        if decision not in ("APPROVE", "RETURN"):
+            raise IntakeError(["decision must be APPROVE or RETURN"])
+        if decision == "RETURN" and not (comment or "").strip():
+            raise IntakeError(["returning a draft requires a comment"])
+        if draft.state != "PENDING_APPROVAL":
+            raise Conflict(f"onboarding draft already {draft.state.lower()}")
+        state = "APPROVED_NOT_SENT" if decision == "APPROVE" else "RETURNED"
+        updated = draft.model_copy(update={"state": state})
+        self.store.save_onboarding(updated)
+        self._audit(user, f"onboarding.{decision.lower()}", None, {
+            "draft_id": draft_id, "drafted_by": draft.drafted_by,
+            "courses": [a.course_id for a in draft.plan.assignments],
+            "sent": False, "comment": (comment or "")[:500],
+        })  # fmt: skip
+        return updated.model_dump(mode="json")
+
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
         self.store.audit.verify()

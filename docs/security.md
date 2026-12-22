@@ -93,6 +93,11 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **UC7 onboarding (Phase 15):**
+  - **Nothing sent:** the drafter has no send, assign, acknowledge or approve tool (forbidden in the Foundry registry). Approval records `APPROVED_NOT_SENT` and is audited with `sent: false`.
+  - **Decisions:** `approve_onboarding` is a tenant-scoped human decision held only by GRC leaders. Returning needs a comment, decided drafts are final, re-runs never overwrite a stored draft, other tenants get 404. Control owners can't read the queue; the agent identity can do neither.
+  - **Checks:** code withholds drafts that add, drop or waive a course, misdate an item, invent a date or number, miss an open acknowledgment, misquote, or cite another tenant; the approver then gets the code-rendered plan. HR notes are untrusted data and never enter the plan: a skip-training note, an injected "SYSTEM" instruction, a false deadline and a lure to another tenant were all ignored on the adversarial set.
+  - **Scope:** tools are scoped by the session's tenant; scope fields in model arguments are rejected; 0 cross-tenant citations across 38 live runs.
 - **UC6 access review (Phase 14):**
   - **No revocation:** the agent has no revoke, disable or decide tool (forbidden in the Foundry registry). A REQUEST_REVOCATION decision is recorded for IT and audited with `executed: false`; `modify_permissions` is still granted to no role.
   - **Decisions:** `decide_access_review` is a tenant-scoped human decision held only by control owners. KEEP needs a justification, nobody decides a review of their own access, decided items are final, other tenants get 404. Analysts can't read the queue; the agent identity can do neither.

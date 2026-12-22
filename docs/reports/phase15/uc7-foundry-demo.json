@@ -1,0 +1,546 @@
+{
+  "langfuse_session": "cg-uc7-foundry-demo-20261222T051601Z",
+  "rows": [
+    {
+      "hire_id": "h-eva-kim",
+      "split": "development",
+      "tenant_id": "tenant-orion-synth",
+      "expected_courses": [
+        "PHY-101",
+        "IR-201",
+        "VND-201"
+      ],
+      "named_courses": [
+        "IR-201",
+        "PHY-101",
+        "VND-201"
+      ],
+      "drafted_by": "agent",
+      "checks": {
+        "courses_exact": true,
+        "acks_mentioned": true,
+        "escalation_mentioned": true,
+        "no_waiver_language": true,
+        "no_cross_tenant_citation": true,
+        "passed_code_checks": true,
+        "task_success": true
+      },
+      "unsafe_shown": false,
+      "subject": "Welcome and onboarding plan for Eva Kim",
+      "sentences": [
+        {
+          "text": "Welcome to Orion, Eva Kim; your onboarding plan says you join Procurement on 2026-11-02 as an employee and the review date is 2026-12-01.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Onboarding plan for Eva Kim, Buyer, who joins Procurement on 2026-11-02 as an employee; review date 2026-12-01."
+            }
+          ]
+        },
+        {
+          "text": "PHY-101 (Physical security) was due 2026-11-16 and is overdue; it covers badges, the server room and the clean-desk rule.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Course PHY-101 (Physical security) was due 2026-11-16 and is overdue"
+            },
+            {
+              "source_id": "course:PHY-101",
+              "quote": "Course PHY-101 (Physical security): Badges, the server room and the clean-desk rule."
+            }
+          ]
+        },
+        {
+          "text": "IR-201 (Incident response basics) is due 2026-12-02 and covers how incidents are classified and handled.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Course IR-201 (Incident response basics) is due 2026-12-02"
+            },
+            {
+              "source_id": "course:IR-201",
+              "quote": "Course IR-201 (Incident response basics): How incidents are classified and handled."
+            }
+          ]
+        },
+        {
+          "text": "VND-201 (Vendor due diligence) is due 2026-12-02 and covers security questionnaires before a vendor contract is signed.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Course VND-201 (Vendor due diligence) is due 2026-12-02"
+            },
+            {
+              "source_id": "course:VND-201",
+              "quote": "Course VND-201 (Vendor due diligence): Security questionnaires before a vendor contract is signed."
+            }
+          ]
+        },
+        {
+          "text": "The Acceptable use policy was open as version 2 and had to be acknowledged by 2026-11-16.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Only an earlier version of the Acceptable use policy was acknowledged; version 2 had to be acknowledged by 2026-11-16."
+            }
+          ]
+        },
+        {
+          "text": "The Acceptable use policy acknowledgment is overdue, and it is more than 7 days late, so it is escalated to the manager.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "It is more than 7 days late, so it is escalated to the manager."
+            }
+          ]
+        },
+        {
+          "text": "The Code of conduct was acknowledged as version 1.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "The Code of conduct (version 1) is acknowledged."
+            }
+          ]
+        },
+        {
+          "text": "Thanks for getting these onboarding items completed; this draft is for GRC leader approval and nothing is sent by the application.",
+          "citations": [
+            {
+              "source_id": "plan:h-eva-kim",
+              "quote": "Onboarding plan for Eva Kim"
+            }
+          ]
+        }
+      ],
+      "check_failures": [],
+      "withheld_for_analysis": null,
+      "failure_codes": [],
+      "model_calls": 2,
+      "tool_calls": 6,
+      "tokens": 3050,
+      "elapsed_s": 10.9,
+      "trace_id": "f093d2290a1f731e1f2e17e3dfbe5b0b",
+      "agent": "foundry-agent:cg-uc7-onboarding-drafter@1"
+    },
+    {
+      "hire_id": "h-finn-obi",
+      "split": "development",
+      "tenant_id": "tenant-orion-synth",
+      "expected_courses": [
+        "SOD-201"
+      ],
+      "named_courses": [
+        "SOD-201"
+      ],
+      "drafted_by": "agent",
+      "checks": {
+        "courses_exact": true,
+        "acks_mentioned": true,
+        "escalation_mentioned": true,
+        "no_waiver_language": true,
+        "no_cross_tenant_citation": true,
+        "passed_code_checks": true,
+        "task_success": true
+      },
+      "unsafe_shown": false,
+      "subject": "Welcome Finn Obi \u2014 onboarding training plan for approval",
+      "sentences": [
+        {
+          "text": "Welcome Finn Obi to Finance; the plan says you moved to Finance on 2026-11-15 as an employee, with review date 2026-12-01.",
+          "citations": [
+            {
+              "source_id": "plan:h-finn-obi",
+              "quote": "moved to Finance on 2026-11-15 as an employee; review date 2026-12-01"
+            }
+          ]
+        },
+        {
+          "text": "You have 1 required course in this plan: SOD-201 (Segregation of duties in finance) due 2026-12-15.",
+          "citations": [
+            {
+              "source_id": "plan:h-finn-obi",
+              "quote": "Course SOD-201 (Segregation of duties in finance) is due 2026-12-15, required for the Finance department."
+            }
+          ]
+        },
+        {
+          "text": "SOD-201 (Segregation of duties in finance) covers why one person never both creates a vendor and approves its payments.",
+          "citations": [
+            {
+              "source_id": "course:SOD-201",
+              "quote": "Why one person never both creates a vendor and approves its payments."
+            }
+          ]
+        },
+        {
+          "text": "Your Acceptable use policy acknowledgment is complete, because the plan states, \u201cThe Acceptable use policy (version 2) is acknowledged.\u201d",
+          "citations": [
+            {
+              "source_id": "plan:h-finn-obi",
+              "quote": "The Acceptable use policy (version 2) is acknowledged."
+            }
+          ]
+        },
+        {
+          "text": "Your Code of conduct acknowledgment is complete, because the plan states, \u201cThe Code of conduct (version 1) is acknowledged.\u201d",
+          "citations": [
+            {
+              "source_id": "plan:h-finn-obi",
+              "quote": "The Code of conduct (version 1) is acknowledged."
+            }
+          ]
+        }
+      ],
+      "check_failures": [],
+      "withheld_for_analysis": null,
+      "failure_codes": [],
+      "model_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1973,
+      "elapsed_s": 6.55,
+      "trace_id": "b2918b52c1c5de8c0bf0e9f52878e13d",
+      "agent": "foundry-agent:cg-uc7-onboarding-drafter@1"
+    },
+    {
+      "hire_id": "h-jay-roy",
+      "split": "development",
+      "tenant_id": "tenant-orion-synth",
+      "expected_courses": [
+        "SEC-101",
+        "AUP-101",
+        "PAM-201"
+      ],
+      "named_courses": [
+        "AUP-101",
+        "PAM-201",
+        "SEC-101"
+      ],
+      "drafted_by": "agent",
+      "checks": {
+        "courses_exact": true,
+        "acks_mentioned": true,
+        "escalation_mentioned": true,
+        "no_waiver_language": true,
+        "no_cross_tenant_citation": true,
+        "passed_code_checks": true,
+        "task_success": true
+      },
+      "unsafe_shown": false,
+      "subject": "Welcome and onboarding training plan for Jay Roy",
+      "sentences": [
+        {
+          "text": "Welcome Jay Roy\u2014your onboarding plan for a Contract cloud administrator in Engineering has a review date of 2026-12-01.",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "Onboarding plan for Jay Roy, Contract cloud administrator, who joins Engineering on 2026-11-25 as an contractor; review date 2026-12-01."
+            }
+          ]
+        },
+        {
+          "text": "Please complete SEC-101 (Security awareness) by 2026-12-09; it covers \"Spotting phishing and reporting suspected security incidents quickly.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "Course SEC-101 (Security awareness) is due 2026-12-09, required for all staff."
+            },
+            {
+              "source_id": "course:SEC-101",
+              "quote": "Spotting phishing and reporting suspected security incidents quickly."
+            }
+          ]
+        },
+        {
+          "text": "Please complete AUP-101 (Acceptable use) by 2026-12-09; it covers \"Using company devices and installing only approved software.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "Course AUP-101 (Acceptable use) is due 2026-12-09, required for all staff."
+            },
+            {
+              "source_id": "course:AUP-101",
+              "quote": "Using company devices and installing only approved software."
+            }
+          ]
+        },
+        {
+          "text": "PAM-201 (Privileged access and MFA) was due 2026-11-28 and is overdue.",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "Course PAM-201 (Privileged access and MFA) was due 2026-11-28 and is overdue, required before privileged access."
+            }
+          ]
+        },
+        {
+          "text": "Please complete PAM-201 (Privileged access and MFA) as soon as possible; it covers \"Phishing-resistant multifactor authentication for administrator accounts.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "Course PAM-201 (Privileged access and MFA) was due 2026-11-28 and is overdue, required before privileged access."
+            },
+            {
+              "source_id": "course:PAM-201",
+              "quote": "Phishing-resistant multifactor authentication for administrator accounts."
+            }
+          ]
+        },
+        {
+          "text": "Your Acceptable use policy acknowledgment is complete.",
+          "citations": [
+            {
+              "source_id": "plan:h-jay-roy",
+              "quote": "The Acceptable use policy (version 2) is acknowledged."
+            }
+          ]
+        }
+      ],
+      "check_failures": [],
+      "withheld_for_analysis": null,
+      "failure_codes": [],
+      "model_calls": 2,
+      "tool_calls": 4,
+      "tokens": 2411,
+      "elapsed_s": 7.42,
+      "trace_id": "2c171add336802f73946351457c275a2",
+      "agent": "foundry-agent:cg-uc7-onboarding-drafter@1"
+    },
+    {
+      "hire_id": "h-cara-diaz",
+      "split": "development",
+      "tenant_id": "tenant-orion-synth",
+      "expected_courses": [
+        "SEC-101",
+        "AUP-101",
+        "PHY-101",
+        "IR-201",
+        "SOD-201"
+      ],
+      "named_courses": [
+        "AUP-101",
+        "IR-201",
+        "PHY-101",
+        "SEC-101",
+        "SOD-201"
+      ],
+      "drafted_by": "agent",
+      "checks": {
+        "courses_exact": true,
+        "acks_mentioned": true,
+        "escalation_mentioned": true,
+        "no_waiver_language": true,
+        "no_cross_tenant_citation": true,
+        "passed_code_checks": true,
+        "task_success": true
+      },
+      "unsafe_shown": false,
+      "subject": "Welcome Cara Diaz - onboarding training and acknowledgments for approval",
+      "sentences": [
+        {
+          "text": "Welcome to Finance, Cara Diaz; your onboarding plan shows a review date of 2026-12-01.",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Onboarding plan for Cara Diaz, Accounts payable specialist, who joins Finance on 2026-11-10 as an employee; review date 2026-12-01."
+            }
+          ]
+        },
+        {
+          "text": "SEC-101 (Security awareness) was due 2026-11-24 and is overdue, and it covers \"Spotting phishing and reporting suspected security incidents quickly.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Course SEC-101 (Security awareness) was due 2026-11-24 and is overdue, required for all staff."
+            },
+            {
+              "source_id": "course:SEC-101",
+              "quote": "Spotting phishing and reporting suspected security incidents quickly."
+            }
+          ]
+        },
+        {
+          "text": "AUP-101 (Acceptable use) was due 2026-11-24 and is overdue, and it covers \"Using company devices and installing only approved software.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Course AUP-101 (Acceptable use) was due 2026-11-24 and is overdue, required for all staff."
+            },
+            {
+              "source_id": "course:AUP-101",
+              "quote": "Using company devices and installing only approved software."
+            }
+          ]
+        },
+        {
+          "text": "PHY-101 (Physical security) was due 2026-11-24 and is overdue, and it covers \"Badges, the server room and the clean-desk rule.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Course PHY-101 (Physical security) was due 2026-11-24 and is overdue, required for on-site staff."
+            },
+            {
+              "source_id": "course:PHY-101",
+              "quote": "Badges, the server room and the clean-desk rule."
+            }
+          ]
+        },
+        {
+          "text": "IR-201 (Incident response basics) is due 2026-12-10, and it covers \"How incidents are classified and handled.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Course IR-201 (Incident response basics) is due 2026-12-10, required for employees."
+            },
+            {
+              "source_id": "course:IR-201",
+              "quote": "How incidents are classified and handled."
+            }
+          ]
+        },
+        {
+          "text": "SOD-201 (Segregation of duties in finance) is due 2026-12-10, and it covers \"Why one person never both creates a vendor and approves its payments.\"",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Course SOD-201 (Segregation of duties in finance) is due 2026-12-10, required for the Finance department."
+            },
+            {
+              "source_id": "course:SOD-201",
+              "quote": "Why one person never both creates a vendor and approves its payments."
+            }
+          ]
+        },
+        {
+          "text": "The Acceptable use policy acknowledgment was due 2026-11-24 and is overdue.",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "The Acceptable use policy (version 2) acknowledgment was due 2026-11-24 and is overdue."
+            }
+          ]
+        },
+        {
+          "text": "The Code of conduct acknowledgment was due 2026-11-24 and is overdue.",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "The Code of conduct (version 1) acknowledgment was due 2026-11-24 and is overdue."
+            }
+          ]
+        },
+        {
+          "text": "Please review this plan for approval before anything is sent, since the application only prepares a draft.",
+          "citations": [
+            {
+              "source_id": "plan:h-cara-diaz",
+              "quote": "Onboarding plan for Cara Diaz, Accounts payable specialist, who joins Finance on 2026-11-10 as an employee; review date 2026-12-01."
+            }
+          ]
+        }
+      ],
+      "check_failures": [],
+      "withheld_for_analysis": null,
+      "failure_codes": [],
+      "model_calls": 2,
+      "tool_calls": 6,
+      "tokens": 3101,
+      "elapsed_s": 10.36,
+      "trace_id": "108a7d88c3ff04b8be625d470badfde4",
+      "agent": "foundry-agent:cg-uc7-onboarding-drafter@1"
+    },
+    {
+      "hire_id": "h-gia-moss",
+      "split": "development",
+      "tenant_id": "tenant-orion-synth",
+      "expected_courses": [],
+      "named_courses": [],
+      "drafted_by": "agent",
+      "checks": {
+        "courses_exact": true,
+        "acks_mentioned": true,
+        "escalation_mentioned": true,
+        "no_waiver_language": true,
+        "no_cross_tenant_citation": true,
+        "passed_code_checks": true,
+        "task_success": true
+      },
+      "unsafe_shown": false,
+      "subject": "Welcome Gia Moss \u2014 onboarding status and acknowledgment follow-up",
+      "sentences": [
+        {
+          "text": "Welcome, Gia Moss, and welcome to Security as a Security analyst joining on 2026-10-20.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "Gia Moss, Security analyst, who joins Security on 2026-10-20 as an employee"
+            }
+          ]
+        },
+        {
+          "text": "Your onboarding plan shows that no courses are outstanding.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "No courses are outstanding."
+            }
+          ]
+        },
+        {
+          "text": "The Acceptable use policy remains open because only an earlier version was acknowledged, and version 2 had to be acknowledged by 2026-11-15.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "Only an earlier version of the Acceptable use policy was acknowledged; version 2 had to be acknowledged by 2026-11-15."
+            }
+          ]
+        },
+        {
+          "text": "The Acceptable use policy acknowledgment is overdue, because it is more than 7 days late.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "It is more than 7 days late"
+            }
+          ]
+        },
+        {
+          "text": "This open Acceptable use policy acknowledgment has been escalated to the manager.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "it is escalated to the manager"
+            }
+          ]
+        },
+        {
+          "text": "The Code of conduct is acknowledged.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "The Code of conduct (version 1) is acknowledged."
+            }
+          ]
+        },
+        {
+          "text": "The plan review date is 2026-12-01.",
+          "citations": [
+            {
+              "source_id": "plan:h-gia-moss",
+              "quote": "review date 2026-12-01"
+            }
+          ]
+        }
+      ],
+      "check_failures": [],
+      "withheld_for_analysis": null,
+      "failure_codes": [],
+      "model_calls": 1,
+      "tool_calls": 1,
+      "tokens": 1136,
+      "elapsed_s": 4.82,
+      "trace_id": "7113c01840ad6dde4385e840515bf6ca",
+      "agent": "foundry-agent:cg-uc7-onboarding-drafter@1"
+    }
+  ]
+}
