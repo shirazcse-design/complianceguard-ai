@@ -446,6 +446,28 @@ class AppService:
         })  # fmt: skip
         return updated.model_dump(mode="json")
 
+    # --- Phase 16 demo console (local only; scripted or replayed, never a model call) -----------
+    def demo_catalog(self, user: DemoUser) -> dict[str, Any]:
+        from complianceguard.demo.console import catalog
+
+        return catalog(user.tenant_id, user.user_id)
+
+    def demo_run(self, user: DemoUser, use_case: str, case_id: str, mode: str) -> dict[str, Any]:
+        """Run a case with the scripted agents, or replay its stored live run, and queue the draft.
+        Asking (UC5) needs the copilot permission; every other run needs permission to run an
+        agent (analysts and control owners). Decisions still go through each use case's own
+        endpoint, and another tenant's case is not found."""
+        from complianceguard.demo.console import DemoNotFound, DemoUnavailable, run
+
+        action = Action.ASK_COPILOT if use_case == "uc5" else Action.RUN_DEMO_AGENT
+        require(self.principal(user), action, tenant_id=user.tenant_id, case_id=None)
+        try:
+            return run(self, user, use_case, case_id, mode)
+        except DemoNotFound as exc:
+            raise NotFound(str(exc)) from exc
+        except DemoUnavailable as exc:
+            raise IntakeError([str(exc)]) from exc
+
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
         self.store.audit.verify()

@@ -25,6 +25,8 @@ All enforcement described here is deterministic code. It runs independently of t
 
 `create_case` (added in Phase 1) is tenant-scoped, since the case doesn't exist yet. `validate_case_request` (`complianceguard/intake.py`) takes tenant and requester from the trusted context, and rejects request bodies that set `tenant_id` or `requested_by`, unsupported controls, or invalid scope (CG-01).
 
+`run_demo_agent` (Phase 16, ADR-0025) is tenant-scoped and held only by analysts and control owners. The demo console uses it to start scripted or replayed runs. Those runs only create drafts. The `/demo` routes exist only when `create_app(demo_console=True)`, accept only `use_case`, `case_id` and `mode`, return 404 for another tenant's case, never build a model client, and are audited as `demo.run`.
+
 `execute_remediation` and `modify_permissions` are granted to **no** role in the MVP. Import-time assertions enforce two invariants: agents have no decision permissions, and nobody can remediate.
 
 ## 3. Read-only evidence collection

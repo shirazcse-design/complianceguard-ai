@@ -55,6 +55,8 @@ class Action(StrEnum):
     # UC7 (Phase 15): onboarding drafts; approval records the draft, the app sends nothing.
     READ_ONBOARDING = "read_onboarding"
     APPROVE_ONBOARDING = "approve_onboarding"
+    # Phase 16: the local demo console runs scripted or replayed agents to create drafts.
+    RUN_DEMO_AGENT = "run_demo_agent"
     # Out of MVP scope: granted to no role, always denied.
     EXECUTE_REMEDIATION = "execute_remediation"
     MODIFY_PERMISSIONS = "modify_permissions"
@@ -65,7 +67,7 @@ TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
     {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG, Action.READ_TICKETS,
      Action.DECIDE_TICKET, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT, Action.ASK_COPILOT,
      Action.READ_ACCESS_REVIEWS, Action.DECIDE_ACCESS_REVIEW, Action.READ_ONBOARDING,
-     Action.APPROVE_ONBOARDING}
+     Action.APPROVE_ONBOARDING, Action.RUN_DEMO_AGENT}
 )  # fmt: skip
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
@@ -98,6 +100,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
     | {
         Action.CREATE_CASE,
         Action.RUN_ASSESSMENT,
+        Action.RUN_DEMO_AGENT,
         Action.SUBMIT_FOR_REVIEW,
         Action.RETURN_FOR_REWORK,
         Action.READ_TICKETS,
@@ -111,6 +114,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
     | {
         Action.CREATE_CASE,
         Action.RUN_ASSESSMENT,
+        Action.RUN_DEMO_AGENT,
         Action.APPROVE_FINDING,
         Action.REJECT_FINDING,
         Action.OVERRIDE_FINDING,

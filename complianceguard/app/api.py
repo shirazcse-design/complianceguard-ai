@@ -57,6 +57,13 @@ class OnboardingApproval(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
 
 
+class DemoRun(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a tenant_id or role field is rejected
+    use_case: str = Field(pattern="^uc[2-7]$")
+    case_id: str = Field(min_length=1, max_length=200)
+    mode: str = Field(pattern="^(scripted|replay)$")
+
+
 class SignOff(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: str = Field(pattern="^(APPROVE|REJECT)$")
@@ -71,10 +78,15 @@ class ReviewRequest(BaseModel):
 
 
 def create_app(settings: Settings | None = None, store: Store | None = None,
-               *, seed_demo: bool = False) -> FastAPI:  # fmt: skip
+               *, seed_demo: bool = False, demo_console: bool = False) -> FastAPI:  # fmt: skip
+    """`demo_console` (Phase 16, local only) adds the /demo routes and a scripted UC5 copilot;
+    nothing it enables can call a model."""
     settings = settings or Settings()
     signer = DevTokenSigner(settings)  # refuses to start outside dev/test or without a secret
-    service = AppService(store or Store(settings.cg_app_db_path))
+    copilot = None
+    if demo_console:
+        from complianceguard.evals.uc5_eval import scripted_factory as copilot
+    service = AppService(store or Store(settings.cg_app_db_path), copilot_model=copilot)
     if seed_demo:
         service.seed_demo_cases()
 
@@ -197,6 +209,28 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/onboarding/{draft_id}/approval")
     def approve_onboarding(draft_id: str, body: OnboardingApproval, user: User) -> dict[str, Any]:
         return service.approve_onboarding(user, draft_id, body.decision, body.comment)
+
+    if demo_console:
+
+        @app.get("/demo/cases")
+        def demo_cases(user: User) -> dict[str, Any]:
+            return service.demo_catalog(user)
+
+        @app.post("/demo/run")
+        def demo_run(body: DemoRun, user: User) -> dict[str, Any]:
+            return service.demo_run(user, body.use_case, body.case_id, body.mode)
+
+        @app.get("/demo/uc1-replays")
+        def demo_uc1(user: User) -> list[dict[str, Any]]:
+            from complianceguard.demo.console import uc1_replays
+
+            return uc1_replays()  # stored synthetic Phase 9 runs; read-only
+
+        @app.get("/demo/uc3")
+        def demo_uc3(user: User) -> list[dict[str, Any]]:
+            from complianceguard.demo.console import uc3_rows
+
+            return uc3_rows()  # NIST labels, rules computed now, stored LLM predictions
 
     @app.get("/audit")
     def audit(user: User) -> dict[str, Any]:
