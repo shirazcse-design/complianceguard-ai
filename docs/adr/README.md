@@ -28,3 +28,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0022](0022-uc5-policy-audit-copilot.md) | UC5 copilot: code gate before the model, read-only tenant-scoped tools, verbatim/number/status checks withhold unsupported answers |
 | [0023](0023-uc6-access-review.md) | UC6 access review: rules flag, one agent recommends, code checks, a control owner decides; no revoke tool, nothing executed |
 | [0024](0024-uc7-onboarding.md) | UC7 onboarding: rules assign training and track acknowledgments, one agent drafts, code checks, a GRC leader approves; nothing sent |
+| [0025](0025-demo-console.md) | Local demo console: scripted and replayed agents through the real queues and decision endpoints; no model calls |

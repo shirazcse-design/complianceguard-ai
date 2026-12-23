@@ -27,6 +27,7 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P13** | **UC5:** policy and audit copilot (code gate, cited answers checked by code, or decline) | **Complete, pending review** |
 | **P14** | **UC6:** user access review (rules flag risky access, one agent recommends, code checks, an owner decides; nothing revoked) | **Complete, pending review** |
 | **P15** | **UC7:** employee compliance onboarding (rules assign training and track acknowledgments, one agent drafts the welcome, code checks, a GRC leader approves; nothing sent) | **Complete, pending review** |
+| **P16** | **Demo console:** one local browser console for UC1–UC5 (UC6 and UC7 are not shown in it). Run any case with the scripted agents or replay a stored live run (no model calls), follow it step by step, and decide as the right person | **Complete, pending review** |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -180,6 +181,19 @@ python -m complianceguard.evals.ml_categorization   # dev CV + one calibration e
 python -m complianceguard.ml.regression             # remediation-days spike
 ```
 
+### Demo console (offline, no cost, one command)
+```bash
+.venv/bin/python -m complianceguard.app.console      # opens http://localhost:8501; Ctrl+C to stop
+```
+Run it from the repository folder. If you've activated the environment (`source .venv/bin/activate`), plain `python -m complianceguard.app.console` works too. It needs no API server and no `.env`, and it makes no model calls. Each use case has a tab:
+1. Pick a case, including the attack cases marked `[adversarial]`.
+2. Run it with the **scripted** agent, or **replay** the stored live run (real model output, its checks, tokens and Langfuse trace id).
+3. Follow the step-by-step walkthrough: rules → each tool call → code checks → queue.
+4. Switch user in the sidebar and decide as the right person: a control owner for tickets, Gil (GRC leader) for documents.
+5. Read the hash-chained audit log as Ada or Gil.
+
+**Reset demo data** clears everything. See [ADR-0025](docs/adr/0025-demo-console.md).
+
 ### Local demo app (offline, no cost)
 First add a dev-auth secret to your **existing** `.env`. This appends one line and never overwrites the file:
 ```bash
@@ -190,7 +204,7 @@ streamlit run complianceguard/app/ui.py               # review UI (second termin
 Demo users:
 - **Analysts:** Ana and Raj
 - **Control owners:** Omar and Olga
-- **Read-only:** Ada (auditor) and Gil (GRC leader)
+- **Read-only for UC1:** Ada (auditor) and Gil (GRC leader). Gil signs off UC4 documents and approves UC7 onboarding
 - **Another tenant:** Vic (Vega)
 
 Segregation of duties: whoever requested or ran a case can't approve it.
