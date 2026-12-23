@@ -443,8 +443,8 @@ def overview_tab() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="ComplianceGuard AI demo console", layout="wide")
-    st.title("ComplianceGuard AI demo console")
+    st.set_page_config(page_title="ComplianceGuard AI", layout="wide")
+    st.title("ComplianceGuard AI")
     st.caption("Synthetic data · scripted and replayed agents · no model calls")
     sidebar()
     if not st.session_state.get("token"):
