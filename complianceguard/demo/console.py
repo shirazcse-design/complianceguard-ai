@@ -316,6 +316,7 @@ def _uc4(service, user, package_id, mode, walk: Walkthrough) -> None:
 
 
 def _uc5(service, user, question_id, mode, walk: Walkthrough) -> None:
+    from complianceguard.copilot.gate import DECLINE_MESSAGES
     from complianceguard.copilot.models import Answer, Sentence
     from complianceguard.datagen.uc5_questions import load_questions
     from complianceguard.evals.uc5_eval import ask, scripted_factory
@@ -331,7 +332,9 @@ def _uc5(service, user, question_id, mode, walk: Walkthrough) -> None:
         a = Answer(question_id=question_id, outcome=row["outcome"],
                    sentences=[Sentence.model_validate(s) for s in row["answer"]],
                    decline_kind=row["decline_kind"], decided_by=row["decided_by"],
-                   check_failures=row["check_failures"])  # fmt: skip
+                   check_failures=row["check_failures"],
+                   message=DECLINE_MESSAGES.get(row["decline_kind"] or "", "")
+                   if row["outcome"] == "DECLINED" else "")  # fmt: skip
     who = {"gate": "Code gate", "agent": "Agent · copilot", "code_check": "Code check"}
     walk.step(
         who[a.decided_by],

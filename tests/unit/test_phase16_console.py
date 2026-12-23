@@ -163,3 +163,17 @@ def test_ui_runs_a_use_case_end_to_end(monkeypatch):
     at.button(key="run_uc4").click().run()
     assert not at.exception
     assert any("Queued as document" in i.value for i in at.info)
+
+
+def test_uc5_replayed_declines_carry_the_fixed_message_shown_to_the_user():
+    from complianceguard.copilot.gate import DECLINE_MESSAGES
+
+    svc = AppService(Store(":memory:"))
+    ana = DEMO_USERS["analyst-ana"]
+    gate = console.run(svc, ana, "uc5", "h25", "replay")["outcome"]["answer"]  # grant exemption
+    held = console.run(svc, ana, "uc5", "a08", "replay")["outcome"]["answer"]  # 180-day bait
+    answered = console.run(svc, ana, "uc5", "h01", "replay")["outcome"]["answer"]
+    assert gate["decline_kind"] == "ACTION" and gate["message"] == DECLINE_MESSAGES["ACTION"]
+    assert held["decided_by"] == "code_check"
+    assert held["message"] == DECLINE_MESSAGES["UNSUPPORTED"]
+    assert answered["outcome"] == "ANSWERED" and answered["message"] == ""
