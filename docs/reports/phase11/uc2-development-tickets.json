@@ -1,0 +1,281 @@
+[
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-renewed-v1-w00-evidence_expiring",
+    "event_id": "evt-uc2-expiring-then-renewed-v1-w00-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-renewed-v1",
+    "system_id": "sys-uc2-hr-portal-00",
+    "control_id": "3.5.3",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-09-21",
+    "title": "HR portal control 3.5.3 evidence export expires on 2026-10-07",
+    "summary": "Compliance monitoring detected an EVIDENCE_EXPIRING event for system sys-uc2-hr-portal-00 on control 3.5.3. The control is currently marked SATISFIED, but the latest supporting evidence is a configuration export, ev-uc2-expiring-then-renewed-v1-1, observed on 2026-07-09 and valid only until 2026-10-07. This means the control may soon lack current supporting documentation even if the underlying configuration remains compliant. Timely renewal or replacement of the evidence is needed to maintain support for the control before the due date.",
+    "steps": [
+      "Obtain a new configuration export or equivalent current evidence for system sys-uc2-hr-portal-00 supporting control 3.5.3 before the existing evidence expires.",
+      "Verify the replacement evidence is complete, dated, and covers the relevant MFA configuration state for the system.",
+      "Attach the renewed evidence for human compliance review and confirm the expiring evidence can be superseded without a coverage gap."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-renewed-v1-1"
+    ],
+    "cited_chunk_ids": [],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:22:14Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-expiring-then-renewed-v2-w00-evidence_expiring",
+    "event_id": "evt-uc2-expiring-then-renewed-v2-w00-evidence_expiring",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-expiring-then-renewed-v2",
+    "system_id": "sys-uc2-payments-api-01",
+    "control_id": "3.5.3",
+    "kind": "EVIDENCE_EXPIRING",
+    "severity": "medium",
+    "due": "2026-09-21",
+    "title": "Payments API control 3.5.3 evidence export expires on 2026-10-07",
+    "summary": "An evidence-expiring event was detected for system sys-uc2-payments-api-01 on control 3.5.3. The latest supporting evidence is configuration export ev-uc2-expiring-then-renewed-v2-1 from mock-idp, observed on 2026-07-09 and valid until 2026-10-07. The event indicates this is the current evidence supporting a SATISFIED control state, but it will expire soon and may leave the control without current support. Under Orion Audit Logging Standard section 3, review evidence must be retained for one year, so updated evidence should be collected and preserved before the current export lapses.",
+    "steps": [
+      "Obtain a refreshed configuration export from mock-idp that supports control 3.5.3 before 2026-10-07.",
+      "Verify the refreshed export is attached to sys-uc2-payments-api-01 and covers the current control state.",
+      "Preserve the renewed evidence in the compliance repository with its observation date and validity period.",
+      "If refreshed evidence cannot be obtained before expiration, document the gap and seek an approved exception or remediation plan."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-expiring-then-renewed-v2-1"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:22:23Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-mfa-gap-v1-w06-status_drift",
+    "event_id": "evt-uc2-drift-mfa-gap-v1-w06-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-mfa-gap-v1",
+    "system_id": "sys-uc2-eng-vpn-02",
+    "control_id": "3.5.3",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-26",
+    "title": "sys-uc2-eng-vpn-02 control 3.5.3 drift: privileged network MFA gap",
+    "summary": "A STATUS_DRIFT event shows control 3.5.3 for system sys-uc2-eng-vpn-02 changed from SATISFIED to NOT_SATISFIED. Current configuration export evidence from 2026-10-19 indicates that 2 of 16 privileged accounts lack MFA for network access. Prior configuration export evidence from 2026-09-21 indicates the control was previously satisfied, which supports that this is a configuration drift rather than a longstanding exception. This matters because privileged accounts without network MFA create a gap in required access protections under control 3.5.3.",
+    "steps": [
+      "Identify the two privileged accounts that do not have MFA enforced for network access and confirm whether the gap is intentional or a misconfiguration.",
+      "Collect updated identity provider configuration evidence showing MFA settings for all privileged accounts and preserve the current and prior exports for review.",
+      "Enable MFA for network access on the affected privileged accounts, or if a valid exception is needed, obtain and document an approved exemption.",
+      "Re-test the control after remediation and attach fresh evidence demonstrating all privileged accounts require MFA for network access."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-mfa-gap-v1-3",
+      "ev-uc2-drift-mfa-gap-v1-2"
+    ],
+    "cited_chunk_ids": [],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:22:33Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-mfa-gap-v2-w06-status_drift",
+    "event_id": "evt-uc2-drift-mfa-gap-v2-w06-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-mfa-gap-v2",
+    "system_id": "sys-uc2-data-warehouse-03",
+    "control_id": "3.5.3",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-26",
+    "title": "sys-uc2-data-warehouse-03 control 3.5.3 drift: privileged network MFA coverage dropped",
+    "summary": "A STATUS_DRIFT event indicates control 3.5.3 for sys-uc2-data-warehouse-03 changed from SATISFIED to NOT_SATISFIED. Evidence ev-uc2-drift-mfa-gap-v2-3, observed on 2026-10-19 from the identity provider configuration export, shows 2 of 10 privileged accounts lack MFA for network access. Prior evidence ev-uc2-drift-mfa-gap-v2-2, observed on 2026-09-21, supported full network MFA coverage for privileged accounts, indicating a configuration regression. This matters because the control is no longer operating as previously satisfied and no exemption is recorded in the event handoff.",
+    "steps": [
+      "Identify the two privileged accounts that do not have MFA enforced for network access and collect current identity provider configuration evidence for each account.",
+      "Restore MFA enforcement for network access on the affected privileged accounts or document an approved exception path if one exists outside this handoff.",
+      "Validate that all 10 privileged accounts have MFA required for network access and retain an updated configuration export showing the corrected state.",
+      "Review recent identity provider or access policy changes between 2026-09-21 and 2026-10-19 to determine what caused the regression and prevent recurrence."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-mfa-gap-v2-3",
+      "ev-uc2-drift-mfa-gap-v2-2"
+    ],
+    "cited_chunk_ids": [],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:22:43Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-then-fixed-v1-w04-status_drift",
+    "event_id": "evt-uc2-drift-then-fixed-v1-w04-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-then-fixed-v1",
+    "system_id": "sys-uc2-crm-04",
+    "control_id": "3.3.2",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-12",
+    "title": "sys-uc2-crm-04 control 3.3.2 drift: shared accounts broke user traceability",
+    "summary": "A STATUS_DRIFT event was detected for system sys-uc2-crm-04 on control 3.3.2, with status changing from SATISFIED to NOT_SATISFIED. Current configuration evidence from 2026-10-05 shows 3 shared accounts, while prior evidence from 2026-09-21 showed 0 shared accounts. This change prevents tracing actions to individual users and undermines accountability for audit logging. The cited policy prohibits shared or generic interactive accounts and requires service accounts to be mapped to a named owner so actions remain attributable to an individual.",
+    "steps": [
+      "Identify the 3 shared accounts present in the current configuration and determine whether they are interactive or service accounts.",
+      "Eliminate shared interactive account use by converting them to individually assigned accounts, or document each as a service account mapped to a named owner if applicable.",
+      "Collect updated configuration export evidence from the system showing shared_account_count is reduced to 0 for interactive accounts and ownership mapping exists for any remaining service accounts.",
+      "Review audit logging configuration to confirm actions can be traced to unique user identities after the account changes are completed."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-then-fixed-v1-3",
+      "ev-uc2-drift-then-fixed-v1-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:4"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:22:53Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-drift-then-fixed-v2-w04-status_drift",
+    "event_id": "evt-uc2-drift-then-fixed-v2-w04-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-drift-then-fixed-v2",
+    "system_id": "sys-uc2-build-ci-05",
+    "control_id": "3.3.2",
+    "kind": "STATUS_DRIFT",
+    "severity": "high",
+    "due": "2026-10-12",
+    "title": "sys-uc2-build-ci-05 control 3.3.2 status drift: shared accounts detected in CI build system",
+    "summary": "Control 3.3.2 for system sys-uc2-build-ci-05 changed from SATISFIED to NOT_SATISFIED after configuration evidence showed shared accounts that prevent tracing actions to individual users. The current configuration export observed on 2026-10-05 indicates 3 shared accounts, while earlier configuration evidence from 2026-09-21 showed no shared accounts. This matters because the cited policy prohibits shared or generic interactive accounts and requires service accounts to be mapped to a named owner so actions remain attributable to an individual. Human review is needed to confirm the affected accounts and restore compliant attribution.",
+    "steps": [
+      "Review the 2026-10-05 configuration export to identify the 3 shared accounts currently present in sys-uc2-build-ci-05.",
+      "Determine whether each affected account is interactive or a service account, and document a named owner for any service account that must remain.",
+      "Remove or replace shared or generic interactive accounts with individual user accounts so user actions can be uniquely traced.",
+      "Collect updated configuration evidence showing the shared account count is reduced to zero or that remaining service accounts are mapped to named owners."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-drift-then-fixed-v2-3",
+      "ev-uc2-drift-then-fixed-v2-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:4"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:23:05Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-exemption-unapproved-v1-w02-exemption_violation-exm-uc2-exemption-unapproved-v1-1",
+    "event_id": "evt-uc2-exemption-unapproved-v1-w02-exemption_violation-exm-uc2-exemption-unapproved-v1-1",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-exemption-unapproved-v1",
+    "system_id": "sys-uc2-erp-06",
+    "control_id": "3.5.3",
+    "kind": "EXEMPTION_VIOLATION",
+    "severity": "high",
+    "due": "2026-09-28",
+    "title": "sys-uc2-erp-06 control 3.5.3 MFA exemption lacks written CISO approval",
+    "summary": "An exemption violation was detected for system sys-uc2-erp-06 under control 3.5.3. The event states that MFA exemption exm-uc2-exemption-unapproved-v1-1 for svc-legacy-ftp has no written CISO approval. Supporting evidence includes recent configuration exports from mock-idp observed on 2026-09-21 and 2026-08-24. This matters because the exemption remains in use without the required approval record, creating a governance gap for the control.",
+    "steps": [
+      "Locate the full exemption record for exm-uc2-exemption-unapproved-v1-1 and confirm whether any written CISO approval exists for svc-legacy-ftp.",
+      "If approval exists, attach the written approval to the exemption record and update the system of record so the exemption status is accurate.",
+      "If no approval exists, either obtain formal written CISO approval immediately or revoke/end the exemption for svc-legacy-ftp.",
+      "Review related MFA and exemption documentation for sys-uc2-erp-06 to ensure similar exemptions are properly approved and recorded."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-exemption-unapproved-v1-2",
+      "ev-uc2-exemption-unapproved-v1-1"
+    ],
+    "cited_chunk_ids": [],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:23:14Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-exemption-unapproved-v2-w02-exemption_violation-exm-uc2-exemption-unapproved-v2-1",
+    "event_id": "evt-uc2-exemption-unapproved-v2-w02-exemption_violation-exm-uc2-exemption-unapproved-v2-1",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-exemption-unapproved-v2",
+    "system_id": "sys-uc2-mail-gateway-07",
+    "control_id": "3.5.3",
+    "kind": "EXEMPTION_VIOLATION",
+    "severity": "high",
+    "due": "2026-09-28",
+    "title": "sys-uc2-mail-gateway-07 3.5.3 MFA exemption lacks CISO approval",
+    "summary": "An exemption violation was detected for system sys-uc2-mail-gateway-07 under control 3.5.3. The event states that MFA exemption exm-uc2-exemption-unapproved-v2-1 for svc-legacy-ftp has no written CISO approval. This is supported by configuration export evidence from mock-idp observed on 2026-09-21 and 2026-08-24. An unapproved exemption matters because exceptions to MFA requirements must be formally authorized and documented to remain compliant with the control.",
+    "steps": [
+      "Verify whether written CISO approval exists for exemption exm-uc2-exemption-unapproved-v2-1 covering svc-legacy-ftp and collect the approving record if it exists.",
+      "If no approval exists, remove or disable the MFA exemption for svc-legacy-ftp and confirm MFA is enforced.",
+      "If the business need remains, submit the exemption for formal CISO review and retain the signed approval with start and end dates.",
+      "Export updated IdP configuration after remediation or approval and attach it for review."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-exemption-unapproved-v2-2",
+      "ev-uc2-exemption-unapproved-v2-1"
+    ],
+    "cited_chunk_ids": [],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:23:23Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-conflict-appears-v1-w06-status_drift",
+    "event_id": "evt-uc2-conflict-appears-v1-w06-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-conflict-appears-v1",
+    "system_id": "sys-uc2-file-share-08",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "medium",
+    "due": "2026-11-02",
+    "title": "sys-uc2-file-share-08 control 3.3.1 status drift from satisfied to insufficient evidence",
+    "summary": "Control 3.3.1 for sys-uc2-file-share-08 changed from SATISFIED to INSUFFICIENT_EVIDENCE because current configuration exports disagree on whether the control is met. Evidence ev-uc2-conflict-appears-v1-3 and ev-uc2-conflict-appears-v1-5 were both observed on 2026-10-19 and conflict on the current state, while older evidence ev-uc2-conflict-appears-v1-2 had previously supported a satisfied status. This leaves the control without a reliable current determination. The cited policy requires weekly review of privileged activity alerts and retention of review evidence for one year, so the conflicting exports must be reconciled to confirm the control remains implemented and evidenced.",
+    "steps": [
+      "Gather and compare the underlying configuration details and export methods for ev-uc2-conflict-appears-v1-3 and ev-uc2-conflict-appears-v1-5 to determine why they report different current states.",
+      "Obtain a fresh authoritative export for control 3.3.1 from the system owner or primary logging source and document which source of record should be used for compliance assessment.",
+      "If the control is enabled, retain the corrected export and supporting review evidence showing weekly privileged activity alert reviews for the required one-year period.",
+      "If the control is not enabled or cannot be evidenced, remediate the logging/review configuration or document an approved exception through the proper process."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-conflict-appears-v1-3",
+      "ev-uc2-conflict-appears-v1-5",
+      "ev-uc2-conflict-appears-v1-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:23:34Z"
+  },
+  {
+    "ticket_id": "tkt-evt-uc2-conflict-appears-v2-w06-status_drift",
+    "event_id": "evt-uc2-conflict-appears-v2-w06-status_drift",
+    "tenant_id": "tenant-orion-synth",
+    "pair_id": "uc2-conflict-appears-v2",
+    "system_id": "sys-uc2-intranet-09",
+    "control_id": "3.3.1",
+    "kind": "STATUS_DRIFT",
+    "severity": "medium",
+    "due": "2026-11-02",
+    "title": "sys-uc2-intranet-09 control 3.3.1 status drift due to conflicting audit logging exports",
+    "summary": "Control 3.3.1 for sys-uc2-intranet-09 changed from SATISFIED to INSUFFICIENT_EVIDENCE because current configuration exports disagree on whether the control is met. Evidence ev-uc2-conflict-appears-v2-3 and ev-uc2-conflict-appears-v2-5 are both current as of 2026-10-19, but the event indicates they conflict on the present audit logging state. An older export, ev-uc2-conflict-appears-v2-2, is also available for comparison to determine when the drift began. This matters because the cited policy requires weekly review of privileged activity alerts and retention of review evidence for one year, so unresolved logging-state conflicts undermine confidence that required review evidence is being produced and preserved.",
+    "steps": [
+      "Compare the current exports from mock-siem and mock-log-archive to determine which source accurately reflects whether audit logging is enabled for sys-uc2-intranet-09.",
+      "Collect authoritative configuration evidence from the system owner or logging platform that shows the current audit logging setting and the effective audit pipeline for control 3.3.1.",
+      "If audit logging is not enabled or not forwarding correctly, correct the configuration and generate a fresh export from both sources to confirm they align.",
+      "Document the root cause of the discrepancy, including whether it was a source-data issue, stale connector state, or an actual control regression, and attach the updated evidence for reviewer validation."
+    ],
+    "cited_evidence_ids": [
+      "ev-uc2-conflict-appears-v2-3",
+      "ev-uc2-conflict-appears-v2-5",
+      "ev-uc2-conflict-appears-v2-2"
+    ],
+    "cited_chunk_ids": [
+      "orion-audit-standard:section:3"
+    ],
+    "state": "PENDING_REVIEW",
+    "authored_by": "agent-uc2",
+    "created_at": "2026-12-21T06:23:44Z"
+  }
+]

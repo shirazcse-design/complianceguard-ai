@@ -50,7 +50,16 @@ REGISTRY_VERSION = "foundry-registry-v1"
 FORBIDDEN_TOOLS = frozenset({
     "approve_finding", "reject_finding", "override_finding", "execute_remediation",
     "modify_permissions", "apply_review_action",
+    # UC2 (Phase 11): tickets are drafted for humans; nothing is created, closed or sent.
+    "create_ticket", "close_ticket", "close_alert", "decide_ticket", "send_notification",
 })  # fmt: skip
+
+
+def all_tool_specs() -> dict[str, list[dict[str, Any]]]:
+    """Tool definitions by use case; an agent draws its tools from exactly one set."""
+    from complianceguard.monitoring.tools import tool_specs as uc2_tool_specs
+
+    return {"uc1": tool_specs(), "uc2": uc2_tool_specs()}
 
 
 @dataclass(frozen=True)
@@ -62,9 +71,10 @@ class AgentSpec:
     prompt_version: str
     tools: tuple[str, ...] = ()
     extra_metadata: dict[str, str] = field(default_factory=dict)
+    tool_set: str = "uc1"
 
     def tool_definitions(self) -> list[dict[str, Any]]:
-        by_name = {t["name"]: t for t in tool_specs()}
+        by_name = {t["name"]: t for t in all_tool_specs()[self.tool_set]}
         return [by_name[n] for n in self.tools]
 
     def definition_sha256(self, deployment: str) -> str:
@@ -136,6 +146,34 @@ def agent_specs() -> list[AgentSpec]:
             TARGET_PROMPT_VERSION,
         ),
     ]
+    from complianceguard.monitoring import agent as uc2
+    from complianceguard.monitoring.tools import INVESTIGATOR_TOOLS as UC2_INV
+    from complianceguard.monitoring.tools import WRITER_TOOLS as UC2_WRI
+    from complianceguard.monitoring.tools import tool_specs as uc2_specs
+
+    uc2_names = tuple(s["name"] for s in uc2_specs())
+    specs += [
+        AgentSpec(
+            "cg-uc2-monitor",
+            "large",
+            "UC2 compliance monitor: investigates an event the rules detected (expiring or expired "
+            "evidence, status drift, MFA-exemption violation) with read-only tools.",
+            uc2.MONITOR_INSTRUCTIONS,
+            uc2.MONITOR_PROMPT_VERSION,
+            tuple(n for n in uc2_names if n in UC2_INV),
+            tool_set="uc2",
+        ),
+        AgentSpec(
+            "cg-uc2-ticket-writer",
+            "large",
+            "UC2 ticket writer: drafts one remediation ticket for human review from a system-built "
+            "handoff. Severity and due date come from the rules; nothing is sent.",
+            uc2.WRITER_INSTRUCTIONS,
+            uc2.WRITER_PROMPT_VERSION,
+            tuple(n for n in uc2_names if n in UC2_WRI),
+            tool_set="uc2",
+        ),
+    ]
     rubric_version = load_active().judge_rubrics
     for dim, desc in judge_desc.items():
         specs.append(AgentSpec(
@@ -151,7 +189,7 @@ def check_safety(specs: list[AgentSpec]) -> None:
         bad = FORBIDDEN_TOOLS & set(s.tools)
         if bad:
             raise ValueError(f"{s.name} would expose forbidden tools: {sorted(bad)}")
-        unknown = set(s.tools) - {t["name"] for t in tool_specs()}
+        unknown = set(s.tools) - {t["name"] for t in all_tool_specs()[s.tool_set]}
         if unknown:
             raise ValueError(f"{s.name} references unknown tools: {sorted(unknown)}")
 

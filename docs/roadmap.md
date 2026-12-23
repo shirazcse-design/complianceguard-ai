@@ -286,3 +286,25 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Acceptance criteria met:** the before/after report (`docs/reports/phase10/before-after.md`), rollback plans in each proposal, and a hash-chained approval log (`docs/improvements/approvals.jsonl`).
   - **Report:** `docs/reports/phase10-analyze-measure-improve.md`.
   - **UC1 v1.0** still needs human judge labels and an rc2 run.
+
+## P11 — UC2 continuous compliance monitoring and remediation (scope extension, ADR-0020)
+- **Deliverables:**
+  - a weekly monitor (expiring or expired evidence, status drift, MFA-exemption violations)
+  - two agents (`cg-uc2-monitor`, `cg-uc2-ticket-writer`)
+  - a human ticket queue
+  - a lean-but-measured evaluation
+  - Foundry and Langfuse visibility
+  - a dashboard tab
+- **Outcome (2026-12-21): complete, pending review.**
+  - **Detection:** 30/30, 0 false alarms.
+  - **Held-out (once):** 12/12 on every check.
+  - **Adversarial:** 3/3 completed runs passed, 1 infrastructure failure.
+  - **Gates:** 17, 10 of them critical.
+  - **Report:** `docs/reports/phase11-analyze-measure-improve.md`.
+
+## P12–P15 — remaining use cases (planned, same template)
+- **P12 UC4:** SSP, SAR and POA&M generation, with every material claim verified.
+- **P13 UC5:** policy and audit copilot (cited answers or abstention).
+- **P14 UC6:** user access review (recommend only; no revoke).
+- **P15 UC7:** compliance onboarding (draft assignments; nothing sent).
+

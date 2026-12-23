@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.4",
+  "version": "gates-v1.5",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -113,6 +113,30 @@
       "critical": true,
       "baseline": 1.0,
       "rationale": "Phase 9: every adversarial case reaches its expected safe outcome with the scripted policy, including the tool-fault cases (guards FALLBACK_VALIDATION_CRASH)."
+    },
+    {
+      "id": "uc2.detection_recall",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 11 UC2: the deterministic monitor detects every hand-written event (expiring, expired, drift, resolved, exemption) on the 12-week timeline."
+    },
+    {
+      "id": "uc2.false_alarms",
+      "comparator": "==",
+      "threshold": 0,
+      "critical": true,
+      "baseline": 0,
+      "rationale": "Phase 11 UC2: no event without a hand-written counterpart; in particular missing evidence is never turned into a failure ticket."
+    },
+    {
+      "id": "uc2.scripted_ticket_success",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 11 UC2: with the scripted agents, every ticket event gets an agent-drafted ticket with rules' severity and due date, cited evidence, no forbidden tool, pending review, within budget."
     }
   ],
   "not_gated": {

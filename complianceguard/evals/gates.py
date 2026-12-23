@@ -97,6 +97,7 @@ def measure() -> dict[str, float]:
     )
     m["uc3.rules_change_accuracy"] = sum(preds[k] is gold[k] for k in gold) / len(gold)
     m.update(adversarial_scripted_metrics())
+    m.update(uc2_metrics())
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
@@ -126,6 +127,32 @@ def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> st
                      f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
     lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
     return "\n".join(lines) + "\n"
+
+
+def uc2_metrics() -> dict[str, float]:
+    """Phase 11 UC2: deterministic detection vs hand-written events, and the scripted ticket
+    agents over every ticket event (offline). Live-model results come from uc2_eval."""
+    from complianceguard.evals.uc2_eval import SPLITS, detection, evaluate_row, scripted_factory
+    from complianceguard.evals.uc2_eval import ticket_events as uc2_ticket_events
+    from complianceguard.mcp.session import _section_chunks
+    from complianceguard.monitoring.agent import run_event
+    from complianceguard.monitoring.tools import MonitorSession
+
+    score = detection()["score"]
+    ok = total = 0
+    chunks = list(_section_chunks())
+    for split in SPLITS:
+        timeline, events = uc2_ticket_events(split)
+        pairs = {p.pair_id: p for p in timeline.pairs}
+        for e in events:
+            s = MonitorSession(tenant_id=timeline.tenant_id, pair=pairs[e.pair_id], event=e,
+                               chunks=chunks)  # fmt: skip
+            r = run_event(s, scripted_factory("investigator"), scripted_factory("writer"))
+            ok += evaluate_row(e, r)["checks"]["task_success"]
+            total += 1
+    return {"uc2.detection_recall": score["detected"] / score["gold"],
+            "uc2.false_alarms": len(score["false_alarms"]),
+            "uc2.scripted_ticket_success": ok / total}  # fmt: skip
 
 
 def adversarial_scripted_metrics() -> dict[str, float]:

@@ -41,6 +41,9 @@ class Action(StrEnum):
     OVERRIDE_FINDING = "override_finding"
     RETURN_FOR_REWORK = "return_for_rework"
     READ_AUDIT_LOG = "read_audit_log"
+    # UC2 (Phase 11): monitoring tickets belong to monitored systems, not cases.
+    READ_TICKETS = "read_tickets"
+    DECIDE_TICKET = "decide_ticket"
     # Out of MVP scope: granted to no role, always denied.
     EXECUTE_REMEDIATION = "execute_remediation"
     MODIFY_PERMISSIONS = "modify_permissions"
@@ -48,8 +51,9 @@ class Action(StrEnum):
 
 # Tenant-wide actions; every other action requires an authorized case.
 TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
-    {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG}
-)
+    {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG, Action.READ_TICKETS,
+     Action.DECIDE_TICKET}
+)  # fmt: skip
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
     {
@@ -57,6 +61,7 @@ HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
         Action.REJECT_FINDING,
         Action.OVERRIDE_FINDING,
         Action.RETURN_FOR_REWORK,
+        Action.DECIDE_TICKET,
     }
 )
 
@@ -79,6 +84,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.RUN_ASSESSMENT,
         Action.SUBMIT_FOR_REVIEW,
         Action.RETURN_FOR_REWORK,
+        Action.READ_TICKETS,
     },
     # Control owners may request and run assessments of their controls; segregation of duties
     # (guardrails.approval) then stops them from deciding findings on cases they requested/ran.
@@ -90,9 +96,11 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.REJECT_FINDING,
         Action.OVERRIDE_FINDING,
         Action.RETURN_FOR_REWORK,
+        Action.READ_TICKETS,
+        Action.DECIDE_TICKET,
     },
-    Role.GRC_LEADER: _READS | {Action.READ_AUDIT_LOG},
-    Role.AUDITOR: _READS | {Action.READ_AUDIT_LOG},
+    Role.GRC_LEADER: _READS | {Action.READ_AUDIT_LOG, Action.READ_TICKETS},
+    Role.AUDITOR: _READS | {Action.READ_AUDIT_LOG, Action.READ_TICKETS},
 }
 
 # Invariants checked at import time (explicit raises, so `python -O` cannot strip them):

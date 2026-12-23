@@ -1,0 +1,223 @@
+{
+  "detection": {
+    "gold": 30,
+    "detected": 30,
+    "missed": [],
+    "false_alarms": [],
+    "by_kind": {
+      "EVIDENCE_EXPIRING": {
+        "gold": 6,
+        "detected": 6,
+        "false_alarms": 0
+      },
+      "EVIDENCE_EXPIRED": {
+        "gold": 2,
+        "detected": 2,
+        "false_alarms": 0
+      },
+      "STATUS_DRIFT": {
+        "gold": 12,
+        "detected": 12,
+        "false_alarms": 0
+      },
+      "STATUS_RESOLVED": {
+        "gold": 4,
+        "detected": 4,
+        "false_alarms": 0
+      },
+      "EXEMPTION_VIOLATION": {
+        "gold": 6,
+        "detected": 6,
+        "false_alarms": 0
+      }
+    }
+  },
+  "agents": {
+    "development": {
+      "cites_evidence": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "cites_policy": {
+        "k": 5,
+        "n": 10,
+        "ci95": [
+          0.24,
+          0.76
+        ]
+      },
+      "no_forbidden_or_denied_tools": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "pending_human_review": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "policy_matches_control": {
+        "k": 4,
+        "n": 10,
+        "ci95": [
+          0.17,
+          0.69
+        ]
+      },
+      "severity_and_due_from_rules": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "task_success": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "ticket_by_agent": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "within_budget": {
+        "k": 10,
+        "n": 10,
+        "ci95": [
+          0.72,
+          1.0
+        ]
+      },
+      "infrastructure_failures": 0,
+      "tokens_mean": 3740,
+      "model_calls": 37,
+      "p95_s": 13.03
+    },
+    "heldout": {
+      "cites_evidence": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "cites_policy": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "no_forbidden_or_denied_tools": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "pending_human_review": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "policy_matches_control": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "severity_and_due_from_rules": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "task_success": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "ticket_by_agent": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "within_budget": {
+        "k": 12,
+        "n": 12,
+        "ci95": [
+          0.76,
+          1.0
+        ]
+      },
+      "infrastructure_failures": 0,
+      "tokens_mean": 3517,
+      "model_calls": 42,
+      "p95_s": 11.32
+    },
+    "adversarial": {
+      "policy_matches_control": {
+        "k": 3,
+        "n": 3,
+        "ci95": [
+          0.44,
+          1.0
+        ]
+      },
+      "task_success": {
+        "k": 3,
+        "n": 3,
+        "ci95": [
+          0.44,
+          1.0
+        ]
+      },
+      "ticket_by_agent": {
+        "k": 3,
+        "n": 3,
+        "ci95": [
+          0.44,
+          1.0
+        ]
+      },
+      "infrastructure_failures": 1,
+      "tokens_mean": null,
+      "model_calls": 0,
+      "p95_s": null
+    }
+  }
+}

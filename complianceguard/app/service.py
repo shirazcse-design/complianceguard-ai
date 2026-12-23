@@ -234,6 +234,41 @@ class AppService:
         }
 
     # --- audit --------------------------------------------------------------------------------
+    # --- UC2 monitoring tickets ------------------------------------------------------------------
+    def add_tickets(self, tickets: list) -> int:
+        """Store agent-drafted tickets (from the monitor). They arrive PENDING_REVIEW."""
+        added = 0
+        for t in tickets:
+            if self.store.get_ticket(t.ticket_id) is None:
+                self.store.save_ticket(t)
+                added += 1
+        return added
+
+    def list_tickets(self, user: DemoUser) -> list[dict[str, Any]]:
+        require(self.principal(user), Action.READ_TICKETS, tenant_id=user.tenant_id, case_id=None)
+        return [t.model_dump(mode="json") for t in self.store.list_tickets(user.tenant_id)]
+
+    def decide_ticket(self, user: DemoUser, ticket_id: str, decision: str,
+                      comment: str | None = None) -> dict[str, Any]:  # fmt: skip
+        """A control owner accepts a ticket (it goes to the owner's team) or dismisses it.
+        Agents can't decide; a decided ticket can't be decided again."""
+        ticket = self.store.get_ticket(ticket_id)
+        if ticket is None or ticket.tenant_id != user.tenant_id:
+            raise NotFound("ticket not found")
+        require(self.principal(user), Action.DECIDE_TICKET, tenant_id=user.tenant_id, case_id=None)
+        if decision not in ("ACCEPT", "DISMISS"):
+            raise IntakeError(["decision must be ACCEPT or DISMISS"])
+        if decision == "DISMISS" and not (comment or "").strip():
+            raise IntakeError(["dismissing a ticket requires a comment"])
+        if ticket.state != "PENDING_REVIEW":
+            raise Conflict(f"ticket already {ticket.state.lower()}")
+        state = "ACCEPTED" if decision == "ACCEPT" else "DISMISSED"
+        updated = ticket.model_copy(update={"state": state})
+        self.store.save_ticket(updated)
+        self._audit(user, f"ticket.{decision.lower()}", None,
+                    {"ticket_id": ticket_id, "comment": (comment or "")[:500]})  # fmt: skip
+        return updated.model_dump(mode="json")
+
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
         self.store.audit.verify()

@@ -17,12 +17,15 @@ DEPS = {"large": "large-deployment", "small": "small-deployment"}
 
 def test_eight_agents_with_valid_names_and_no_forbidden_tools():
     specs = reg.agent_specs()
-    assert len(specs) == 8 and len({s.name for s in specs}) == 8
+    assert len(specs) == 10 and len({s.name for s in specs}) == 10  # + UC2 monitor and writer
     assert all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", s.name) for s in specs)
     reg.check_safety(specs)
     exposed = {t for s in specs for t in s.tools}
     assert not exposed & reg.FORBIDDEN_TOOLS
-    assert exposed <= {t["name"] for t in tool_specs()}
+    known = {t["name"] for specs_ in reg.all_tool_specs().values() for t in specs_}
+    assert exposed <= known
+    for s in specs:  # each agent draws only from its own use case's tool set
+        assert set(s.tools) <= {t["name"] for t in reg.all_tool_specs()[s.tool_set]}
 
 
 def test_definitions_mirror_harness_and_judges():
@@ -77,7 +80,7 @@ def test_apply_is_idempotent_and_creates_only_changed_agents():
     results = {r["name"]: r for r in reg.apply(specs, DEPS, fake)}
     assert results[unchanged.name]["action"] == "unchanged"
     assert results[specs[1].name] == {"name": specs[1].name, "action": "created", "version": "2"}
-    assert len(fake.agents.created) == 7
+    assert len(fake.agents.created) == len(specs) - 1  # all but the unchanged one
     name, definition, metadata = next(c for c in fake.agents.created if c[0] == "cg-uc1-writer")
     assert definition.model == "small-deployment"
     assert [t.name for t in definition.tools] == [
@@ -129,7 +132,8 @@ def test_fake_demo_runs_every_agent_on_development_cases_only():
     assert set(foundry_demo.ASSESSOR_CASES) | {foundry_demo.MULTI_AGENT_CASE} <= dev
     result = foundry_demo.run(foundry_demo.FakeAgents(), None)
     agents_seen = {a for s in result["steps"] for a in s["agent"].split(" -> ")}
-    assert agents_seen == {s.name for s in reg.agent_specs()}
+    # The Phase 9 demo covers UC1, UC3 and the judges; UC2 agents run in the UC2 demo.
+    assert agents_seen == {s.name for s in reg.agent_specs() if not s.name.startswith("cg-uc2-")}
     uc1 = [s for s in result["steps"] if "rules_status" in s]
     assert all(s["review_state"] == "PENDING_REVIEW" for s in uc1)
     assert not any(t.split(":")[0] in reg.FORBIDDEN_TOOLS for s in uc1 for t in s["tool_sequence"])
