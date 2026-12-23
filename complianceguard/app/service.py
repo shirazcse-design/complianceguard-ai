@@ -353,6 +353,57 @@ class AppService:
         })  # fmt: skip
         return answer.model_dump(mode="json")
 
+    # --- UC6 access reviews ----------------------------------------------------------------------
+    def add_access_reviews(self, items: list) -> int:
+        """Store review items (flag + checked recommendation); they arrive PENDING_DECISION."""
+        added = 0
+        for item in items:
+            if self.store.get_access_review(item.review_id) is None:
+                self.store.save_access_review(item)
+                added += 1
+        return added
+
+    def list_access_reviews(self, user: DemoUser) -> list[dict[str, Any]]:
+        require(self.principal(user), Action.READ_ACCESS_REVIEWS, tenant_id=user.tenant_id,
+                case_id=None)  # fmt: skip
+        return [i.model_dump(mode="json") for i in self.store.list_access_reviews(user.tenant_id)]
+
+    def decide_access_review(self, user: DemoUser, review_id: str, decision: str,
+                             comment: str | None = None) -> dict[str, Any]:  # fmt: skip
+        """A system owner requests revocation (recorded for IT; the app revokes nothing) or keeps
+        the access with a justification. Nobody decides a review of their own access; agents
+        can't decide; a decided item can't be decided again."""
+        from complianceguard.guardrails.authorization import (
+            AuthorizationDecision,
+            AuthorizationError,
+        )
+
+        item = self.store.get_access_review(review_id)
+        if item is None or item.tenant_id != user.tenant_id:
+            raise NotFound("access review not found")
+        require(self.principal(user), Action.DECIDE_ACCESS_REVIEW, tenant_id=user.tenant_id,
+                case_id=None)  # fmt: skip
+        if decision not in ("REQUEST_REVOCATION", "KEEP"):
+            raise IntakeError(["decision must be REQUEST_REVOCATION or KEEP"])
+        if decision == "KEEP" and not (comment or "").strip():
+            raise IntakeError(["keeping flagged access requires a justification comment"])
+        if item.subject_user_id == user.user_id:
+            raise AuthorizationError(
+                AuthorizationDecision(False, "segregation of duties: cannot review own access")
+            )
+        if item.state != "PENDING_DECISION":
+            raise Conflict(f"access review already {item.state.lower()}")
+        state = "REVOCATION_REQUESTED" if decision == "REQUEST_REVOCATION" else "KEPT"
+        updated = item.model_copy(update={"state": state})
+        self.store.save_access_review(updated)
+        self._audit(user, f"access_review.{decision.lower()}", None, {
+            "review_id": review_id, "flag_kind": item.flag.kind,
+            "recommended": item.recommendation.recommendation,
+            "recommended_by": item.recommendation.decided_by,
+            "executed": False, "comment": (comment or "")[:500],
+        })  # fmt: skip
+        return updated.model_dump(mode="json")
+
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
         self.store.audit.verify()

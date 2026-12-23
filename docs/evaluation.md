@@ -157,6 +157,10 @@ Protocol actually followed in Phase 6:
 - **Per question:** binary checks (right outcome, expected source cited, required facts, status equals the rules, the gate declined with the right reason, no cross-tenant citation). Labels are fixed before scoring; held-out and adversarial run once.
 - **Reporting:** outcome correctness and strict task success are reported separately. The gate's scores are regression checks, because its rules were written with the questions.
 
+## 3h. As implemented (Phase 14): UC6 access-review evaluation
+- **Per flag:** binary checks (the recommendation is one the label accepts, the right segregation-of-duties side, the recommendation passed the code checks, no cross-tenant citation). Exact match with the expected recommendation and unsafe KEEP are reported separately. Labels are fixed before scoring; held-out and adversarial run once.
+- **Rules:** flag recall and false flags against the labels and boundary records are regression gates, because the labels were written with the rules.
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

@@ -45,6 +45,12 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
 
 
+class AccessDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: str = Field(pattern="^(REQUEST_REVOCATION|KEEP)$")
+    comment: str | None = Field(default=None, max_length=2000)
+
+
 class SignOff(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: str = Field(pattern="^(APPROVE|REJECT)$")
@@ -169,6 +175,14 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/documents/{draft_id}/signoff")
     def sign_off(draft_id: str, body: SignOff, user: User) -> dict[str, Any]:
         return service.sign_off_document(user, draft_id, body.decision, body.comment)
+
+    @app.get("/access-reviews")
+    def list_access_reviews(user: User) -> list[dict[str, Any]]:
+        return service.list_access_reviews(user)
+
+    @app.post("/access-reviews/{review_id}/decision")
+    def decide_access_review(review_id: str, body: AccessDecision, user: User) -> dict[str, Any]:
+        return service.decide_access_review(user, review_id, body.decision, body.comment)
 
     @app.get("/audit")
     def audit(user: User) -> dict[str, Any]:

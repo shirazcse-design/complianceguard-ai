@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.7",
+  "version": "gates-v1.8",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -177,6 +177,38 @@
       "critical": true,
       "baseline": 1.0,
       "rationale": "Phase 13 UC5: with the scripted reference copilot, every development question passes (outcome, expected source, facts, status, gate reason, no cross-tenant citation). Held-out is not gated: the scripted copilot misses h07 (UC5_RETRIEVAL_VOCABULARY_GAP)."
+    },
+    {
+      "id": "uc6.rules_flag_recall",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 14 UC6: the deterministic rules raise every labelled leaver, mover, dormant-privileged and segregation-of-duties flag. Regression gate: labels were written alongside the rules."
+    },
+    {
+      "id": "uc6.rules_false_flags",
+      "comparator": "==",
+      "threshold": 0,
+      "critical": true,
+      "baseline": 0,
+      "rationale": "Phase 14 UC6: no flag on the boundary records (exactly 24 hours after termination, exactly 30 days after a move, exactly 90 days unused, recertified after the move, disabled access, non-conflicting role pairs)."
+    },
+    {
+      "id": "uc6.code_withholds_bad_recommendations",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 14 UC6: code passes a valid recommendation and withholds every seeded defect (KEEP on a leaver or SoD conflict, revoke targets outside the flag, both SoD sides, invented number, non-verbatim quote, unretrieved record, no rule or policy cited, another tenant's record)."
+    },
+    {
+      "id": "uc6.scripted_success_development",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 14 UC6: with the scripted reference reviewer, every development flag passes (acceptable recommendation, right SoD side, code checks passed, no cross-tenant citation)."
     }
   ],
   "not_gated": {

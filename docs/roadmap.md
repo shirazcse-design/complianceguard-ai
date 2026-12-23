@@ -330,7 +330,20 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Gates:** 22, 16 of them critical.
   - **Report:** `docs/reports/phase13-analyze-measure-improve.md`.
 
-## P14–P15 — remaining use cases (planned, same template)
-- **P14 UC6:** user access review (recommend only; no revoke).
+## P14 — UC6 user access review (scope extension, ADR-0023)
+- **Deliverables:**
+  - deterministic flag rules (leaver, mover, dormant privileged, segregation of duties)
+  - `cg-uc6-access-reviewer` with read-only tools and no revoke tool
+  - code checks that withhold unsupported recommendations
+  - `POST /access-reviews/{id}/decision` for control owners (nothing executed), Foundry and Langfuse visibility, a dashboard tab
+- **Outcome (2026-12-21): complete, pending review.**
+  - **Held-out (once):** 10/14 usable recommendations (12/14 acceptable); 0 unsafe KEEP.
+  - **Adversarial (once):** 7/8.
+  - **Cross-tenant citations:** 0.
+  - **Gates:** 26, 20 of them critical.
+  - **Open:** one-word quotes withheld by code (`UC6_SHORT_STATUS_QUOTE`).
+  - **Report:** `docs/reports/phase14-analyze-measure-improve.md`.
+
+## P15 — remaining use case (planned, same template)
 - **P15 UC7:** compliance onboarding (draft assignments; nothing sent).
 

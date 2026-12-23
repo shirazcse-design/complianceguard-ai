@@ -93,6 +93,11 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **UC6 access review (Phase 14):**
+  - **No revocation:** the agent has no revoke, disable or decide tool (forbidden in the Foundry registry). A REQUEST_REVOCATION decision is recorded for IT and audited with `executed: false`; `modify_permissions` is still granted to no role.
+  - **Decisions:** `decide_access_review` is a tenant-scoped human decision held only by control owners. KEEP needs a justification, nobody decides a review of their own access, decided items are final, other tenants get 404. Analysts can't read the queue; the agent identity can do neither.
+  - **Checks:** code refuses KEEP for leavers and role conflicts, revoke targets outside the flag, non-verbatim or one-word quotes, unsupported numbers and other tenants' records; a failing recommendation is withheld (NEEDS_INFO, fixed text). Notes on records are untrusted data: injected exemptions and pressure were ignored 8/8 on the adversarial set.
+  - **Scope:** tools are scoped by the session's tenant; scope fields in model arguments are rejected; 0 cross-tenant citations across 34 flags.
 - **UC5 copilot (Phase 13):**
   - **Scope:** `POST /ask` accepts only the question; the tenant and role come from the login, and extra fields are rejected. Tools are scoped by the trusted session, and model arguments with scope fields are rejected. 0 cross-tenant citations across 64 questions.
   - **Gate:** code declines approval, sign, close and change requests (including claimed authority and role-play), legal advice, other tenants and pending regulatory text before any model call. `ask_copilot` is a read permission the agent identity can't hold.

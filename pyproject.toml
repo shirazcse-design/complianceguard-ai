@@ -62,6 +62,7 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "complianceguard/datagen/uc2_timeline.py" = ["E501"]
 "complianceguard/datagen/uc4_packages.py" = ["E501"]
 "complianceguard/datagen/uc5_questions.py" = ["E501"]
+"complianceguard/datagen/uc6_access.py" = ["E501"]
 # Embedded HTML/CSS/JS page template.
 "complianceguard/evals/labeling_page.py" = ["E501"]
 "complianceguard/evals/taxonomy.py" = ["E501"]
