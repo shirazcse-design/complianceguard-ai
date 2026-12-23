@@ -148,6 +148,11 @@ Protocol actually followed in Phase 6:
 - **Agents:** binary checks per ticket event. The development split may be iterated; held-out and adversarial run once (a ledger refuses repeats).
 - **Crash recovery:** stopped runs were recovered from Langfuse scores, and unfinished runs count as not passed.
 
+## 3f. As implemented (Phase 12): UC4 document evaluation
+- **Per package:** binary checks (writer submitted, every claim passes code, POA&M = the rules' gaps, verifier found nothing, ready to sign).
+- **Planted mistakes on held-out:** code-detectable ones (figure, status, evidence ID) are checked by code for free. Prose ones (overstatement, uncited requirement) cost one verifier call each, alternate by package to fit the budget, and count only when the verifier quotes the planted sentence.
+- **Once only:** held-out and adversarial run once (ledger).
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

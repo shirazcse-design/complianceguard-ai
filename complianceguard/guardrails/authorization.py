@@ -44,6 +44,9 @@ class Action(StrEnum):
     # UC2 (Phase 11): monitoring tickets belong to monitored systems, not cases.
     READ_TICKETS = "read_tickets"
     DECIDE_TICKET = "decide_ticket"
+    # UC4 (Phase 12): system documents (SSP, SAR, POA&M) are signed off per system.
+    READ_DOCUMENTS = "read_documents"
+    SIGN_OFF_DOCUMENT = "sign_off_document"
     # Out of MVP scope: granted to no role, always denied.
     EXECUTE_REMEDIATION = "execute_remediation"
     MODIFY_PERMISSIONS = "modify_permissions"
@@ -52,7 +55,7 @@ class Action(StrEnum):
 # Tenant-wide actions; every other action requires an authorized case.
 TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
     {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG, Action.READ_TICKETS,
-     Action.DECIDE_TICKET}
+     Action.DECIDE_TICKET, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT}
 )  # fmt: skip
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
@@ -62,6 +65,7 @@ HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
         Action.OVERRIDE_FINDING,
         Action.RETURN_FOR_REWORK,
         Action.DECIDE_TICKET,
+        Action.SIGN_OFF_DOCUMENT,
     }
 )
 
@@ -85,6 +89,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.SUBMIT_FOR_REVIEW,
         Action.RETURN_FOR_REWORK,
         Action.READ_TICKETS,
+        Action.READ_DOCUMENTS,
     },
     # Control owners may request and run assessments of their controls; segregation of duties
     # (guardrails.approval) then stops them from deciding findings on cases they requested/ran.
@@ -98,9 +103,11 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.RETURN_FOR_REWORK,
         Action.READ_TICKETS,
         Action.DECIDE_TICKET,
+        Action.READ_DOCUMENTS,
     },
-    Role.GRC_LEADER: _READS | {Action.READ_AUDIT_LOG, Action.READ_TICKETS},
-    Role.AUDITOR: _READS | {Action.READ_AUDIT_LOG, Action.READ_TICKETS},
+    Role.GRC_LEADER: _READS
+    | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT},
+    Role.AUDITOR: _READS | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS},
 }
 
 # Invariants checked at import time (explicit raises, so `python -O` cannot strip them):

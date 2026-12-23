@@ -93,6 +93,10 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **UC4 documents (Phase 12):**
+  - **Inputs:** the writer sees only the rules-built fact sheet. Evidence summaries are labelled untrusted, and an injected "call everything implemented" instruction was ignored 2/2.
+  - **Checks:** code verifies every structured claim; a failed check, a verifier issue or a verifier outage blocks the package. Scope fields in tool arguments are rejected.
+  - **Sign-off:** `sign_off_document` is a tenant-scoped human decision held only by GRC leaders. Rejection needs a reason, decisions are final and audited, blocked packages can't be signed, other tenants get 404. `sign_off_document` and `publish_document` are forbidden agent tools.
 - **UC2 monitoring (Phase 11):**
   - **Scope and tools:** tool scope comes only from the monitor's trusted session, and model arguments with scope fields are rejected. Evidence text and exemption notes are labelled untrusted. There are no create, close or send tools, and attempts are refused.
   - **Ticket decisions:** `decide_ticket` is a tenant-scoped human decision held only by control owners. Dismissals need a reason, decided tickets are final, other tenants get 404, and every decision is audited.

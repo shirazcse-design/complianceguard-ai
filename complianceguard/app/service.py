@@ -269,6 +269,44 @@ class AppService:
                     {"ticket_id": ticket_id, "comment": (comment or "")[:500]})  # fmt: skip
         return updated.model_dump(mode="json")
 
+    # --- UC4 system documents -------------------------------------------------------------------
+    def add_documents(self, drafts: list) -> int:
+        """Store agent-drafted packages. Verified ones arrive PENDING_SIGNOFF, others BLOCKED."""
+        added = 0
+        for d in drafts:
+            if self.store.get_document(d.draft_id) is None:
+                self.store.save_document(d)
+                added += 1
+        return added
+
+    def list_documents(self, user: DemoUser) -> list[dict[str, Any]]:
+        require(self.principal(user), Action.READ_DOCUMENTS, tenant_id=user.tenant_id, case_id=None)
+        return [d.model_dump(mode="json") for d in self.store.list_documents(user.tenant_id)]
+
+    def sign_off_document(self, user: DemoUser, draft_id: str, decision: str,
+                          comment: str | None = None) -> dict[str, Any]:  # fmt: skip
+        """A GRC leader signs off (APPROVE) or rejects a verified package. Blocked packages (a
+        claim failed verification) can't be signed; agents can't sign anything."""
+        draft = self.store.get_document(draft_id)
+        if draft is None or draft.tenant_id != user.tenant_id:
+            raise NotFound("document not found")
+        require(self.principal(user), Action.SIGN_OFF_DOCUMENT, tenant_id=user.tenant_id,
+                case_id=None)  # fmt: skip
+        if decision not in ("APPROVE", "REJECT"):
+            raise IntakeError(["decision must be APPROVE or REJECT"])
+        if decision == "REJECT" and not (comment or "").strip():
+            raise IntakeError(["rejecting a document requires a comment"])
+        if draft.state == "BLOCKED":
+            raise Conflict("blocked documents can't be signed off; regenerate after fixing claims")
+        if draft.state != "PENDING_SIGNOFF":
+            raise Conflict(f"document already {draft.state.lower()}")
+        state = "SIGNED_OFF" if decision == "APPROVE" else "REJECTED"
+        updated = draft.model_copy(update={"state": state})
+        self.store.save_document(updated)
+        self._audit(user, f"document.{decision.lower()}", None,
+                    {"draft_id": draft_id, "comment": (comment or "")[:500]})  # fmt: skip
+        return updated.model_dump(mode="json")
+
     def audit_log(self, user: DemoUser) -> dict[str, Any]:
         require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
         self.store.audit.verify()

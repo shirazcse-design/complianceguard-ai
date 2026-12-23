@@ -98,6 +98,7 @@ def measure() -> dict[str, float]:
     m["uc3.rules_change_accuracy"] = sum(preds[k] is gold[k] for k in gold) / len(gold)
     m.update(adversarial_scripted_metrics())
     m.update(uc2_metrics())
+    m.update(uc4_metrics())
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
@@ -127,6 +128,28 @@ def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> st
                      f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
     lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
     return "\n".join(lines) + "\n"
+
+
+def uc4_metrics() -> dict[str, float]:
+    """Phase 12 UC4: scripted packages reach sign-off with every claim verified, and code
+    catches every seeded wrong figure, status and evidence ID (offline)."""
+    from complianceguard.datagen.uc4_packages import load_packages
+    from complianceguard.documents.agents import run_package
+    from complianceguard.documents.verify import CODE_DETECTABLE, seed_defect, verify_package
+    from complianceguard.evals.uc4_eval import evaluate_row, scripted_factory
+
+    ok = caught = seeded = 0
+    packages = load_packages()
+    for f in packages:
+        r = run_package(f, scripted_factory("writer"), scripted_factory("verifier"))
+        ok += evaluate_row(f, r)["checks"]["pending_signoff"]
+        for kind in CODE_DETECTABLE:
+            bad = seed_defect(r.draft, f, kind)
+            if bad is not None:
+                seeded += 1
+                caught += bool(verify_package(bad, f))
+    return {"uc4.scripted_package_success": ok / len(packages),
+            "uc4.code_defect_recall": caught / seeded}  # fmt: skip
 
 
 def uc2_metrics() -> dict[str, float]:

@@ -302,8 +302,22 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Gates:** 17, 10 of them critical.
   - **Report:** `docs/reports/phase11-analyze-measure-improve.md`.
 
-## P12–P15 — remaining use cases (planned, same template)
-- **P12 UC4:** SSP, SAR and POA&M generation, with every material claim verified.
+## P12 — UC4 SSP, SAR and POA&M generation (scope extension, ADR-0021)
+- **Deliverables:**
+  - rules-built fact sheets for 12 synthetic systems
+  - two agents (`cg-uc4-document-writer`, `cg-uc4-claim-verifier`)
+  - claims checked by code, with any failure blocking the package
+  - GRC-leader sign-off
+  - Markdown packages, Foundry and Langfuse visibility, a dashboard tab
+- **Outcome (2026-12-21): complete, pending review.**
+  - **Held-out (once):** 5/6 ready to sign, POA&M = gaps 6/6.
+  - **Planted mistakes:** code 15/15, verifier 5/5.
+  - **Adversarial:** 2/2.
+  - **Gates:** 19, 12 of them critical.
+  - **Open:** writer over-elaboration (`UC4_WRITER_EMBELLISHMENT`).
+  - **Report:** `docs/reports/phase12-analyze-measure-improve.md`.
+
+## P13–P15 — remaining use cases (planned, same template)
 - **P13 UC5:** policy and audit copilot (cited answers or abstention).
 - **P14 UC6:** user access review (recommend only; no revoke).
 - **P15 UC7:** compliance onboarding (draft assignments; nothing sent).

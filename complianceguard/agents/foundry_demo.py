@@ -119,10 +119,12 @@ class FoundryAgents:
             self.versions[spec.name] = latest.version
         return self.versions[spec.name]
 
-    def model(self, name: str) -> ChatModel:
+    def model(self, name: str, **kwargs: Any) -> ChatModel:
         spec = self.specs[name]
-        return FoundryAgentModel(name, self._version(spec), self.deps[spec.role],
-                                 spec.definition_sha256(self.deps[spec.role]))  # fmt: skip
+        dep = self.deps[spec.role]
+        return FoundryAgentModel(
+            name, self._version(spec), dep, spec.definition_sha256(dep), **kwargs
+        )
 
     def complete(self, name: str) -> Complete:
         spec = self.specs[name]
