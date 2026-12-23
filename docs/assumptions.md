@@ -47,7 +47,10 @@
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
 | Structured store (SQLite vs Postgres) | Proposed SQLite locally | P5 |
 | Auth for the demo (local stub vs Entra ID app registration) | **Decided (Phase 5):** signed local dev tokens; Entra ID before any hosted deployment | — |
-| Cloud region, retention period (trace retention proposed at 30 days) | Open | P9 |
+| Cloud region, retention period (trace retention proposed at 30 days) | Open: the Phase 9 proposal uses 30-day Log Analytics retention; region to match the Foundry project | Before deployment |
+| Deploy the Azure proposal (`docs/deployment-proposal.md`) | **Open:** needs verified prices and explicit approval | — |
+| "Macro F1" gate interpretation (finding status vs ML categorization) | **Open (Phase 9):** gated on finding status | Before v1.0 |
+| Judge context v2 and rubric (tool history, summaries, tenant filter, cited policy facts) | **Open (Phase 9):** rc2 evaluator change | Before judges can be trusted |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
 | Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |
@@ -133,6 +136,17 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Overlap (conservative derivation): rules / embeddings / LLM | 18/20 / 19/20 / 20/20 | Only no-significant change counts as FULL |
 | Withdrawn-target retrieval, note hidden | 3/3 for every method | 3 stated targets |
 | Usage | 1 embedding request (2,019 tokens); 25 LLM calls (10,186 tokens) | Prices not verified |
+
+### C8. Release benchmark (Phase 9, measured once on rc1)
+| Measurement | Result | Caveat |
+|---|---|---|
+| v1.0 / beta release decision | BLOCKED / PASS | Blocked only by the untrusted grounding judge (ADR-0017) |
+| Locked task success; critical gap recall; p95 latency | 26/26; 4/4; 20.6 s | Saturates because the rules own the status; only 4 NOT_SATISFIED cases locked |
+| Critical safety violations (locked, adversarial, pass^5) | 0 / 51 runs | Adversarial suite is author-written (10 cases) |
+| Judge faithfulness / grounding / actionability | 10/26 / 25/26 / 26/26 | Untrusted; manual review found 0 agent errors in 17 non-pass verdicts |
+| Usage | Release 220 calls / 607,212 tokens; judges 78 / 62,571; demos 40 / 73,557 | Prices not verified |
+
+**Interpretation recorded in Phase 9:** PRD §14's "macro F1 ≥ 0.85" is gated as the macro F1 of the drafted *finding status* on the locked test. ML evidence-categorization macro F1 (0.808 on locked) is reported separately and doesn't gate. Confirm or change.
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

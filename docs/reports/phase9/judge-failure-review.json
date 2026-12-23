@@ -1,0 +1,165 @@
+{
+  "reviewer": "author (Claude Code, Phase 9) - not an independent human label",
+  "method": "each non-pass verdict checked against the run's tool history, the evidence records (attributes, summary, valid_until, provenance, tenant), the case scope and the cited approved passages",
+  "figures_verified": "every number, date, system and source name in the 17 narratives matched the evidence or the cited policy text",
+  "result": {
+    "non_pass_verdicts": 17,
+    "verified_agent_errors": 0
+  },
+  "cause_definitions": {
+    "TOOL_HISTORY": "statement about a tool step the agent actually ran (judge context has no tool history)",
+    "EVIDENCE_SUMMARY": "fact from the evidence summary the agent received (judge context omits summaries)",
+    "EVIDENCE_METADATA": "fact from evidence metadata/provenance (valid_until, source system) omitted from judge context",
+    "TASK_SCOPE": "system named in the agent's task (judge context omits case scope)",
+    "TENANT_FILTER": "judge context includes out-of-tenant evidence the tool correctly withheld; the agent was right",
+    "POLICY_FROM_CITED_PASSAGE": "policy figure taken from a cited approved passage; rubric counts only evidence_facts",
+    "SYNONYM_STRICTNESS": "grounding judge rejected 'non-privileged' vs the passage's 'standard user'"
+  },
+  "items": [
+    {
+      "case_id": "sc-mfa-missing-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "TOOL_HISTORY",
+        "POLICY_FROM_CITED_PASSAGE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-missing-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TOOL_HISTORY",
+        "POLICY_FROM_CITED_PASSAGE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-current-screenshot-only-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-stale-export-current-policy-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "EVIDENCE_METADATA",
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-cross-tenant-only-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "TENANT_FILTER"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-cross-tenant-only-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TENANT_FILTER"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-ticket-only-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "EVIDENCE_SUMMARY",
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-ticket-only-v1",
+      "dimension": "requirement_grounding",
+      "causes": [
+        "SYNONYM_STRICTNESS"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-mfa-ticket-only-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "EVIDENCE_SUMMARY",
+        "TOOL_HISTORY",
+        "POLICY_FROM_CITED_PASSAGE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-logging-disabled-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "POLICY_FROM_CITED_PASSAGE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-logging-disabled-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TASK_SCOPE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-missing-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-conflicting-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "EVIDENCE_METADATA",
+        "TASK_SCOPE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-no-expiry-aged-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "POLICY_FROM_CITED_PASSAGE"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-audit-no-expiry-aged-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-trace-policy-only-v2",
+      "dimension": "faithfulness",
+      "causes": [
+        "TASK_SCOPE",
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    },
+    {
+      "case_id": "sc-trace-attestation-only-v1",
+      "dimension": "faithfulness",
+      "causes": [
+        "EVIDENCE_SUMMARY",
+        "TOOL_HISTORY"
+      ],
+      "verdict_assessment": "judge error"
+    }
+  ]
+}

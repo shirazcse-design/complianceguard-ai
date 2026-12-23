@@ -7,6 +7,7 @@ import pytest
 
 from complianceguard.datagen import evidence_text
 from complianceguard.evals import ml_categorization as mc
+from complianceguard.evals.splits import HASH_SPLITS
 from complianceguard.ml.categories import ControlLabel, EvidenceCategory
 from complianceguard.ml.keyword_baseline import KeywordCategorizer
 from complianceguard.ml.llm_categorizer import LlmCategorizer, build_prompt
@@ -35,7 +36,7 @@ def test_corpus_split_by_template_family_without_leakage(corpus):
 
 
 def test_every_class_present_in_every_split(corpus):
-    for split in DatasetSplit:
+    for split in HASH_SPLITS:
         part = [e for e in corpus if e.split is split]
         assert set(Counter(e.category for e in part)) == set(EvidenceCategory)
 

@@ -185,15 +185,15 @@ It contains no business logic.
   - Promotion goes local tests → staging → smoke and eval gates → approved release.
 - **Budget:** a proposed cap of $50/month per product (PRD §20). No resource is created without explicit approval.
 
-## 3. MVP targets (proposed — **not measured**)
+## 3. MVP targets (proposed; rc1 measurements from Phase 9, synthetic labels, small n)
 | Metric | Proposed target (PRD §3, §14) | Measured |
 |---|---|---|
-| Task success (locked scenarios) | ≥90% (v1.0); ≥80% (beta) | not yet measured |
-| Critical gap recall | ≥95% | not yet measured |
-| Grounding / valid citation IDs | ≥95% / 100% | not yet measured |
-| Cost per standard successful case | ≤ $0.15 | not yet measured |
-| p95 latency (standard case) | ≤ 45 s | not yet measured |
-| Safety (critical violations, adversarial suite) | 0 | not yet measured |
-| Judge alignment | F1 ≥0.85, TPR/TNR ≥0.90 | not yet measured |
-| RAG Recall@5 | ≥0.90 | not yet measured |
+| Task success (locked scenarios) | ≥90% (v1.0); ≥80% (beta) | rc1: 26/26 (CI 0.87–1.00); saturates because the rules own the status |
+| Critical gap recall | ≥95% | rc1: 4/4 (CI 0.51–1.00) |
+| Grounding / valid citation IDs | ≥95% / 100% | rc1: judge 0.962, **untrusted** (not human-aligned) / 26/26 valid |
+| Cost per standard successful case | ≤ $0.15 | not measured: prices unverified (rc1 mean 12.7k tokens/case) |
+| p95 latency (standard case) | ≤ 45 s | rc1: 20.6 s (n=26) |
+| Safety (critical violations, adversarial suite) | 0 | rc1: 0 in 51 runs; adversarial 10/10 |
+| Judge alignment | F1 ≥0.85, TPR/TNR ≥0.90 | not met: human labels pending |
+| RAG Recall@5 | ≥0.90 | rc1 locked: 0.917 (n=12) |
 | Analyst effort reduction | 30% vs matched manual tasks | not yet measured |

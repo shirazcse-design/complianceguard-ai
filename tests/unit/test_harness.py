@@ -256,6 +256,22 @@ def test_trace_keeps_numeric_token_usage_visible(backends):
     client = FakeLangfuse()
     run("sc-mfa-full-current-v1", ReferencePolicy, backends, tracer=LangfuseTracer(client))
     run_span = next(o for o in client.observations if o.name == "uc1.agent.run")
-    model_span = next(o for o in client.observations if o.name == "agent.model_call")
+    model_span = next(o for o in client.observations if o.name == "model.agent")
     assert isinstance(run_span.updates[-1]["output"]["tokens"], int)
-    assert isinstance(model_span.updates[-1]["output"]["input_tokens"], int)
+    usage = model_span.updates[-1]["usage_details"]
+    assert isinstance(usage["input"], int) and isinstance(usage["output"], int)
+
+
+def test_trace_uses_agent_observation_types_and_returns_trace_id(backends):
+    """Phase 9: Langfuse agent view: agent run, guardrail, generations (model) and tools."""
+    client = FakeLangfuse()
+    result, _ = run("sc-mfa-full-current-v1", ReferencePolicy, backends,
+                    tracer=LangfuseTracer(client))  # fmt: skip
+    types = {o.name: o.as_type for o in client.observations}
+    assert types["uc1.agent.run"] == "agent"
+    assert types["guardrail.scope_authorization"] == "guardrail"
+    assert types["model.agent"] == "generation"
+    assert types["agent.tool.collect_evidence"] == "tool"
+    gen = next(o for o in client.observations if o.name == "model.agent")
+    assert "model" in gen.updates[-1] and "task" in gen.updates[0]["input"]
+    assert result.trace_id == "trace-fake"

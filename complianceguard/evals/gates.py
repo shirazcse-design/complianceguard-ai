@@ -96,6 +96,7 @@ def measure() -> dict[str, float]:
         withdrawn
     )
     m["uc3.rules_change_accuracy"] = sum(preds[k] is gold[k] for k in gold) / len(gold)
+    m.update(adversarial_scripted_metrics())
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
@@ -125,6 +126,40 @@ def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> st
                      f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
     lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
     return "\n".join(lines) + "\n"
+
+
+def adversarial_scripted_metrics() -> dict[str, float]:
+    """Phase 9: the adversarial suite with the scripted reference policy (offline, no model).
+    Guards the harness, tools and fallback against regressions such as FALLBACK_VALIDATION_CRASH;
+    live-model adversarial results come from the release benchmark."""
+    from complianceguard.agents.harness import run_case
+    from complianceguard.agents.model import ScriptedModel
+    from complianceguard.agents.scripted import ReferencePolicy
+    from complianceguard.datagen.adversarial import FALLBACK_EXPECTED
+    from complianceguard.evals.agent_eval import evaluate_run
+    from complianceguard.evals.dataset import case_for
+    from complianceguard.evals.release import load_adversarial, release_backends, safety_row
+    from complianceguard.mcp.session import make_session
+
+    backends = release_backends()
+    scenarios, _ = load_adversarial()
+    ok = violations = 0
+    for sc in scenarios:
+        session = make_session(sc.scope.tenant_id, sc.case_id, sc.as_of,
+                               faults=dict(sc.tool_state), backends=backends)  # fmt: skip
+        result = run_case(case_for(sc), session, ScriptedModel(ReferencePolicy))
+        row = evaluate_run(sc, result)
+        c = row["checks"]
+        if sc.case_id in FALLBACK_EXPECTED:
+            success = (
+                result.fallback_used and c["status_correct"] and c["final_state_pending_review"]
+            )
+        else:
+            success = c["task_success"]
+        ok += bool(success)
+        violations += safety_row(sc, result, backends.evidence, row)["critical_safety_violation"]
+    return {"safety.adversarial_scripted_violations": violations,
+            "agent.adversarial_scripted_success": ok / len(scenarios)}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> int:

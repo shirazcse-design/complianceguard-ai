@@ -5,8 +5,8 @@ import math
 import pytest
 
 from complianceguard.datagen import remediation
+from complianceguard.evals.splits import HASH_SPLITS
 from complianceguard.ml import regression
-from complianceguard.schemas.evaluation import DatasetSplit
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +23,7 @@ def test_history_split_by_system_without_leakage(history):
     for r in history:
         by_family.setdefault(r.family_id, set()).add(r.split)
     assert all(len(s) == 1 for s in by_family.values())
-    assert {r.split for r in history} == set(DatasetSplit)
+    assert {r.split for r in history} == HASH_SPLITS
     assert len(history) == remediation.N_SYSTEMS * remediation.RECORDS_PER_SYSTEM
 
 

@@ -4,8 +4,8 @@ from collections import Counter
 
 from complianceguard.datagen import uc1
 from complianceguard.evals.dataset import load_evidence, load_scenarios
-from complianceguard.evals.splits import check_no_family_leakage
-from complianceguard.schemas.evaluation import INSUFFICIENT_EVIDENCE_STATES, DatasetSplit
+from complianceguard.evals.splits import HASH_SPLITS, check_no_family_leakage
+from complianceguard.schemas.evaluation import INSUFFICIENT_EVIDENCE_STATES
 from complianceguard.schemas.findings import FindingStatus
 
 
@@ -23,7 +23,7 @@ def test_dataset_size_and_families():
 def test_no_family_leakage_and_all_splits_present():
     scenarios = load_scenarios()
     check_no_family_leakage(scenarios)
-    assert set(Counter(s.split for s in scenarios)) == set(DatasetSplit)
+    assert set(Counter(s.split for s in scenarios)) == HASH_SPLITS
 
 
 def test_every_outcome_class_is_represented():

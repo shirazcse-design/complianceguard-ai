@@ -265,6 +265,14 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - the PRD Appendix C demo
 - **Acceptance criteria:** all critical gates pass or the release is blocked, and the README reports measured results with sample sizes.
 - **Dependencies:** P1–P8.
+- **Outcome (2026-12-18): complete, pending review.**
+  - **Release:** rc1 (config D) frozen at `fe806d7` and the locked test run once. Beta **PASS**; v1.0 **BLOCKED**, by the untrusted grounding judge only (ADR-0017).
+  - **Adversarial suite:** 10 cases, 10/10, 0 critical violations in 51 runs.
+  - **CI gates v1.4:** 14 gates, 7 critical, including the scripted adversarial suite.
+  - **Foundry and Langfuse:** 8 agents registered in Foundry, with Langfuse agent observability (ADR-0018).
+  - **Deployment:** the Azure Container Apps proposal is validated offline but **not deployed**; deploying needs approval and verified prices.
+  - **Demo:** the Appendix C script is in `demo/README.md`.
+  - **Report:** `docs/reports/phase9-analyze-measure-improve.md`.
 
 ## P10 — Formalized continuous-improvement loop (CG-B10)
 - **Deliverables:** an automated pipeline: traces and reviewer feedback → failure mining → curated development cases → candidate change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release, with rollback.

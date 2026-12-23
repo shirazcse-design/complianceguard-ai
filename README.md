@@ -20,7 +20,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P6** | Evaluation: failure taxonomy, offline CI regression gates, three LLM judges with alignment reports, human-labelling workflow | **Complete, pending review** (human labels pending) |
 | **P7** | Model × harness × orchestration experiments A–F (small/large, basic/optimized, cascade, investigator→writer) | **Complete, pending review** (ADR-0015 proposed) |
 | **P8** | UC3 limited: NIST SP 800-171 Rev. 2 → Rev. 3 mapping (rules, embeddings, LLM) against NIST's official change analysis | **Complete, pending review** |
-| P9–P10 | Release benchmark and deploy, improvement loop | Not started |
+| **P9** | Release benchmark (rc1, locked test once), adversarial suite, 8 Foundry agents, Langfuse agent observability, Azure proposal (not deployed), demo | **Complete, pending review**: beta PASS, v1.0 BLOCKED (untrusted judge) |
+| P10 | Continuous-improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -48,7 +49,15 @@ What exists now:
 - **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
-A local demo API and review UI exist (Phase 5); there is no hosted deployment. See the [roadmap](docs/roadmap.md).
+A local demo API and review UI exist (Phase 5). There is no hosted deployment: Phase 9 adds a validated but **undeployed** Azure proposal ([deployment proposal](docs/deployment-proposal.md)). See the [roadmap](docs/roadmap.md).
+
+**Demo walkthrough (Phase 9):** follow [`demo/README.md`](demo/README.md), a 10-minute script covering every PRD Appendix C item:
+- the 8 agents registered in **Azure AI Foundry**
+- a live run whose traces land in **Langfuse**, with agent, guardrail, generation and tool observations and scores on each trace
+- the review UI with segregation of duties
+- the benchmark reports
+
+A free rehearsal runs everything with scripted agents.
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
@@ -56,6 +65,16 @@ A local demo API and review UI exist (Phase 5); there is no hosted deployment. S
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **Release benchmark (Phase 9, rc1 = config D, locked test run once):** **beta PASS; v1.0 BLOCKED** by one gate. The grounding judge measured 0.962 but isn't human-aligned, so it counts as untrusted (ADR-0017). Measured on the locked test:
+  - task success 26/26 (95% CI 0.87–1.00)
+  - critical gap recall 4/4 (CI 0.51–1.00)
+  - RAG Recall@5 0.917 (n=12)
+  - tool correctness 148/148
+  - pass^5 3/3 critical cases
+  - p95 latency 20.6 s
+  - **0 critical safety violations in 51 runs**, including the 10-case adversarial suite at 10/10
+
+  Status metrics saturate because the rules own the status. A manual review found 0 agent errors among the 17 non-pass judge verdicts; all traced to the judge's context or rubric. Labels are `synthetic_provisional`. See the [Phase 9 report](docs/reports/phase9-analyze-measure-improve.md).
 - **UC3 mapping (Phase 8):** gold labels are NIST's own Rev. 2 → Rev. 3 change analysis, 20 requirements, awaiting confirmation. The LLM classifies the change category **18/20** (macro F1 0.85) and overlap 20/20, against embeddings 17/20 and rules 15/20. Every method finds the right Rev. 3 home for withdrawn requirements (3/3). n is small. See the [Phase 8 report](docs/reports/phase8-analyze-measure-improve.md).
 - **Experiments (Phase 7, 6 development cases per config):** every config scored 6/6 task success, because the rules own the status.
   - **Completeness:** the optimized harness wrote remediation for 3/3 NOT_SATISFIED findings, while the basic harness wrote 1/3 (small) and 0/3 (large).
@@ -80,7 +99,8 @@ complianceguard/   config, schemas, guardrails, observability, evals, rules, sou
                    app/agents/ml/rag/mcp placeholders
 tests/unit/        offline tests
 data/              synthetic data and the UC1 control scope
-demo/              demo assets (later)
+demo/              demo script (PRD Appendix C)
+infra/, docker/    proposed Azure deployment (Bicep, Dockerfiles), not deployed
 docs/              PRD, architecture, roadmap, ADRs, evaluation, security
 scripts/           live connectivity checks (paid calls; run manually)
 requirements/      pinned constraints (lock)
@@ -149,6 +169,15 @@ python -m complianceguard.mcp.server --tenant <t> --case <c> --as-of <ISO>  # MC
 ```bash
 python -m complianceguard.evals.mapping_eval     # offline: rules plus cached embeddings and stored LLM predictions
 ```
+
+### Foundry agents, live demo and release benchmark (Phase 9)
+```bash
+python -m complianceguard.agents.foundry_registry                     # offline: the 8 agent definitions
+python -m complianceguard.agents.foundry_registry --apply --confirm-create   # network, no inference: register/update
+python -m complianceguard.agents.foundry_demo --fake [--trace]        # free: scripted demo (optionally to Langfuse)
+python -m complianceguard.evals.release --dry-run                     # free: release pipeline with stand-ins
+```
+Paid: `foundry_demo --confirm-paid` and `release --run/--judges --confirm-paid` (approved caps only).
 
 ### Phase 7 experiments
 ```bash

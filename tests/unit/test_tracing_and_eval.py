@@ -24,14 +24,20 @@ class FakeObservation:
 
 class FakeLangfuse:
     def __init__(self):
-        self.observations, self.flushed = [], False
+        self.observations, self.flushed, self.scores = [], False, []
 
     @contextmanager
     def start_as_current_observation(self, *, as_type, name):
-        assert as_type == "span"
         obs = FakeObservation(name)
+        obs.as_type = as_type
         self.observations.append(obs)
         yield obs
+
+    def get_current_trace_id(self):
+        return "trace-fake"
+
+    def create_score(self, **score):
+        self.scores.append(score)
 
     def flush(self):
         self.flushed = True
