@@ -48,9 +48,11 @@ def test_extract_coverage_matches_uc1_scope():
 
 def test_manifest_records_withdrawal_and_applicability_question():
     _, manifest, _ = _load()
-    for source in manifest.sources:
-        assert source.publisher_status == "WITHDRAWN"
-        assert source.superseded_by
+    by_id = {s.source_id: s for s in manifest.sources}
+    for sid in ("nist-sp-800-171r2", "nist-sp-800-171a"):
+        assert by_id[sid].publisher_status == "WITHDRAWN" and by_id[sid].superseded_by
+    for sid in ("nist-sp-800-171r3", "nist-sp-800-171ar3", "nist-sp-800-171-r2-to-r3-analysis"):
+        assert by_id[sid].publisher_status == "CURRENT"  # Phase 8 additions
     assert any("CMMC" in note for note in manifest.applicability_notes)
 
 

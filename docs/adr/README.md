@@ -19,3 +19,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0013](0013-application-layer-auth-persistence-and-review.md) | Signed dev auth (dev/test only); SQLite with append-only, verified audit; separate review endpoint; segregation of duties; scripted-only API runs |
 | [0014](0014-llm-judges-and-regression-gates.md) | Narrow binary large-model judges; controlled-defect alignment set; human labels required for gating; offline CI regression gates |
 | [0015](0015-uc1-agent-configuration-selection.md) | **Proposed:** large + optimized harness (D) as default if its cost fits; small + optimized (C) as fallback; no cascade; investigator→writer handoff as next candidate |
+| [0016](0016-uc3-rev2-rev3-mapping.md) | UC3 limited: Rev. 2 → Rev. 3 mapping with NIST's change analysis as gold; LLM classifier with verbatim quotes; deterministic withdrawn rule gated |

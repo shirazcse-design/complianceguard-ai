@@ -1,0 +1,494 @@
+{
+  "n_rev2": 20,
+  "label_source": "NIST change analysis (staged)",
+  "bands": {
+    "lexical": [
+      0.85,
+      0.6
+    ],
+    "embedding": [
+      0.95,
+      0.85
+    ]
+  },
+  "methods": {
+    "rules": {
+      "n": 20,
+      "correct": 15,
+      "accuracy_ci95": [
+        0.53,
+        0.89
+      ],
+      "macro_f1": 0.46739130434782605,
+      "confusion": {
+        "NO_SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 2,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 0
+        },
+        "MINOR_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 2,
+          "WITHDRAWN": 0
+        },
+        "SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 1,
+          "SIGNIFICANT_CHANGE": 10,
+          "WITHDRAWN": 0
+        },
+        "WITHDRAWN": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 5
+        }
+      },
+      "continuing_correct": 10,
+      "continuing_n": 15,
+      "overlap_correct": 18,
+      "routed_to_review": 0,
+      "errors": [
+        {
+          "r2_id": "3.3.8",
+          "gold": "SIGNIFICANT_CHANGE",
+          "pred": "MINOR_CHANGE",
+          "rationale": "similarity 0.689"
+        },
+        {
+          "r2_id": "3.5.2",
+          "gold": "MINOR_CHANGE",
+          "pred": "SIGNIFICANT_CHANGE",
+          "rationale": "similarity 0.101"
+        },
+        {
+          "r2_id": "3.5.3",
+          "gold": "MINOR_CHANGE",
+          "pred": "SIGNIFICANT_CHANGE",
+          "rationale": "similarity 0.439"
+        },
+        {
+          "r2_id": "3.5.4",
+          "gold": "NO_SIGNIFICANT_CHANGE",
+          "pred": "MINOR_CHANGE",
+          "rationale": "similarity 0.797"
+        },
+        {
+          "r2_id": "3.5.11",
+          "gold": "NO_SIGNIFICANT_CHANGE",
+          "pred": "MINOR_CHANGE",
+          "rationale": "similarity 0.720"
+        }
+      ]
+    },
+    "embedding": {
+      "n": 20,
+      "correct": 17,
+      "accuracy_ci95": [
+        0.64,
+        0.95
+      ],
+      "macro_f1": 0.6458333333333333,
+      "confusion": {
+        "NO_SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 1,
+          "MINOR_CHANGE": 1,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 0
+        },
+        "MINOR_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 2,
+          "WITHDRAWN": 0
+        },
+        "SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 11,
+          "WITHDRAWN": 0
+        },
+        "WITHDRAWN": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 5
+        }
+      },
+      "continuing_correct": 12,
+      "continuing_n": 15,
+      "overlap_correct": 19,
+      "routed_to_review": 0,
+      "errors": [
+        {
+          "r2_id": "3.5.2",
+          "gold": "MINOR_CHANGE",
+          "pred": "SIGNIFICANT_CHANGE",
+          "rationale": "similarity 0.642"
+        },
+        {
+          "r2_id": "3.5.3",
+          "gold": "MINOR_CHANGE",
+          "pred": "SIGNIFICANT_CHANGE",
+          "rationale": "similarity 0.829"
+        },
+        {
+          "r2_id": "3.5.4",
+          "gold": "NO_SIGNIFICANT_CHANGE",
+          "pred": "MINOR_CHANGE",
+          "rationale": "similarity 0.908"
+        }
+      ]
+    },
+    "llm": {
+      "n": 20,
+      "correct": 18,
+      "accuracy_ci95": [
+        0.7,
+        0.97
+      ],
+      "macro_f1": 0.8522727272727273,
+      "confusion": {
+        "NO_SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 2,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 0
+        },
+        "MINOR_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 1,
+          "SIGNIFICANT_CHANGE": 1,
+          "WITHDRAWN": 0
+        },
+        "SIGNIFICANT_CHANGE": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 1,
+          "SIGNIFICANT_CHANGE": 10,
+          "WITHDRAWN": 0
+        },
+        "WITHDRAWN": {
+          "NO_SIGNIFICANT_CHANGE": 0,
+          "MINOR_CHANGE": 0,
+          "SIGNIFICANT_CHANGE": 0,
+          "WITHDRAWN": 5
+        }
+      },
+      "continuing_correct": 13,
+      "continuing_n": 15,
+      "overlap_correct": 20,
+      "routed_to_review": 2,
+      "errors": [
+        {
+          "r2_id": "3.3.7",
+          "gold": "SIGNIFICANT_CHANGE",
+          "pred": "MINOR_CHANGE",
+          "rationale": "The Rev. 3 requirement preserves the same core outcome of generating audit-record time stamps from internal system clocks, while adding limited specificity about time granularity and acceptable UTC/local offset formatting and omitting the Rev. 2 synchronization-to-authoritative-source wording."
+        },
+        {
+          "r2_id": "3.5.2",
+          "gold": "MINOR_CHANGE",
+          "pred": "SIGNIFICANT_CHANGE",
+          "rationale": "Revision 3 narrows the requirement from users, processes, or devices generally to uniquely identifying and authenticating organization-defined devices before establishing a system connection, adding specificity and changing the outcome scope."
+        }
+      ]
+    }
+  },
+  "targets": {
+    "lexical": {
+      "scored": {
+        "3.3.9": {
+          "gold": "03.03.08",
+          "rank": 1,
+          "top3": [
+            "03.03.08",
+            "03.03.04",
+            "03.05.04"
+          ]
+        },
+        "3.5.9": {
+          "gold": "03.05.07",
+          "rank": 1,
+          "top3": [
+            "03.05.07",
+            "03.03.07",
+            "03.05.12"
+          ]
+        },
+        "3.5.10": {
+          "gold": "03.05.07",
+          "rank": 1,
+          "top3": [
+            "03.05.07",
+            "03.03.08",
+            "03.05.02"
+          ]
+        }
+      },
+      "unscored_for_review": {
+        "3.5.6": {
+          "top3": [
+            "03.05.05",
+            "03.03.04",
+            "03.03.06"
+          ]
+        },
+        "3.5.8": {
+          "top3": [
+            "03.03.03",
+            "03.05.07",
+            "03.05.05"
+          ]
+        }
+      },
+      "top1": 3,
+      "n": 3
+    },
+    "embedding": {
+      "scored": {
+        "3.3.9": {
+          "gold": "03.03.08",
+          "rank": 1,
+          "top3": [
+            "03.03.08",
+            "03.03.04",
+            "03.03.06"
+          ]
+        },
+        "3.5.9": {
+          "gold": "03.05.07",
+          "rank": 1,
+          "top3": [
+            "03.05.07",
+            "03.05.03",
+            "03.05.11"
+          ]
+        },
+        "3.5.10": {
+          "gold": "03.05.07",
+          "rank": 1,
+          "top3": [
+            "03.05.07",
+            "03.05.04",
+            "03.05.03"
+          ]
+        }
+      },
+      "unscored_for_review": {
+        "3.5.6": {
+          "top3": [
+            "03.05.05",
+            "03.05.02",
+            "03.05.01"
+          ]
+        },
+        "3.5.8": {
+          "top3": [
+            "03.05.07",
+            "03.05.04",
+            "03.05.03"
+          ]
+        }
+      },
+      "top1": 3,
+      "n": 3
+    },
+    "llm": {
+      "top1": 3,
+      "n": 3,
+      "details": {
+        "3.3.9": {
+          "target": "03.03.08",
+          "confidence": 0.99,
+          "rationale": "Candidate 03.03.08(b) matches the withdrawn requirement almost verbatim by restricting management of audit logging functionality to only a subset of privileged users or roles.",
+          "candidates": [
+            "03.03.08",
+            "03.03.04",
+            "03.03.06",
+            "03.05.03",
+            "03.03.05"
+          ]
+        },
+        "3.5.6": {
+          "target": null,
+          "confidence": 0.93,
+          "rationale": "The withdrawn requirement concerns disabling inactive identifiers/accounts after inactivity, and none of the listed Revision 3 candidates address inactivity-based disabling; they cover identification, authentication, identifier assignment/reuse, feedback, and authenticator management instead.",
+          "candidates": [
+            "03.05.05",
+            "03.05.02",
+            "03.05.01",
+            "03.05.11",
+            "03.05.12"
+          ]
+        },
+        "3.5.8": {
+          "target": null,
+          "confidence": 0.92,
+          "rationale": "The withdrawn Rev. 2 requirement specifically mandated password history/reuse prevention, and none of the listed Rev. 3 candidates include prohibiting reuse for a number of generations.",
+          "candidates": [
+            "03.05.07",
+            "03.05.04",
+            "03.05.03",
+            "03.05.01",
+            "03.03.08"
+          ]
+        },
+        "3.5.9": {
+          "target": "03.05.07",
+          "confidence": 0.72,
+          "rationale": "The withdrawn requirement about temporary passwords requiring immediate change is most directly covered by Password Management, specifically the requirement to select a new password upon first use after account recovery, though the match is not exact.",
+          "candidates": [
+            "03.05.07",
+            "03.05.03",
+            "03.05.11",
+            "03.05.04",
+            "03.03.08"
+          ]
+        },
+        "3.5.10": {
+          "target": "03.05.07",
+          "confidence": 0.99,
+          "rationale": "Candidate 03.05.07 explicitly requires transmitting passwords only over cryptographically protected channels and storing passwords in a cryptographically protected form, directly covering the withdrawn requirement.",
+          "candidates": [
+            "03.05.07",
+            "03.05.04",
+            "03.05.03",
+            "03.03.08",
+            "03.05.11"
+          ]
+        }
+      }
+    }
+  },
+  "embeddings_available": true,
+  "embedding_similarity_continuing": {
+    "3.3.1": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.4178
+    },
+    "3.3.2": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.3314
+    },
+    "3.3.3": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.3935
+    },
+    "3.3.4": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.6889
+    },
+    "3.3.5": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.7458
+    },
+    "3.3.6": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.6866
+    },
+    "3.3.7": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.7305
+    },
+    "3.3.8": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.8006
+    },
+    "3.5.1": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.5919
+    },
+    "3.5.2": {
+      "gold": "MINOR_CHANGE",
+      "cosine": 0.6415
+    },
+    "3.5.3": {
+      "gold": "MINOR_CHANGE",
+      "cosine": 0.8286
+    },
+    "3.5.4": {
+      "gold": "NO_SIGNIFICANT_CHANGE",
+      "cosine": 0.9081
+    },
+    "3.5.5": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.4739
+    },
+    "3.5.7": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "cosine": 0.6447
+    },
+    "3.5.11": {
+      "gold": "NO_SIGNIFICANT_CHANGE",
+      "cosine": 0.9614
+    }
+  },
+  "lexical_similarity_continuing": {
+    "3.3.1": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.0407
+    },
+    "3.3.2": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.0213
+    },
+    "3.3.3": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.0129
+    },
+    "3.3.4": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.4914
+    },
+    "3.3.5": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.1886
+    },
+    "3.3.6": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.3066
+    },
+    "3.3.7": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.3182
+    },
+    "3.3.8": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.6892
+    },
+    "3.5.1": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.3935
+    },
+    "3.5.2": {
+      "gold": "MINOR_CHANGE",
+      "tfidf": 0.1006
+    },
+    "3.5.3": {
+      "gold": "MINOR_CHANGE",
+      "tfidf": 0.4394
+    },
+    "3.5.4": {
+      "gold": "NO_SIGNIFICANT_CHANGE",
+      "tfidf": 0.7968
+    },
+    "3.5.5": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.2177
+    },
+    "3.5.7": {
+      "gold": "SIGNIFICANT_CHANGE",
+      "tfidf": 0.169
+    },
+    "3.5.11": {
+      "gold": "NO_SIGNIFICANT_CHANGE",
+      "tfidf": 0.7198
+    }
+  },
+  "llm_meta": {
+    "prompt_version": "r2r3-classify-v1",
+    "target_prompt_version": "r2r3-target-v1"
+  }
+}

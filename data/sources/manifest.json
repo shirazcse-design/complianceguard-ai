@@ -40,11 +40,72 @@
       "superseded_by": "NIST SP 800-171Ar3 (https://doi.org/10.6028/NIST.SP.800-171Ar3)",
       "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement/objective text is quoted with attribution.",
       "local_filename": "NIST.SP.800-171A.pdf"
+    },
+    {
+      "source_id": "nist-sp-800-171r3",
+      "series_number": "NIST SP 800-171r3",
+      "document_title": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+      "publisher": "NIST",
+      "version": "Revision 3",
+      "publication_date": "May 2024",
+      "includes_updates_as_of": null,
+      "canonical_uri": "https://doi.org/10.6028/NIST.SP.800-171r3",
+      "download_uri": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r3.pdf",
+      "retrieved_at": "2026-12-18T18:12:12Z",
+      "sha256": "3e4631df8b5d61f40a6e542b52779ef30ddbbfff31e09214fa94ad6e6f5e6d08",
+      "size_bytes": 1593213,
+      "media_type": "application/pdf",
+      "publisher_status": "CURRENT",
+      "withdrawal_date": null,
+      "superseded_by": null,
+      "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement text quoted with attribution.",
+      "local_filename": "NIST.SP.800-171r3.pdf"
+    },
+    {
+      "source_id": "nist-sp-800-171ar3",
+      "series_number": "NIST SP 800-171Ar3",
+      "document_title": "Assessing Security Requirements for Controlled Unclassified Information",
+      "publisher": "NIST",
+      "version": "Revision 3",
+      "publication_date": "May 2024",
+      "includes_updates_as_of": null,
+      "canonical_uri": "https://doi.org/10.6028/NIST.SP.800-171Ar3",
+      "download_uri": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171Ar3.pdf",
+      "retrieved_at": "2026-12-18T18:12:12Z",
+      "sha256": "946d963707cdaba19901c49d5c89517adb00844fe5d101e9dac7febc68e34cfa",
+      "size_bytes": 1228943,
+      "media_type": "application/pdf",
+      "publisher_status": "CURRENT",
+      "withdrawal_date": null,
+      "superseded_by": null,
+      "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement text quoted with attribution.",
+      "local_filename": "NIST.SP.800-171Ar3.pdf"
+    },
+    {
+      "source_id": "nist-sp-800-171-r2-to-r3-analysis",
+      "series_number": "NIST SP 800-171 Rev. 2 to Rev. 3 analysis",
+      "document_title": "SP 800-171 Rev. 2 to Rev. 3 Change Analysis (spreadsheet)",
+      "publisher": "NIST",
+      "version": "Published with Rev. 3 final",
+      "publication_date": "May 2024 (page date not verified)",
+      "includes_updates_as_of": null,
+      "canonical_uri": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+      "download_uri": "https://csrc.nist.gov/files/pubs/sp/800/171/r3/final/docs/sp800-171r2-to-r3-analysis.xlsx",
+      "retrieved_at": "2026-12-18T18:12:12Z",
+      "sha256": "ad0908f52945e316dec05a4032cbcaa75958eab2534d2627b3a89f696fb30b84",
+      "size_bytes": 52881,
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "publisher_status": "CURRENT",
+      "withdrawal_date": null,
+      "superseded_by": null,
+      "redistribution_note": "NIST publication; generally not subject to US copyright (17 U.S.C. 105). Artifact not committed; requirement text quoted with attribution.",
+      "local_filename": "sp800-171r2-to-r3-analysis.xlsx"
     }
   ],
   "applicability_notes": [
     "Both NIST publications carry a NIST withdrawal notice (withdrawn May 14, 2024; superseded by Rev. 3 / 171Ar3), read from page 1 of each downloaded PDF.",
     "The PRD pins CMMC Level 2 / NIST SP 800-171 Rev. 2. Whether Rev. 2 remains the applicable CMMC L2 assessment baseline must be confirmed by a human against the official CMMC program sources (32 CFR Part 170 / DoD CIO) before release claims. Open decision.",
-    "CMMC Level 2 Assessment Guide text is deferred to Phase 8 (UC3); it is not yet in this manifest."
+    "CMMC Level 2 Assessment Guide text is deferred to Phase 8 (UC3); it is not yet in this manifest.",
+    "Phase 8: Rev. 3 sources (SP 800-171r3, 800-171Ar3) and NIST's Rev. 2 to Rev. 3 change analysis added for the limited UC3 mapping; all extracts await human confirmation."
   ]
 }

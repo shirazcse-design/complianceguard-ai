@@ -77,6 +77,25 @@ def measure() -> dict[str, float]:
         for r in agent["rows"]
     ]
     m["agent.scripted_contract_complete"] = sum(complete) / len(complete) if complete else 0.0
+    from complianceguard.mapping.methods import (
+        LEXICAL_BANDS,
+        classify_by_similarity,
+        lexical_similarity,
+        load_change_analysis,
+        r2_rows,
+    )  # fmt: skip
+    from complianceguard.mapping.models import NistChange
+
+    ca = load_change_analysis()
+    corpus = [r.r2_text for r in r2_rows(ca)] + [r.r3_text for r in ca.rows]
+    preds = {p.r2_id: p.change for p in classify_by_similarity(
+        ca, "rules", lambda a, b: lexical_similarity(a, b, corpus), LEXICAL_BANDS)}  # fmt: skip
+    gold = {r.r2_id: r.change for r in r2_rows(ca)}
+    withdrawn = [k for k, v in gold.items() if v is NistChange.WITHDRAWN]
+    m["uc3.withdrawn_detected"] = sum(preds[k] is NistChange.WITHDRAWN for k in withdrawn) / len(
+        withdrawn
+    )
+    m["uc3.rules_change_accuracy"] = sum(preds[k] is gold[k] for k in gold) / len(gold)
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m

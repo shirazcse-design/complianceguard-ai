@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.2",
+  "version": "gates-v1.3",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -81,6 +81,22 @@
       "critical": false,
       "baseline": 1.0,
       "rationale": "Phase 7: reference policy must investigate insufficient cases and draft remediation for NOT_SATISFIED (task success alone saturates)."
+    },
+    {
+      "id": "uc3.withdrawn_detected",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": true,
+      "baseline": 1.0,
+      "rationale": "Phase 8: every Rev. 2 requirement NIST marks withdrawn must be classified WITHDRAWN by the deterministic rule (published Rev. 3 notes); treating a withdrawn requirement as still existing is a compliance error."
+    },
+    {
+      "id": "uc3.rules_change_accuracy",
+      "comparator": ">=",
+      "threshold": 0.7,
+      "critical": false,
+      "baseline": 0.75,
+      "rationale": "Phase 8 offline rules baseline vs NIST change analysis (15/20). Guards the a priori bands and the withdrawn rule."
     }
   ],
   "not_gated": {

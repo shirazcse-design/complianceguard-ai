@@ -16,7 +16,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | **Complete, pending review** |
 | P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | **Complete, pending review** (human labels pending) |
 | P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | **Complete, pending review** (ADR-0015 proposed; prices unverified) |
-| P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | Planned |
+| P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | **Complete, pending review** (NIST gold rows await confirmation) |
 | P9 CI eval gates, proposed Azure deployment, demo | v1.0 | 3–5 | Planned (cloud needs approval) |
 | P10 Formalized continuous-improvement loop | v1.0+ | 2–4 | Planned |
 | **Total** | | **44–65** | PRD: 40–55 h (core + foundation). The upper range covers UC3, review and rework |
@@ -241,6 +241,19 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 - **A→M→I:** mapping errors are analyzed and measured against human-labelled pairs.
 - **Acceptance criteria:** every mapping cites both sources, and an uncertain mapping goes to review.
 - **Dependencies:** P3, plus a verified CMMC source.
+
+- **Outcome (2026-12-18):**
+  - **Scope change (repo owner):** Rev. 2 ↔ **Rev. 3**, because CMMC L2 maps one-to-one to Rev. 2.
+  - **Gold:** NIST's own change analysis (21 rows in the 3.3 and 3.5 families), staged for confirmation.
+  - **Change category:** LLM 18/20 (macro F1 0.85), embeddings 17/20, rules 15/20.
+  - **Overlap:** LLM 20/20.
+  - **Withdrawn targets:** 3/3 for every method.
+  - **Gates:** a new critical withdrawn-detection gate.
+  - **Flagged for review:** a possible NIST label inconsistency (3.5.2).
+  - **Report:** `docs/reports/phase8-analyze-measure-improve.md`.
+  - **Acceptance criteria:**
+    - every mapping cites both sources *met*: LLM quotes are verified verbatim, and non-verbatim quotes go to review
+    - uncertain mappings route to review *met*
 
 ## P9 — Release benchmark, CI gates, proposed cloud deployment, demo (v1.0; CG-B08, CG-B09)
 - **Deliverables:**
