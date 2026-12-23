@@ -386,7 +386,9 @@ def test_evaluation_scenario_valid_and_appendix_b_fields_present():
 
 
 def test_evaluation_scenario_rejects_missing_evidence_labelled_noncompliant():
-    with pytest.raises(ValidationError, match="must not be labelled NOT_SATISFIED"):
+    with pytest.raises(
+        ValidationError, match="missing evidence must not be labelled NOT_SATISFIED"
+    ):
         EvaluationScenario(
             **_scenario(
                 evidence_state="missing",

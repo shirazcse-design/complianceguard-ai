@@ -12,6 +12,8 @@ ComplianceGuard AI is an agentic enterprise compliance management platform. It i
   - Everything else is P1 or P2 and out of scope.
 - **UC1 controls:** NIST SP 800-171 Rev. 2 **3.5.3**, **3.3.1** and **3.3.2** (see `docs/uc1-scope.md`). Official text is `PENDING_SOURCE_VERIFICATION` until Phase 1 verification.
 - **Status:** see `docs/roadmap.md`. Work one phase at a time, and stop for human review between phases.
+- **Source text:** staged in `data/sources/uc1_extracts.json` and awaiting human confirmation. Never promote it without the user's explicit confirmation and their name as verifier. NIST has withdrawn Rev. 2 (superseded by Rev. 3), and its CMMC applicability is an open decision.
+- **Evaluation discipline:** evaluate on the development split only. Never run the locked test outside a release candidate, and never tune on calibration data.
 
 ## Architecture constraints (non-negotiable)
 - **Rules first, then ML, then LLM.** Exact thresholds, expiry, authorization and state transitions are deterministic code. Escalation to ML or an LLM records a reason (CG-02).
@@ -31,9 +33,13 @@ ComplianceGuard AI is an agentic enterprise compliance management platform. It i
 
 ## Repository map
 ```
-complianceguard/  config.py | schemas/ | guardrails/ | observability/ | evals/ | app/ agents/ ml/ rag/ mcp/ (placeholders)
+complianceguard/  config.py | intake.py | schemas/ | guardrails/ | observability/ (audit, redaction, tracing)
+                  rules/ (deterministic engine) | sources/ (manifest, staged extracts, promote) |
+                  datagen/ (synthetic UC1 generator) | evals/ (splits, metrics, rules baseline) |
+                  app/ agents/ ml/ rag/ mcp/ (placeholders)
 tests/unit/       offline tests (no network, never read .env)
-data/             synthetic data only; controls/uc1_scope.json
+data/             synthetic data only; controls/, sources/, synthetic/uc1/, eval/ (generated: do not hand-edit)
+docs/reports/     measured results with sample sizes and caveats
 docs/             architecture, roadmap, evaluation, security, uc1-scope, assumptions, adr/
 scripts/          user-owned live connectivity scripts — do not modify
 .github/workflows/ci.yml  offline CI + security scans

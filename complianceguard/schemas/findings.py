@@ -37,6 +37,7 @@ class NextAction(StrEnum):
 
 
 class AuthorType(StrEnum):
+    SYSTEM = "SYSTEM"  # deterministic rules engine
     AGENT = "AGENT"
     HUMAN = "HUMAN"
 

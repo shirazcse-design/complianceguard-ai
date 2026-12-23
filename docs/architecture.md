@@ -87,15 +87,16 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 - **No approval tool:** there isn't one. Every response is a `ToolResult` with provenance, status, timestamp and `content_trust="untrusted"`.
 - **Package:** `complianceguard.mcp`. A direct-call adapter runs the same tool functions in-process for unit tests.
 
-### 2.8 Rules engine (*planned, Phase 1*)
-Deterministic checks run first (CG-02):
-- evidence freshness (`valid_until`)
-- coverage of required objectives
-- scope and tenant match
-- presence of explicit configuration values (for example, MFA enforced for privileged accounts)
-- conflicting evidence
+### 2.8 Rules engine (*implemented in Phase 1: `uc1-rules-v2`*)
+`complianceguard/rules/` runs before any ML or LLM (CG-02). The first match wins:
+1. **Scope:** exclude evidence from another tenant or case, or dated after `as_of`.
+2. **Current configuration exports:** parse them into typed fact models (`rules/facts.py`), one per control, each mapped to the NIST SP 800-171A objective IDs. The outcome is SUFFICIENT, then SATISFIED or NOT_SATISFIED with the unmet objectives and a gap description. If exports disagree, the result is CONFLICTING. If facts parse but are implausible (zero privileged accounts), the result is INSUFFICIENT and the case escalates.
+3. **Malformed or incomplete exports:** INSUFFICIENT with the reason "incomplete coverage".
+4. **Stale evidence:** STALE.
+5. **Current non-authoritative evidence only:** screenshots, policy documents and log samples give INSUFFICIENT. Tickets and attestations also escalate for semantic assessment in Phase 2 or later.
+6. **Nothing usable:** INSUFFICIENT with the reason "missing" (or "out of scope" / "unverifiable").
 
-The output is `EvidenceSufficiency` with `determined_by="rules"`. Anything the rules can't decide escalates with a recorded reason.
+**Freshness** uses `valid_until`, or, when that's absent, the tenant's organization-defined `evidence_max_age_days`. **Outputs** are a `RuleEvaluation` holding an `AssessmentFinding` authored by `SYSTEM`, objective results, excluded evidence with reasons, and a rule trace. **Each evaluation is traced** through the redacting tracer (`assess_case`). **Results are deterministic:** `created_at` is the assessment time.
 
 ### 2.9 Supervised ML, optional regression and unsupervised ML (*planned, Phase 2*)
 - **Supervised:** an evidence-sufficiency and category classifier. It compares rules, TF-IDF logistic regression, a compact transformer (optional) and an LLM, measured by macro F1 and per-class precision and recall.

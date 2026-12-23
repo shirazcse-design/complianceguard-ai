@@ -1,0 +1,172 @@
+{
+  "dataset_version": "uc1-synth-v1",
+  "seed": 20261217,
+  "tenants": [
+    {
+      "tenant_id": "tenant-orion-synth",
+      "display_name": "Orion Manufacturing (synthetic)"
+    },
+    {
+      "tenant_id": "tenant-vega-synth",
+      "display_name": "Vega Logistics (synthetic, out of scope)"
+    }
+  ],
+  "policy": {
+    "tenant_id": "tenant-orion-synth",
+    "policy_version": "orion-policy-2026.1",
+    "evidence_max_age_days": 90,
+    "required_audit_event_types": [
+      "logon",
+      "logoff",
+      "privilege_use",
+      "account_management",
+      "policy_change"
+    ]
+  },
+  "systems": [
+    {
+      "system_id": "sys-analytics-13",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-analytics-31",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-backup-14",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-backup-32",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-billing-10",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-billing-28",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-build-ci-05",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-build-ci-23",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-crm-04",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-crm-22",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-data-warehouse-03",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-data-warehouse-21",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-devops-console-15",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-devops-console-33",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-eng-vpn-02",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-eng-vpn-20",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-erp-06",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-erp-24",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-file-share-08",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-file-share-26",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-hr-portal-00",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-hr-portal-18",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-identity-hub-12",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-identity-hub-30",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-intranet-09",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-intranet-27",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-inventory-17",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-inventory-35",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-mail-gateway-07",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-mail-gateway-25",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-partner-portal-16",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-partner-portal-34",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-payments-api-01",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-payments-api-19",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-support-desk-11",
+      "environment": "production"
+    },
+    {
+      "system_id": "sys-support-desk-29",
+      "environment": "production"
+    }
+  ]
+}

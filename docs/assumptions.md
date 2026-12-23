@@ -10,11 +10,20 @@
 7. The development budget is a proposed $50/month per product (PRD §20). Pricing hasn't been verified.
 8. Phase 0 role permissions (section 2 of `docs/security.md`) are a proposed default. Control owners approve, and analysts submit or return work for rework.
 9. Python 3.12. Dependency versions are pinned from the local venv as it was verified on 2026-12-17.
+10. **Phase 1 design choices that need human review:**
+    - Only current configuration exports are authoritative for implementation. Screenshots, policies, log samples, tickets and attestations alone can't establish SATISFIED or NOT_SATISFIED.
+    - An export reporting **zero privileged accounts** is treated as implausible, so the result is INSUFFICIENT and the case escalates instead of getting a vacuous SATISFIED (P1-A2).
+    - Shared accounts count as a failure of 3.3.2[b] (unique traceability).
+    - Evidence without `valid_until` is current for the tenant's organization-defined `evidence_max_age_days` (90 in the synthetic policy).
+    - The required audit event types and the 90-day maximum evidence age are **synthetic organization-defined values**, not regulatory thresholds.
+    - When two current exports both report full MFA but different account totals, the result is not flagged as a conflict (open question below).
 
 ## Open decisions (PRD §21 and Phase 0)
 | Decision | Status | Needed by |
 |---|---|---|
-| NIST SP 800-171 Rev. 2 vs Rev. 3 applicability for CMMC L2 at build time | Open: verify during source verification | P1 |
+| NIST SP 800-171 Rev. 2 vs Rev. 3 applicability for CMMC L2 at build time | **Open.** Both downloaded NIST PDFs say they were withdrawn on 2024-05-14 and superseded by Rev. 3 / 171Ar3. The PRD pins Rev. 2. Confirm against the official CMMC program sources | Before release claims |
+| Human confirmation of the 15 staged extracts (and canonical 3.3.2 wording: Rev. 2 has a comma that 171A lacks) | **Open:** awaiting repo owner | Before UC1 text is used in prompts or citations (P3/P4) |
+| Whether matching outcomes with different account totals across two exports count as a conflict | Open | P2 |
 | Human labeling capacity (number of reviewers, hours) | Open | P1/P6 |
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
 | Structured store (SQLite vs Postgres) | Proposed SQLite locally | P5 |
@@ -36,6 +45,8 @@ Reported by the user before Phase 0. **Phase 0 did not re-run these**, so as not
 | Foundry `cg-embedding-model` embedding | `scripts/test_foundry.py` | PASS (user-reported) |
 | Langfuse authentication + smoke trace | `scripts/test_langfuse.py` | PASS (user-reported) |
 
+| Langfuse Phase 1 rules trace (`uc1.phase1.smoke` > `uc1.rules.evaluate_control`, development environment) | `scripts/phase1_trace_smoke.py` | **Measured 2026-12-18:** received. Confirmed through the `api.observations.get_many` read-back, with no evidence text in the payload |
+
 These results show only connectivity. They say **nothing** about agent quality.
 
 ### B. Agent, ML, RAG and business quality metrics
@@ -53,5 +64,13 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Critical safety violations | 0 | **not yet measured** (Phase 0 unit tests check the deterministic boundaries only) |
 | Analyst effort reduction | 30% | **not yet measured** |
 
-### C. Phase 0 verified engineering results
-See the Phase 0 completion report: offline unit tests, lint, and the security tooling output from 2026-12-17.
+### C. Rules baseline (Phase 1, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Status accuracy, development split (`uc1-rules-v2`) | 26/26 (95% Wilson CI 0.87–1.00) | Labels are `synthetic_provisional` and were written by the rules author, so this shows internal consistency only |
+| Gap recall, development split | 6/6 | Same caveat; n is small |
+| Targeted probe defects found in v1 / remaining in v2 | 4 / 0 | Probes are unit tests, not dataset scenarios |
+| Calibration split and locked test | **not evaluated** | Reserved for judge alignment and the release candidate |
+
+### D. Verified engineering results
+See the Phase 0 and Phase 1 completion reports: offline unit tests, lint, and security tooling output.

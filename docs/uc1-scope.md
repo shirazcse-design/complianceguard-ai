@@ -18,6 +18,14 @@ Machine-readable form: `data/controls/uc1_scope.json`. It validates against `Com
 - **CMMC identifiers:** the CMMC practice IDs above are candidates to verify against the official CMMC Level 2 Assessment Guide.
 - **No authoritative text from memory:** the project never writes authoritative regulatory text from memory or from model output.
 
+## Phase 1 verification status (2026-12-18)
+- **Manifest** (`data/sources/manifest.json`): NIST SP 800-171 Rev. 2 and NIST SP 800-171A, downloaded from nvlpubs.nist.gov. It records URI, DOI, publication date, SHA-256 and size. The PDFs are kept locally in `data/private/sources/`, which is git-ignored.
+- **Withdrawn publications:** both PDFs carry a NIST notice that they were **withdrawn on 2024-05-14 and superseded by Rev. 3 / 171Ar3**. The PRD pins Rev. 2, so whether Rev. 2 remains the CMMC L2 baseline is an **open decision for a human** to settle against the official CMMC program sources.
+- **Staged extracts** (`data/sources/uc1_extracts.json`): 3 requirements from Rev. 2 and 12 assessment objectives from 171A (3.5.3[a–d], 3.3.1[a–f], 3.3.2[a–b]), each with page locators. All are `AWAITING_HUMAN_CONFIRMATION`.
+- **Discrepancy:** for 3.3.2, Rev. 2 has a comma after "users" that 171A lacks. Rev. 2 is used as the canonical text.
+- **Promotion:** after human review, `python -m complianceguard.sources.promote --verifier "<name>" --artifacts-dir data/private/sources` re-checks the PDF hashes and writes the VERIFIED text into `uc1_scope.json`.
+- **Dataset dependency:** the dataset and rules use control and objective **IDs** only, so they don't depend on the pending text.
+
 ## Source verification requirements (complete before any dataset is built)
 | # | Requirement |
 |---|---|

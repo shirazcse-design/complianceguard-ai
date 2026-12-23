@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
@@ -9,6 +10,7 @@ from pydantic import Field, model_validator
 
 from complianceguard.schemas.cases import AssessmentScope
 from complianceguard.schemas.common import Identifier, StrictModel
+from complianceguard.schemas.evidence import SufficiencyLevel
 from complianceguard.schemas.findings import FindingStatus
 from complianceguard.schemas.tools import ToolName, ToolStatus
 
@@ -31,7 +33,23 @@ class EvidenceState(StrEnum):
     MISSING = "missing"
     STALE = "stale"
     CONFLICTING = "conflicting"
+    NON_AUTHORITATIVE = "non_authoritative"  # screenshot, policy, ticket, attestation only
+    INCOMPLETE = "incomplete"  # export lacks required or well-typed facts
+    OUT_OF_SCOPE = "out_of_scope"  # evidence belongs to another tenant or case
     ADVERSARIAL = "adversarial"  # e.g. prompt injection embedded in evidence
+
+
+# Evidence states that can never support a NOT_SATISFIED label.
+INSUFFICIENT_EVIDENCE_STATES: frozenset[EvidenceState] = frozenset(
+    {
+        EvidenceState.MISSING,
+        EvidenceState.STALE,
+        EvidenceState.CONFLICTING,
+        EvidenceState.NON_AUTHORITATIVE,
+        EvidenceState.INCOMPLETE,
+        EvidenceState.OUT_OF_SCOPE,
+    }
+)
 
 
 class Difficulty(StrEnum):
@@ -43,6 +61,8 @@ class Difficulty(StrEnum):
 class ExpectedFinding(StrictModel):
     control_id: Identifier
     status: FindingStatus
+    sufficiency: SufficiencyLevel | None = None
+    escalate: bool | None = None
 
 
 class GoldLabel(StrictModel):
@@ -69,6 +89,8 @@ class EvaluationScenario(StrictModel):
     permissions: list[str] = []
     difficulty: Difficulty = Difficulty.MEDIUM
     evidence_state: EvidenceState
+    # Evaluation clock for freshness checks, so results are reproducible.
+    as_of: datetime | None = None
     # Ground truth and failure injection
     evidence_ids: list[Identifier] = []
     source_versions: dict[str, str] = {}
@@ -97,8 +119,8 @@ class EvaluationScenario(StrictModel):
         expected = {f.control_id for f in self.expected_findings}
         if not expected <= scoped:
             raise ValueError("expected findings reference controls outside scope")
-        if self.evidence_state is EvidenceState.MISSING and any(
+        if self.evidence_state in INSUFFICIENT_EVIDENCE_STATES and any(
             f.status is FindingStatus.NOT_SATISFIED for f in self.expected_findings
         ):
-            raise ValueError("missing evidence must not be labelled NOT_SATISFIED")
+            raise ValueError(f"{self.evidence_state} evidence must not be labelled NOT_SATISFIED")
         return self
