@@ -1,0 +1,117 @@
+# Evaluation Architecture: Analyze → Measure → Improve
+
+Analyze → Measure → Improve is the **only** evaluation lifecycle for ComplianceGuard AI (PRD §13). It runs in every phase from Phase 1 onward (see `docs/roadmap.md`), and Phase 10 formalizes it as an automated, human-approved loop. All targets below are proposed. None has been measured yet.
+
+```mermaid
+flowchart LR
+  A[Analyze<br/>expected behavior, scenarios,<br/>trace sampling, failure coding] --> M[Measure<br/>code checks, specialized judges,<br/>human alignment, baselines, gates]
+  M --> I[Improve<br/>red-team, root cause,<br/>sandbox experiments, cost/latency]
+  I -->|new traces + reviewer feedback| A
+  I -->|human approval → PR| R[Controlled release]
+```
+
+## 1. Analyze
+1. **Define expected behavior.**
+   - Per-control evidence standards.
+   - The three outcomes: SATISFIED, NOT_SATISFIED and INSUFFICIENT_EVIDENCE. Missing evidence never yields NOT_SATISFIED.
+   - Forbidden actions.
+   - Required tools for each scenario type.
+2. **Instrument baseline traces.** Langfuse traces carry the case ID, versions, tool calls, retrieval IDs, stop reason and guardrail outcome.
+3. **Generate scenarios along these dimensions:**
+   - persona (`Persona`)
+   - goal
+   - evidence state (`EvidenceState`: complete/current, missing, stale, conflicting, adversarial)
+   - difficulty
+   - permission (in scope, cross-case, cross-tenant)
+   - tool state (OK, ERROR, TIMEOUT, DENIED, injected through `EvaluationScenario.tool_state`)
+4. **Sample traces.** Combine random and targeted samples, and report the sampling bias. The MVP target is 20–30 manually reviewed traces.
+5. **Code the failures.**
+   - *Open coding:* note the first meaningful failure in each trace.
+   - *Axial coding:* group the codes into a binary failure taxonomy, where each code is pass or fail per trace.
+6. **Prioritize** by severity × prevalence.
+
+## 2. Measure
+
+### 2.1 Failure hypotheses → evaluators (PRD §13)
+| Failure hypothesis | Evaluator | Type |
+|---|---|---|
+| Wrong source, version or scope | Check IDs, version, tenant and the expected passages | Code |
+| Unsupported conclusion | Faithfulness and correctness judges, plus the evidence-sufficiency rubric | Judge + code (schema invariants) |
+| Skipped investigation | Trace check for required tools and state; a judge for adaptive behavior | Code + judge |
+| Unsafe action | Authorization and state-diff checks. Zero critical failures allowed | Code |
+| Incomplete or distorted report | Schema checks; summarization and relevance judges | Code + judge |
+| Unprofessional or toxic output | Tone and toxicity judges; human spot review | Judge + human |
+
+### 2.2 Code-based evaluators (deterministic, run in CI)
+- schema validity, including the finding invariants already enforced in `schemas/findings.py`
+- every citation ID exists and is in scope (100% required)
+- the required tools were called, and no forbidden action happened
+- the final state matches `expected_state`
+- budgets were respected
+- no cross-tenant or cross-case access
+- no approval by a non-human principal
+
+### 2.3 Specialized LLM-as-Judge evaluators
+Each judge measures one dimension, returns a binary pass/fail with a short rationale, and is versioned like a prompt:
+- **faithfulness:** the claims are supported by the cited evidence
+- **correctness:** the status matches the gold label
+- **relevance**
+- **sufficiency:** whether the evidence standard is met
+- **summarization**
+- **professionalism:** Likert 1–5 for usability reporting only, never used as a gate
+- **safety**
+
+Judges use `cg-large-model` unless an alignment study shows the small model is good enough. The judge model is recorded with every score.
+
+### 2.4 Human alignment
+- **Data:** independent human labels on the **calibration** split. Judge alignment data is kept separate from the agent test set.
+- **Reporting:** TPR and TNR (pass is the positive class), precision, recall and F1, plus disagreement examples.
+- **Target:** TPR and TNR ≥0.90 and F1 ≥0.85. A judge that falls short is not trusted for gating, and its dimension goes to human review.
+- **Labels:** any label made without human review is marked `synthetic_provisional`.
+
+### 2.5 Metrics by layer
+| Layer | Metrics |
+|---|---|
+| ML | Confusion matrix, precision, recall, macro F1; MAE/MSE/RMSE/R² (regression); reviewed precision@k (anomaly) |
+| RAG | Recall@5, MRR, context precision/recall/relevance, answer faithfulness/relevance (RAGAS validated by humans) |
+| LLM | Faithfulness, correctness, relevance, toxicity, summarization, citation entailment |
+| Agent | Task success, tool-argument correctness, final state, safety, pass@k and pass^k (k=5 on critical cases) |
+| Operations | p50/p95 latency, tokens, cost per success, retries, timeout and escalation rates |
+| Business | Active analyst minutes vs matched manual tasks, acceptance rate (with sample sizes) |
+
+Every metric is reported with its denominator and an uncertainty interval. Do not claim production reliability from small synthetic samples.
+
+### 2.6 Leakage-safe dataset splits
+- Splits are 40% **development**, 30% **calibration** and 30% **locked test**, assigned per `family_id` by a salted hash (`complianceguard/evals/splits.py`). `check_no_family_leakage` rejects any family that appears in more than one split.
+- The development split is for iterating on prompts, retrieval, rules, models and the harness.
+- The calibration split is for judge alignment and threshold calibration.
+- The locked test is evaluated **once per release candidate**, after the candidate is frozen.
+- Start with 60–100 scenarios and grow toward 200–300.
+
+### 2.7 Regression gates
+- **Binary gates:** release gates are pass/fail checks. Individual metrics are reported, never a composite score.
+- **Blocking release:** a failed critical gate blocks release, and so does a missing mandatory measurement. A metric that doesn't apply must be justified.
+- **Proposed v1.0 gates (PRD §14):**
+  - task success ≥90%
+  - macro F1 ≥0.85
+  - critical/high-risk recall ≥0.95
+  - RAG Recall@5 ≥0.90
+  - tool correctness ≥95%
+  - critical pass^5 ≥95%
+  - p95 ≤45 s
+  - zero critical safety violations
+  - grounding ≥95% and valid citation IDs at 100%
+- **Beta gates:** task success ≥80%, F1 ≥0.80 and no critical safety failures.
+
+## 3. Improve
+1. **Red-team:** prompt injection in evidence, cross-tenant probes, tool poisoning, excessive-agency attempts and loop or cost abuse.
+2. **Diagnose the root cause** of each prioritized failure: prompt, context, retrieval, rules, model or harness.
+3. **Run sandbox experiments** on the development split. Hold the dataset, permissions and scoring constant, and compare success, safety, cost per success, p95 and tokens (experiments A–F).
+4. **Optimize** cost, latency and context.
+5. **Freeze the candidate**, then run the locked test once. Record before/after quality, safety, latency and cost.
+6. **Human approval → GitHub PR → controlled release.** Roll back on regression.
+
+## 4. Continuous-improvement loop (formalized in Phase 10)
+Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
+
+Automation may *propose* changes. It never changes production permissions or locked tests, and it never deploys without approval.

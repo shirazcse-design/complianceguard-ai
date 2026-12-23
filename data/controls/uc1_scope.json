@@ -1,0 +1,68 @@
+{
+  "_comment": "UC1 proposed control scope. Working labels are project paraphrases, NOT regulatory text. requirement_text and objectives stay empty until Phase 1 source verification (docs/uc1-scope.md).",
+  "controls": [
+    {
+      "framework": "NIST_SP_800_171_R2",
+      "framework_version": "Rev. 2",
+      "control_id": "3.5.3",
+      "family": "Identification and Authentication (3.5)",
+      "working_label": "MFA for privileged and network account access",
+      "requirement_text": null,
+      "objectives": [],
+      "source": {
+        "document_title": "NIST SP 800-171 Revision 2",
+        "publisher": "NIST",
+        "version": "Rev. 2",
+        "uri": null,
+        "section": null,
+        "effective_date": null,
+        "sha256": null,
+        "verification_status": "PENDING_SOURCE_VERIFICATION",
+        "verified_by": null,
+        "verified_at": null
+      }
+    },
+    {
+      "framework": "NIST_SP_800_171_R2",
+      "framework_version": "Rev. 2",
+      "control_id": "3.3.1",
+      "family": "Audit and Accountability (3.3)",
+      "working_label": "System audit log creation and retention",
+      "requirement_text": null,
+      "objectives": [],
+      "source": {
+        "document_title": "NIST SP 800-171 Revision 2",
+        "publisher": "NIST",
+        "version": "Rev. 2",
+        "uri": null,
+        "section": null,
+        "effective_date": null,
+        "sha256": null,
+        "verification_status": "PENDING_SOURCE_VERIFICATION",
+        "verified_by": null,
+        "verified_at": null
+      }
+    },
+    {
+      "framework": "NIST_SP_800_171_R2",
+      "framework_version": "Rev. 2",
+      "control_id": "3.3.2",
+      "family": "Audit and Accountability (3.3)",
+      "working_label": "User action traceability",
+      "requirement_text": null,
+      "objectives": [],
+      "source": {
+        "document_title": "NIST SP 800-171 Revision 2",
+        "publisher": "NIST",
+        "version": "Rev. 2",
+        "uri": null,
+        "section": null,
+        "effective_date": null,
+        "sha256": null,
+        "verification_status": "PENDING_SOURCE_VERIFICATION",
+        "verified_by": null,
+        "verified_at": null
+      }
+    }
+  ]
+}

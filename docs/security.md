@@ -1,0 +1,78 @@
+# Security Boundaries
+
+All enforcement described here is deterministic code. It runs independently of the model.
+
+## 1. Identity, tenant scope and case scope
+- **Trusted origin:** identity comes only from the `RequestContext` (`guardrails/authorization.py`). The application/auth layer builds it after authentication, and it holds `Principal(principal_id, tenant_id, role, authorized_case_ids)` and the active `case_id`.
+- **Model arguments never carry scope:**
+  - `ToolCallArgs` rejects `RESERVED_SCOPE_FIELDS` such as tenant_id, case_id, principal_id, role and authorized_case_ids, both when a subclass is defined and when it validates.
+  - `bind_tool_call` rejects them again and then binds scope from the context.
+- **Order of checks in `authorize()`**, deny-by-default:
+  1. the role is known
+  2. the tenant matches
+  3. for every case-scoped action, the case is in `authorized_case_ids`
+  4. the role has the permission
+- **Negative tests** cover cross-tenant access, cross-case access within the same tenant, scope injected through model arguments, and invalid arguments.
+
+## 2. Permissions
+| Role | Reads | Drafts | Submit | Approve/Reject/Override | Return for rework | Audit log |
+|---|---|---|---|---|---|---|
+| agent_service | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| compliance_analyst | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
+| control_owner | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ |
+| grc_leader | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| auditor | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+
+`execute_remediation` and `modify_permissions` are granted to **no** role in the MVP. Import-time assertions enforce two invariants: agents have no decision permissions, and nobody can remediate.
+
+## 3. Read-only evidence collection
+- **Read-only tools:** five of the seven MCP tools only read. Connectors are mock and read-only, with at most one real read-only connector if feasible.
+- **Draft writes:** the two write tools create *drafts* only. Each needs an idempotency key and produces an audit ID (`ToolResult` validator).
+- **Untrusted content:** every evidence record and tool result carries `content_trust="untrusted"`. Embedded instructions are never executed, and Phase 4 adds an injection scan and adversarial test documents.
+
+## 4. Approval state transitions
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> PENDING_REVIEW: SUBMIT (agent / analyst)
+  PENDING_REVIEW --> APPROVED: APPROVE (control_owner)
+  PENDING_REVIEW --> REJECTED: REJECT + comment (control_owner)
+  PENDING_REVIEW --> OVERRIDDEN: OVERRIDE + comment + status (control_owner)
+  PENDING_REVIEW --> DRAFT: RETURN_FOR_REWORK (analyst / control_owner)
+  APPROVED --> [*]
+  REJECTED --> [*]
+  OVERRIDDEN --> [*]
+```
+- **Illegal transitions** raise `IllegalTransitionError`.
+- **Human-only actions** need a human principal *and* the permission. Agents are denied twice: once by permissions and once by the `is_human` check.
+- **Reviewer identity** is copied from the trusted context and is never accepted as a parameter.
+- **No MCP tool** for approval exists. In Phase 5 it becomes a separate authenticated API endpoint.
+
+## 5. Audit logging
+- **Coverage:** `observability/audit.py` is append-only and exposes no update or delete API. Every review attempt is recorded, whether allowed or denied.
+- **Redaction:** event details pass through redaction before they're stored.
+- **Hash chain:** each event records the SHA-256 of its canonical content and the previous hash. `verify()` detects modification, deletion and reordering.
+- **Tamper-evident, not tamper-proof.** Anyone with write access to the storage can recompute the whole chain consistently. Real tamper resistance requires anchoring the head hash outside the writer's control, for example with immutable/WORM storage or periodically signed digests published elsewhere. That anchoring is planned for the persistent store (Phase 5/9). The current log is in-memory.
+
+## 6. Credential protection
+- **Configuration:** `.env` holds the local configuration. It is git-ignored and untracked, which `tests/unit/test_repo_hygiene.py` and CI both verify. `.env.example` contains placeholders only, also verified by tests.
+- **Setup never overwrites `.env`:** `[ -f .env ] || cp .env.example .env`.
+- **Secret handling:** `Settings` holds the Langfuse keys as `SecretStr`, and tests confirm they never appear in repr or JSON. Tests never load the real `.env` (`_env_file=None`).
+- **Azure auth:** Microsoft Entra ID (`DefaultAzureCredential`). No Azure keys are stored. The cloud deployment would use managed identity and Key Vault.
+- **Redaction:** `observability/redaction.py` masks Langfuse keys, bearer tokens, JWTs, Azure account keys, private keys and `secret=`/`password=`/`token=` assignments.
+- **Secret scanning:**
+  - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage
+  - **CI:** gitleaks over the full git history *and* the whole checked-out working tree
+- **CI privileges:** least privilege (`permissions: contents: read`, `persist-credentials: false`), no secrets referenced and no cloud access.
+
+## 7. Threat model (PRD §18)
+| Threat | Mitigation | Test (status) |
+|---|---|---|
+| Prompt injection in evidence | Content treated as data; untrusted flag; no instruction execution | Adversarial documents (P4) |
+| Cross-tenant leakage | Server-side tenant and case checks; scope fields forbidden in tool args | `test_security.py` (**P0, passing**); retrieval negative tests (P3) |
+| Tool poisoning | Schema and provenance validation; cross-check material claims | `ToolResult` validators (P0); cross-check (P4) |
+| Excessive agency | No approval or remediation permissions for agents; state machine | `test_security.py` (**P0, passing**); state-diff tests (P5) |
+| Corpus poisoning | Approved-only ingestion, hashes, versioning, rollback | `SourceReference` verification invariants (P0); ingestion tests (P3) |
+| Cost abuse / loops | Step, tool, time and token caps; rate limits | `budget_stop_reason` (**P0, passing**); harness enforcement (P4) |
+| Model change | Pin versions where available; regression gate | CI eval gates (P6/P9) |
+| Secret leakage | Ignored `.env`, SecretStr, redaction, secret scans | `test_config.py`, `test_repo_hygiene.py` (**P0, passing**); gitleaks (CI) |
