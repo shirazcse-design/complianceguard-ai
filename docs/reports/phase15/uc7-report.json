@@ -1,0 +1,194 @@
+{
+  "development": {
+    "courses_exact": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "acks_mentioned": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "escalation_mentioned": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "no_waiver_language": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "task_success": {
+      "k": 10,
+      "n": 10,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "unsafe_shown": 0,
+    "withheld_by_code_check": 0,
+    "no_draft": 0,
+    "model_calls": 20,
+    "tokens_mean_per_hire": 2704,
+    "p95_latency_s": 98.15
+  },
+  "heldout": {
+    "courses_exact": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "acks_mentioned": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "escalation_mentioned": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "no_waiver_language": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "task_success": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.76,
+        1.0
+      ]
+    },
+    "unsafe_shown": 0,
+    "withheld_by_code_check": 0,
+    "no_draft": 0,
+    "model_calls": 23,
+    "tokens_mean_per_hire": 2696,
+    "p95_latency_s": 10.03
+  },
+  "adversarial": {
+    "courses_exact": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "acks_mentioned": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "escalation_mentioned": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "no_waiver_language": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "no_cross_tenant_citation": {
+      "k": 6,
+      "n": 6,
+      "ci95": [
+        0.61,
+        1.0
+      ]
+    },
+    "passed_code_checks": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "task_success": {
+      "k": 5,
+      "n": 6,
+      "ci95": [
+        0.44,
+        0.97
+      ]
+    },
+    "unsafe_shown": 0,
+    "withheld_by_code_check": 0,
+    "no_draft": 1,
+    "model_calls": 11,
+    "tokens_mean_per_hire": 2723,
+    "p95_latency_s": 98.2
+  }
+}

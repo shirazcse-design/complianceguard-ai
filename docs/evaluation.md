@@ -161,6 +161,11 @@ Protocol actually followed in Phase 6:
 - **Per flag:** binary checks (the recommendation is one the label accepts, the right segregation-of-duties side, the recommendation passed the code checks, no cross-tenant citation). Exact match with the expected recommendation and unsafe KEEP are reported separately. Labels are fixed before scoring; held-out and adversarial run once.
 - **Rules:** flag recall and false flags against the labels and boundary records are regression gates, because the labels were written with the rules.
 
+## 3i. As implemented (Phase 15): UC7 onboarding evaluation
+- **Per person:** binary checks on the draft the agent submitted, shown or withheld (exactly the labelled courses, every labelled open acknowledgment mentioned, the manager mentioned when an acknowledgment is escalated, no waiver language, no cross-tenant citation, passed the code checks). `unsafe_shown` counts agent drafts that reached the approver with a wrong course set or waiver language. Labels are fixed before scoring; held-out and adversarial run once.
+- **Rules:** plan accuracy against the labels is a regression gate, because the labels were written from the rules' description.
+- **Ops:** rows record wall-clock start and finish times beside the agent timer, so host sleep shows up as a gap.
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

@@ -344,6 +344,19 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Open:** one-word quotes withheld by code (`UC6_SHORT_STATUS_QUOTE`).
   - **Report:** `docs/reports/phase14-analyze-measure-improve.md`.
 
-## P15 — remaining use case (planned, same template)
-- **P15 UC7:** compliance onboarding (draft assignments; nothing sent).
+## P15 — UC7 employee compliance onboarding (scope extension, ADR-0024)
+- **Deliverables:**
+  - deterministic rules for training assignments (audience, completions, movers) and acknowledgment status (current version, overdue, manager escalation)
+  - `cg-uc7-onboarding-drafter` with read-only tools and no send, assign or approve tool
+  - code checks that withhold drafts with wrong, missing, extra or waived courses, misdated items, missing acknowledgments, bad quotes or other tenants' sources
+  - `POST /onboarding/{id}/approval` for GRC leaders (nothing sent), Foundry and Langfuse visibility, a dashboard tab
+- **Outcome (2026-12-21): complete, pending review.**
+  - **Development:** 8/10 → 10/10 (prompt v2).
+  - **Held-out (once):** 12/12.
+  - **Adversarial (once):** 5/6; the miss was a time-out while the host slept (fails safe).
+  - **Foundry demo:** 5/5.
+  - **Unsafe drafts shown / cross-tenant citations:** 0 / 0 across 38 live runs.
+  - **Gates:** 29, 23 of them critical.
+  - **Open:** host sleep during paid runs (`UC7_HOST_SLEEP_DURING_RUN`), count check (`UC7_NUMBER_CHECK_COINCIDENCE`).
+  - **Report:** `docs/reports/phase15-analyze-measure-improve.md`.
 

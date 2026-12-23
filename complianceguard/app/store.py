@@ -60,6 +60,12 @@ CREATE TABLE IF NOT EXISTS access_reviews (
     state TEXT NOT NULL,
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS onboarding_drafts (
+    draft_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    state TEXT NOT NULL,
+    body TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_events (
     sequence INTEGER PRIMARY KEY,
     body TEXT NOT NULL
@@ -221,6 +227,32 @@ class Store:
             "SELECT body FROM access_reviews WHERE tenant_id = ? ORDER BY review_id", (tenant_id,)
         )
         return [AccessReviewItem.model_validate_json(r[0]) for r in rows]
+
+    # --- UC7 onboarding drafts -------------------------------------------------------------------
+    def save_onboarding(self, draft) -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO onboarding_drafts (draft_id, tenant_id, state, body) "
+                "VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(draft_id) DO UPDATE SET state = excluded.state, body = excluded.body",
+                (draft.draft_id, draft.tenant_id, draft.state, draft.model_dump_json()),
+            )
+
+    def get_onboarding(self, draft_id: str):
+        from complianceguard.onboarding.models import OnboardingDraft
+
+        row = self._db.execute(
+            "SELECT body FROM onboarding_drafts WHERE draft_id = ?", (draft_id,)
+        ).fetchone()
+        return OnboardingDraft.model_validate_json(row[0]) if row else None
+
+    def list_onboarding(self, tenant_id: str) -> list:
+        from complianceguard.onboarding.models import OnboardingDraft
+
+        rows = self._db.execute(
+            "SELECT body FROM onboarding_drafts WHERE tenant_id = ? ORDER BY draft_id", (tenant_id,)
+        )
+        return [OnboardingDraft.model_validate_json(r[0]) for r in rows]
 
     # --- UC4 system documents -------------------------------------------------------------------
     def save_document(self, draft) -> None:
