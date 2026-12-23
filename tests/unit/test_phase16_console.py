@@ -157,6 +157,9 @@ def test_ui_runs_a_use_case_end_to_end(monkeypatch):
     ).run()
     at.sidebar.button(key="sign_in").click().run()
     assert not at.exception
-    at.button(key="run_uc7").click().run()
+    labels = [t.label for t in at.tabs]
+    assert "UC6 · Access review" not in labels and "UC7 · Onboarding" not in labels
+    assert not {"run_uc6", "run_uc7"} & {b.key for b in at.button}
+    at.button(key="run_uc4").click().run()
     assert not at.exception
-    assert any("Queued as onboarding draft" in i.value for i in at.info)
+    assert any("Queued as document" in i.value for i in at.info)

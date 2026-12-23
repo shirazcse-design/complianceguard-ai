@@ -362,7 +362,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 
 ## P16 — Local demo console (ADR-0025)
 - **Deliverables:**
-  - `python -m complianceguard.app.console`: one local browser console for UC1–UC7 (in-process app, in-memory store, no `.env`)
+  - `python -m complianceguard.app.console`: one local browser console for UC1–UC5; UC6 and UC7 tabs removed at the owner's request (in-process app, in-memory store, no `.env`)
   - scripted runs through the real tools, checks and queues, with every tool call shown as a step; replays of stored live runs with their checks, tokens and trace ids
   - console-only `/demo` routes, scoped to the signed-in tenant, run by analysts and control owners, audited; decisions use each use case's existing endpoint
 - **Outcome (2026-12-22): complete, pending review.** No model calls (no live mode, by decision). 14 new offline tests; 493 tests in total.

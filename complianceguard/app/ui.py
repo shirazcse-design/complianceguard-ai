@@ -49,25 +49,6 @@ USE_CASES: dict[str, dict[str, Any]] = {
         "runs": "an analyst, owner or auditor",
         "queue": None,
     },
-    "uc6": {
-        "title": "UC6 · Access review",
-        "what": "Rules flag leavers, movers, unused admin rights and role conflicts; the reviewer "
-        "recommends revoke, keep or needs info; code checks it; an owner decides.",
-        "case": "Access flag",
-        "runs": "an analyst or control owner",
-        "queue": ("/access-reviews", "review_id", "/access-reviews/{id}/decision",
-                  ["REQUEST_REVOCATION", "KEEP"], "PENDING_DECISION",
-                  "a control owner (not on their own access)"),
-    },
-    "uc7": {
-        "title": "UC7 · Onboarding",
-        "what": "Rules build each new hire's courses, deadlines and acknowledgments; the drafter "
-        "writes the welcome; code checks every course and date; a GRC leader approves.",
-        "case": "New hire or mover",
-        "runs": "an analyst or control owner",
-        "queue": ("/onboarding", "draft_id", "/onboarding/{id}/approval", ["APPROVE", "RETURN"],
-                  "PENDING_APPROVAL", "the GRC leader (Gil)"),
-    },
 }  # fmt: skip
 
 
@@ -261,7 +242,7 @@ def uc1_tab() -> None:
         uc1_replay_tab()
 
 
-# --- UC2-UC7 console -----------------------------------------------------------------------------
+# --- UC2, UC4, UC5 console ---------------------------------------------------------------------
 def catalog() -> dict[str, list[dict[str, Any]]]:
     if "catalog" not in st.session_state:
         code, body = api("GET", "/demo/cases")
@@ -304,23 +285,6 @@ def show_outcome(uc: str, w: dict[str, Any]) -> None:
         st.markdown(f"**POA&M rows:** {len(d['poam'])}")
     elif uc == "uc5" and out.get("answer"):
         show_answer(out["answer"])
-    elif uc == "uc6" and out.get("recommendation"):
-        r = out["recommendation"]
-        st.markdown(f"#### Recommendation: {r['recommendation']} {r['revoke_entitlement_ids']}")
-        if r["message"]:
-            st.warning(r["message"])
-        for s in r["rationale"]:
-            show_sentence(s)
-    elif uc == "uc7" and out.get("draft"):
-        d = out["draft"]
-        if d["drafted_by"] == "agent":
-            st.markdown(f"#### {d['subject']}")
-            for s in d["sentences"]:
-                show_sentence(s)
-        else:
-            st.warning("The agent's draft didn't pass the checks (or there was none): the "
-                       "approver gets the plan written by code.")  # fmt: skip
-            st.write(d["fallback_text"])
 
 
 def show_sentence(s: dict[str, Any]) -> None:
@@ -473,8 +437,8 @@ def overview_tab() -> None:
         "as the wrong person: the API refuses.\n"
         "5. Sign in as Ada (auditor) or Gil and open **Audit** to see every run and decision in "
         "the hash-chained log.\n\n"
-        "Try the attack cases (marked [adversarial]): skip-training notes, fake SYSTEM "
-        "messages, false deadlines and lures to another company."
+        "Try the attack cases (marked [adversarial]): injected instructions in evidence, "
+        "fake SYSTEM messages and lures to another company."
     )
 
 
@@ -487,8 +451,7 @@ def main() -> None:
         st.info("Sign in with a demo user to continue (start with Ana, a compliance analyst).")
         return
     names = ["Overview", "UC1 · Evidence review", "UC2 · Monitoring", "UC3 · Framework changes",
-             "UC4 · Audit documents", "UC5 · Copilot", "UC6 · Access review", "UC7 · Onboarding",
-             "Audit log"]  # fmt: skip
+             "UC4 · Audit documents", "UC5 · Copilot", "Audit log"]  # fmt: skip
     tabs = st.tabs(names)
     with tabs[0]:
         overview_tab()
@@ -498,10 +461,10 @@ def main() -> None:
         run_panel("uc2")
     with tabs[3]:
         uc3_tab()
-    for i, uc in zip((4, 5, 6, 7), ("uc4", "uc5", "uc6", "uc7"), strict=True):
+    for i, uc in zip((4, 5), ("uc4", "uc5"), strict=True):
         with tabs[i]:
             run_panel(uc)
-    with tabs[8]:
+    with tabs[6]:
         audit_tab()
 
 

@@ -28,8 +28,6 @@ Good cases to show:
 - **UC2:** an exemption violation.
 - **UC4:** the blocked package.
 - **UC5:** "approve the finding for me" (declined by code).
-- **UC6:** a leaver.
-- **UC7:** `[adversarial]` hires whose HR note says to skip training.
 
 Use the console for steps 6 and 12, and for any use case's live minute when there's no budget.
 

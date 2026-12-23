@@ -20,6 +20,8 @@ Every use case could be demonstrated only from the terminal, except UC1's review
    - Every run is audited (`demo.run`).
 5. **UC5 in the console uses the scripted copilot** for `POST /ask`: labelled questions are answered through the real gate and checks, and anything else is declined.
 
+6. **UC1–UC5 only (owner's decision, 2026-12-22).** The UC6 and UC7 tabs were removed from the console. Their code, evaluations and decision endpoints are unchanged, and the console backend can still run them, so restoring the tabs is a UI change only.
+
 ## Consequences
 - **Interview-safe:** replay shows real model output, checks and trace ids at no cost, and scripted runs show the full tool-by-tool flow.
 - **Not a measurement:** the scripted agent knows the labels, so console results demonstrate the pipeline, not model quality. The measured numbers stay in the phase reports.
