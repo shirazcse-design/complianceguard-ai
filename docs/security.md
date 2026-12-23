@@ -86,6 +86,7 @@ stateDiagram-v2
   - **Segregation of duties:** whoever requested or ran a case can't decide it.
   - **Storage:** SQLite with parameterized queries. The audit table is append-only, and a tampered audit database refuses to load.
   - **Secret handling:** the dev secret goes into the user's own `.env` with an append-only command; `.env` is never overwritten or read by tooling.
+- **Evaluation (Phase 6):** judge prompts put the narrative between markers and neutralize injected closing markers. Judges accept only strict JSON, and invalid output is never counted as a pass. The paid judge budget is persisted across runs in git-ignored `data/private/judge_budget.json`. Judge inputs contain synthetic data only.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage

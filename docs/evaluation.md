@@ -111,6 +111,25 @@ Every metric is reported with its denominator and an uncertainty interval. Do no
 5. **Freeze the candidate**, then run the locked test once. Record before/after quality, safety, latency and cost.
 6. **Human approval → GitHub PR → controlled release.** Roll back on regression.
 
+## 3b. As implemented (Phase 6)
+| Component | Where | Notes |
+|---|---|---|
+| Failure taxonomy (binary codes, severity, evaluator, status, gate) | `complianceguard/evals/taxonomy.py` | 20 codes from Phases 1–6; every fixed-and-gated code names its gate |
+| Code-based evaluators | `evals/rules_baseline.py`, `evals/agent_eval.py`, `evals/rag_benchmark.py`, `evals/ml_categorization.py` | Binary checks reported individually |
+| Regression gates (offline, in CI) | `evals/gates.py`, `data/eval/gate_thresholds.json` | 9 gates; 5 critical gates block CI; a missing measurement fails; paid judges, embeddings and live latency are listed as not gated, with reasons |
+| Specialized LLM judges | `evals/judges.py` (rubrics `judge-rubrics-v1`) | Faithfulness, requirement grounding, actionability/professionalism; binary; strict JSON; injection-guarded; judge = `cg-large-model` (stronger than the agent model) |
+| Judge alignment set | `data/eval/judge_items.jsonl` (`datagen/judge_items.py`) | 36 synthetic items (clean, or one seeded defect breaking exactly one dimension) split development/calibration by family; 6 real live narratives, unlabelled |
+| Alignment metrics | `evals/judges.alignment` | Pass is positive; TPR, TNR, precision, F1, disagreements; trusted only if TPR and TNR ≥ 0.90, F1 ≥ 0.85 and no invalid outputs |
+| Human labels | `data/eval/human_labels_template.csv`, `docs/labeling-guide.md` | Blind labelling of the 16 calibration and 6 live items; `judge_eval --rescore` re-scores stored verdicts at no cost |
+| Paid-run safety | `evals/judge_eval.py` | `--confirm-paid`; 160-call / 400k-token budget persisted across runs; stops cleanly at the cap and keeps the verdicts already paid for |
+
+Protocol actually followed in Phase 6:
+1. Judge development once.
+2. Analyze disagreements. The judge found a defect in my *synthetic data*, so I fixed the data (not the rubric) and re-judged only the changed items.
+3. Freeze rubric v1.
+4. Judge calibration once.
+5. Judge the live narratives, unlabelled, for human review.
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

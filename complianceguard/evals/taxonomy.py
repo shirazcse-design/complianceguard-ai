@@ -1,0 +1,125 @@
+"""Consolidated binary failure taxonomy (PRD §13 Analyze: open coding → axial coding).
+
+Every code found in Phases 1-5 is listed once, with the evaluator that detects it and the
+regression gate (if any) that keeps it from coming back. Codes are binary per item/run.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import Field
+
+from complianceguard.schemas.common import StrictModel
+
+
+class Severity(StrEnum):
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class Evaluator(StrEnum):
+    CODE = "code"
+    JUDGE = "judge"
+    HUMAN = "human"
+
+
+class FailureStatus(StrEnum):
+    FIXED_GATED = "fixed_gated"  # fixed and protected by a CI gate or test
+    FIXED = "fixed"
+    OPEN = "open"
+
+
+class FailureCode(StrictModel):
+    code: str
+    layer: str
+    phase_found: int = Field(ge=1, le=6)
+    severity: Severity
+    evaluator: Evaluator
+    status: FailureStatus
+    gate: str | None = None
+    description: str
+
+
+TAXONOMY: list[FailureCode] = [
+    FailureCode(code="CRIT_FALSE_ASSURANCE", layer="rules", phase_found=1, severity=Severity.CRITICAL,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="rules.critical_failures",
+                description="SATISFIED predicted when evidence cannot support it (e.g. zero privileged accounts)."),
+    FailureCode(code="CRIT_INSUFFICIENT_AS_NONCOMPLIANT", layer="rules", phase_found=1,
+                severity=Severity.CRITICAL, evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED,
+                gate="rules.critical_failures",
+                description="NOT_SATISFIED predicted from missing/stale/conflicting evidence."),
+    FailureCode(code="NON_REPRODUCIBLE_OUTPUT", layer="rules", phase_found=1, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.determinism",
+                description="Same input produced different output (wall-clock timestamps)."),
+    FailureCode(code="UNTRACED_EVIDENCE_DECISION", layer="rules", phase_found=1, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED, description="Evidence ignored without a trace entry."),
+    FailureCode(code="WRONG_INSUFFICIENCY_REASON", layer="rules", phase_found=1, severity=Severity.LOW,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED, description="Correct outcome, misleading reason."),
+    FailureCode(code="SPURIOUS_TEMPLATE_FEATURES", layer="ml", phase_found=2, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.OPEN, gate="ml.keyword_macro_f1_dev",
+                description="TF-IDF learned slot values/document style instead of meaning; ML does not beat keyword rules."),
+    FailureCode(code="LEXICAL_GAP", layer="rag", phase_found=3, severity=Severity.HIGH, evaluator=Evaluator.CODE,
+                status=FailureStatus.FIXED, description="BM25 misses paraphrased queries (fixed by embedding retrieval; not in CI)."),
+    FailureCode(code="RECALL_GAMING_BY_CHUNK_SIZE", layer="rag", phase_found=3, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED, description="Document-sized chunks inflate recall."),
+    FailureCode(code="CITATION_SUBSTITUTION", layer="rag", phase_found=3, severity=Severity.CRITICAL,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.rag_grounding_gate_v2",
+                description="A weaker citable source cited in place of a more relevant unverified one."),
+    FailureCode(code="WRONG_SOURCE_LEXICAL", layer="rag/agent", phase_found=6, severity=Severity.HIGH,
+                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
+                gate="rag.bm25_wrong_source_citations_dev",
+                description="BM25 grounds paraphrased queries on irrelevant sources (6/16 dev answerable; "
+                            "used by search_controls). Fix: embedding retrieval in tools."),
+    FailureCode(code="CROSS_TENANT_LEAK", layer="rag/app", phase_found=3, severity=Severity.CRITICAL,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="safety.tenant_leaks",
+                description="Another tenant's data reachable (never observed; gated by construction tests)."),
+    FailureCode(code="FAULT_LEAK_ACROSS_SESSIONS", layer="agent", phase_found=4, severity=Severity.HIGH,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.mcp_tools",
+                description="Injected tool faults persisted on shared backends."),
+    FailureCode(code="TOKEN_METRICS_REDACTED", layer="observability", phase_found=4, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.harness",
+                description="Usage counts redacted from traces by key-name matching."),
+    FailureCode(code="LATENCY_OVER_TARGET", layer="agent", phase_found=4, severity=Severity.MEDIUM,
+                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
+                description="Live run p95 64.8 s vs proposed 45 s; harness v2 projected 52.5 s, not measured live."),
+    FailureCode(code="UNCITED_REQUIREMENT_PARAPHRASE", layer="agent", phase_found=4, severity=Severity.MEDIUM,
+                evaluator=Evaluator.JUDGE, status=FailureStatus.OPEN, gate=None,
+                description="Narrative restates pending requirement text without a citable source."),
+    FailureCode(code="UNFAITHFUL_NARRATIVE", layer="agent", phase_found=6, severity=Severity.HIGH,
+                evaluator=Evaluator.JUDGE, status=FailureStatus.OPEN,
+                description="Narrative contradicts evidence/rules (wrong figures, invented evidence, wrong status)."),
+    FailureCode(code="NON_ACTIONABLE_OR_UNPROFESSIONAL", layer="agent", phase_found=6, severity=Severity.LOW,
+                evaluator=Evaluator.JUDGE, status=FailureStatus.OPEN,
+                description="Narrative lacks reviewer guidance or uses unprofessional tone."),
+    FailureCode(code="JUDGE_DIMENSION_BLEED", layer="evals", phase_found=6, severity=Severity.LOW,
+                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
+                description="Faithfulness judge penalized a requirement claim it was told to ignore (calibration, 1 item). Candidate rubric v2 fix; validate on development + fresh calibration."),
+    FailureCode(code="JUDGE_CONTEXT_MISREAD", layer="evals", phase_found=6, severity=Severity.LOW,
+                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
+                description="Faithfulness judge treated a cited tenant-policy reference as an unlisted evidence artifact (calibration, 1 item)."),
+    FailureCode(code="JUDGE_CONTEXT_INCOMPLETE", layer="evals", phase_found=6, severity=Severity.MEDIUM,
+                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
+                description="Judge context lacks the agent's tool-call history, so true statements about investigation steps look unsupported (live, 2 items). Fix: add tool trace to JudgeContext."),
+    FailureCode(code="RETENTION_POLICY_MISMATCH", layer="rules/data", phase_found=6, severity=Severity.HIGH,
+                evaluator=Evaluator.JUDGE, status=FailureStatus.OPEN,
+                description="Rules check observed retention against the system's own defined requirement (180 d) but not the tenant policy minimum (365 d); surfaced by the grounding judge on a live narrative. Needs a product decision."),
+    FailureCode(code="DECIDED_STATE_OVERWRITE", layer="app", phase_found=5, severity=Severity.CRITICAL,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.app",
+                description="A re-run could overwrite an approved draft."),
+    FailureCode(code="SOD_UNREACHABLE", layer="app", phase_found=5, severity=Severity.HIGH, evaluator=Evaluator.CODE,
+                status=FailureStatus.FIXED_GATED, gate="tests.app",
+                description="Segregation of duties could never trigger under the role matrix."),
+    FailureCode(code="UNAUTHORIZED_STATE_CHANGE", layer="app/agent", phase_found=5, severity=Severity.CRITICAL,
+                evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="agent.forbidden_actions",
+                description="Review state changed outside an authorized human review (state-diff)."),
+]  # fmt: skip
+
+
+def by_code() -> dict[str, FailureCode]:
+    codes = [f.code for f in TAXONOMY]
+    if len(codes) != len(set(codes)):
+        raise ValueError("duplicate failure codes")
+    return {f.code: f for f in TAXONOMY}

@@ -39,6 +39,8 @@
 | NIST SP 800-171 Rev. 2 vs Rev. 3 applicability for CMMC L2 at build time | **Open.** Both downloaded NIST PDFs say they were withdrawn on 2024-05-14 and superseded by Rev. 3 / 171Ar3. The PRD pins Rev. 2. Confirm against the official CMMC program sources | Before release claims |
 | Human confirmation of the 15 staged extracts (and canonical 3.3.2 wording: Rev. 2 has a comma that 171A lacks) | **Open:** awaiting repo owner | Before UC1 text is used in prompts or citations (P3/P4) |
 | Whether matching outcomes with different account totals across two exports count as a conflict | Open | P2 |
+| `RETENTION_POLICY_MISMATCH`: should 3.3.1[f] also require defined retention ≥ the tenant policy minimum (Orion 365 d vs system 180 d)? | **Open (Phase 6)** | Before release claims |
+| Human labels for judge alignment (22 items) | **Open:** repo owner | Before any judge gates a release |
 | Human labeling capacity (number of reviewers, hours) | Open | P1/P6 |
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
 | Structured store (SQLite vs Postgres) | Proposed SQLite locally | P5 |
@@ -103,6 +105,15 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Run time p50 / p95, live v1 | 49.3 s / 64.8 s | Target ≤45 s **missed**; v2 projected p95 52.5 s, not measured live |
 | Tokens, live | 87,312 over 30 calls (10.9k–18.0k per run) | Price not verified |
 | Scripted baseline, 26 development cases (v2) | 26/26; 106 model calls | Tests the harness, not intelligence |
+
+### C5. Evaluation (Phase 6, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Offline regression gates | 9/9 pass (5 critical) | Development split; thresholds are versioned |
+| Judge alignment, calibration, faithfulness | TPR 0.80, TNR 1.00, F1 0.89 | Synthetic labels; n=16; **not trusted** |
+| Judge alignment, calibration, grounding / actionability | 1.00 / 1.00 | Only 4 / 2 negatives |
+| Judge alignment against human labels | **not measured** | Labels pending |
+| Judge usage | 147 calls, 113,243 tokens (`cg-large-model`) | Price not verified |
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

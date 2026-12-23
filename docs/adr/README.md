@@ -17,3 +17,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0011](0011-numpy-vector-store-and-retrieval-config.md) | NumPy in-memory store; section chunks with embedding retrieval; no-substitution grounding gate (refines 0006) |
 | [0012](0012-agent-harness-and-tool-runtime.md) | MCP SDK v2; BM25/direct-lookup tool retrieval; stored Foundry responses (synthetic only); rules own the status |
 | [0013](0013-application-layer-auth-persistence-and-review.md) | Signed dev auth (dev/test only); SQLite with append-only, verified audit; separate review endpoint; segregation of duties; scripted-only API runs |
+| [0014](0014-llm-judges-and-regression-gates.md) | Narrow binary large-model judges; controlled-defect alignment set; human labels required for gating; offline CI regression gates |
