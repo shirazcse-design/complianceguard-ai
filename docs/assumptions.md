@@ -53,6 +53,8 @@
 | Judge context v2 and rubric (tool history, summaries, tenant filter, cited policy facts) | **Measured (Phase 10, IMP-0001):** 6/7 criteria met; awaiting your approve/reject decision | Before judges can be trusted |
 | IMP-0002 writer prompt v2 | **Proposed (Phase 10):** sandbox deferred; not on the v1.0 path | When config F matters |
 | UC4 writer v3 for over-elaboration (`UC4_WRITER_EMBELLISHMENT`) | **Open (Phase 12):** 2/4 development packages blocked by the verifier under v2 | Before UC4 is shown as production-ready |
+| UC5 number check vs explicit corrections ("365, not 180") | **Open (Phase 13):** fails safe today; proposed rule must be measured on development first | Before UC5 is shown as production-ready |
+| UC5 policy retrieval: synonym-aware or embedding search | **Open (Phase 13):** embedding queries are paid | When UC5 scales beyond the demo |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
 | Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |

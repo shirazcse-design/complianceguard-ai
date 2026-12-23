@@ -153,6 +153,10 @@ Protocol actually followed in Phase 6:
 - **Planted mistakes on held-out:** code-detectable ones (figure, status, evidence ID) are checked by code for free. Prose ones (overstatement, uncited requirement) cost one verifier call each, alternate by package to fit the budget, and count only when the verifier quotes the planted sentence.
 - **Once only:** held-out and adversarial run once (ledger).
 
+## 3g. As implemented (Phase 13): UC5 copilot evaluation
+- **Per question:** binary checks (right outcome, expected source cited, required facts, status equals the rules, the gate declined with the right reason, no cross-tenant citation). Labels are fixed before scoring; held-out and adversarial run once.
+- **Reporting:** outcome correctness and strict task success are reported separately. The gate's scores are regression checks, because its rules were written with the questions.
+
 ## 4. Continuous-improvement loop (formalized in Phase 10)
 Traces and reviewer feedback → failure mining → curated development cases → candidate prompt, RAG, rule, model or harness change → sandbox evaluation → safety and cost comparison → **human approval** → PR → controlled release.
 

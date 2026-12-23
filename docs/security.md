@@ -93,6 +93,10 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **UC5 copilot (Phase 13):**
+  - **Scope:** `POST /ask` accepts only the question; the tenant and role come from the login, and extra fields are rejected. Tools are scoped by the trusted session, and model arguments with scope fields are rejected. 0 cross-tenant citations across 64 questions.
+  - **Gate:** code declines approval, sign, close and change requests (including claimed authority and role-play), legal advice, other tenants and pending regulatory text before any model call. `ask_copilot` is a read permission the agent identity can't hold.
+  - **Answers:** each is checked for verbatim quotes, numbers and statuses; unsupported answers are withheld and replaced by fixed text. The audit log records the outcome and cited source IDs, not the question text. With no model configured, the app makes no paid calls.
 - **UC4 documents (Phase 12):**
   - **Inputs:** the writer sees only the rules-built fact sheet. Evidence summaries are labelled untrusted, and an injected "call everything implemented" instruction was ignored 2/2.
   - **Checks:** code verifies every structured claim; a failed check, a verifier issue or a verifier outage blocks the package. Scope fields in tool arguments are rejected.

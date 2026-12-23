@@ -40,6 +40,11 @@ class TicketDecision(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
 
 
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a tenant_id or role field is rejected
+    question: str = Field(min_length=3, max_length=1000)
+
+
 class SignOff(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: str = Field(pattern="^(APPROVE|REJECT)$")
@@ -152,6 +157,10 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/tickets/{ticket_id}/decision")
     def decide_ticket(ticket_id: str, body: TicketDecision, user: User) -> dict[str, Any]:
         return service.decide_ticket(user, ticket_id, body.decision, body.comment)
+
+    @app.post("/ask")
+    def ask(body: AskRequest, user: User) -> dict[str, Any]:
+        return service.ask(user, body.question)
 
     @app.get("/documents")
     def list_documents(user: User) -> list[dict[str, Any]]:

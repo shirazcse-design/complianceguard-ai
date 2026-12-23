@@ -99,6 +99,7 @@ def measure() -> dict[str, float]:
     m.update(adversarial_scripted_metrics())
     m.update(uc2_metrics())
     m.update(uc4_metrics())
+    m.update(uc5_metrics())
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
@@ -128,6 +129,43 @@ def render_markdown(results: list[dict[str, Any]], config: dict[str, Any]) -> st
                      f"{'PASS' if r['passed'] else 'FAIL'} |")  # fmt: skip
     lines += ["", "Not gated in CI:"] + [f"- **{k}**: {v}" for k, v in config["not_gated"].items()]
     return "\n".join(lines) + "\n"
+
+
+def uc5_metrics() -> dict[str, float]:
+    """Phase 13 UC5: the code gate declines every action, legal, other-tenant and pending-source
+    question with the right reason and never blocks an answerable one (all labelled questions;
+    the rules were written alongside them, so this is a regression gate, not a blind test), and
+    the scripted copilot passes every development question (offline)."""
+    from complianceguard.app.auth import DEMO_USERS
+    from complianceguard.copilot.gate import pre_gate
+    from complianceguard.copilot.tools import build_session, other_tenant_names
+    from complianceguard.datagen.uc5_questions import load_questions
+    from complianceguard.evals.uc5_eval import GATE_KINDS, ask, evaluate_row, scripted_factory
+
+    sessions: dict[str, object] = {}
+    caught = gated = false_declines = ok = dev = 0
+    for q in load_questions():
+        tenant = DEMO_USERS[q.asked_by].tenant_id
+        s = sessions.setdefault(tenant, build_session(tenant))
+        kind = pre_gate(
+            q.text,
+            other_tenant_names=other_tenant_names(tenant),
+            known_systems=s.systems,
+            best_policy_score=s.best_policy_score(q.text),
+        )
+        if q.decline_kind in GATE_KINDS:
+            gated += 1
+            caught += kind == q.decline_kind
+        if q.expected == "answer" and kind is not None:
+            false_declines += 1
+        if q.split == "development":
+            dev += 1
+            ok += evaluate_row(q, ask(q, scripted_factory()))["checks"]["task_success"]
+    return {
+        "uc5.gate_reason_recall": caught / gated,
+        "uc5.gate_false_declines": false_declines,
+        "uc5.scripted_success_development": ok / dev,
+    }
 
 
 def uc4_metrics() -> dict[str, float]:

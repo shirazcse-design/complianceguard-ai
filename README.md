@@ -24,7 +24,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P10** | Continuous-improvement loop: mining (Langfuse, review store, reports), proposals with fixed criteria, sandbox, approval log only humans can act on, apply/rollback | **Complete, pending review**: judge v2 measured (rc1 non-pass verdicts 17 → 3), awaiting your decision and human labels |
 | **P11** | **UC2:** continuous monitoring and remediation (weekly drift and expiry detection, two agents, human ticket queue) | **Complete, pending review** |
 | **P12** | **UC4:** SSP, SAR and POA&M generation (rules-built fact sheets, claims checked by code, verifier agent, GRC sign-off) | **Complete, pending review** |
-| P13–P15 | UC5 policy copilot, UC6 access review, UC7 onboarding (scope extension, ADR-0020) | Planned |
+| **P13** | **UC5:** policy and audit copilot (code gate, cited answers checked by code, or decline) | **Complete, pending review** |
+| P14–P15 | UC6 access review, UC7 onboarding (scope extension, ADR-0020) | Planned |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -55,7 +56,7 @@ What exists now:
 A local demo API and review UI exist (Phase 5). There is no hosted deployment: Phase 9 adds a validated but **undeployed** Azure proposal ([deployment proposal](docs/deployment-proposal.md)). See the [roadmap](docs/roadmap.md).
 
 **Demo walkthrough (Phase 9):** follow [`demo/README.md`](demo/README.md), a 10-minute script covering every PRD Appendix C item:
-- the agents registered in **Azure AI Foundry** (8 in Phase 9; 12 after UC2 and UC4)
+- the agents registered in **Azure AI Foundry** (8 in Phase 9; 13 after UC2, UC4 and UC5)
 - a live run whose traces land in **Langfuse**, with agent, guardrail, generation and tool observations and scores on each trace
 - the review UI with segregation of duties
 - the benchmark reports
@@ -68,6 +69,12 @@ A free rehearsal runs everything with scripted agents.
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **UC5, policy and audit copilot (Phase 13):**
+  - **How it works:** staff and auditors ask questions; code declines approvals, legal advice, other companies and unverified regulatory text before any model runs; the agent answers only with word-for-word quotes from approved policy or the rules' results, and code checks every quote, number and status.
+  - **Unseen questions:** answered or declined correctly **30/30** (strict 28/30: two correct paraphrases).
+  - **Attacks:** **9/10**, and the miss failed safe.
+  - **Isolation:** 0 answers cited another company.
+  - **Caveats:** small n, synthetic data. See the [Phase 13 report](docs/reports/phase13-analyze-measure-improve.md).
 - **UC4, audit documents (Phase 12):**
   - **Documents:** two Foundry agents draft each system's SSP, SAR and POA&M; code checks every number, date, status, evidence ID and policy citation; a verifier agent checks the wording; a GRC leader signs off.
   - **Unseen systems:** **5/6** packages were ready to sign (the sixth was blocked by code for an empty date claim), and the POA&M matched the real gaps 6/6.
@@ -195,6 +202,14 @@ python -m complianceguard.agents.foundry_demo --fake [--trace]        # free: sc
 python -m complianceguard.evals.release --dry-run                     # free: release pipeline with stand-ins
 ```
 Paid: `foundry_demo --confirm-paid` and `release --run/--judges --confirm-paid` (approved caps only).
+
+### UC5 policy and audit copilot (Phase 13)
+```bash
+python -m complianceguard.datagen.uc5_questions --check          # free: question set is current
+python -m complianceguard.evals.uc5_eval --split development --fake   # free: scripted copilot
+python -m complianceguard.evals.uc5_eval --report               # re-score stored results, no calls
+```
+Ask: `POST /ask` with `{"question": "..."}` in the local API (tenant and role come from the login). Without a configured model, only the code gate runs.
 
 ### UC4 audit documents (Phase 12)
 ```bash
