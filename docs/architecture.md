@@ -38,11 +38,29 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 
 ## 2. Components
 
-### 2.1 Streamlit frontend (*planned, Phase 5*)
+### 2.1 Streamlit frontend (*implemented in Phase 5*)
+**As built:** `app/ui.py` is a thin client over the API:
+- sign in as a demo user
+- cases list, create a case, and run an assessment (scripted)
+- review view: rules status, sufficiency, agent view, reviewer-attention flags, narrative, gap, next action, decision path, citations, remediation draft
+- review form for permitted roles, review history
+- audit tab for auditors and GRC leaders
+
+It contains no business logic.
+
+**Original plan:**
 - **Screens:** case intake, assessment progress, and a findings review that shows evidence links, citations, uncertainty and the decision path. There is also an approval queue and a trace link per run.
 - **Behavior:** the UI calls the API and holds no business logic. Approve, reject and override go to a dedicated endpoint. The UI never calls the agent to do them.
 
-### 2.2 FastAPI backend (*planned, Phase 5*)
+### 2.2 FastAPI backend (*implemented in Phase 5*; ADR-0013)
+**As built:**
+- **API** (`app/api.py`): verifies signed dev tokens (dev and test only) and builds the trusted context server-side.
+- **Routes:** intake, case list, scripted run, drafts, the **separate** `POST /drafts/{id}/review`, and audit.
+- **Errors:** 401, 403, 404 (also for other tenants, so existence isn't leaked), 409 and 422.
+- **Service** (`app/service.py`): holds the rules.
+- **Store** (`app/store.py`): SQLite with parameterized queries and an append-only audit table whose hash chain is re-verified on load.
+
+**Original plan:**
 - **Responsibilities:**
   - authentication (a local dev stub first, then Entra ID)
   - building the trusted `RequestContext` with principal, tenant and authorized cases
@@ -139,7 +157,7 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 - **Unsupervised (P1, optional):** Isolation Forest vs a fixed threshold for unusual patterns, measured by reviewed precision@k. Its outputs are *candidate signals, not proof*.
 - **Tooling:** local scikit-learn so experiments are reproducible, with versioned data and models.
 
-### 2.10 Human-in-the-loop approvals (*implemented as a deterministic core in Phase 0*)
+### 2.10 Human-in-the-loop approvals (*deterministic core Phase 0; API, persistence, segregation of duties and UI in Phase 5*)
 - **State machine:** `guardrails/approval.py`.
   - DRAFT → PENDING_REVIEW → APPROVED, REJECTED or OVERRIDDEN.
   - RETURN_FOR_REWORK sends a finding back to DRAFT.

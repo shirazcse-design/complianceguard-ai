@@ -13,7 +13,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | **Complete, pending review** (LLM arm stubbed; Isolation Forest deferred) |
 | P3 RAG and retrieval benchmark | v0.2 | 4–6 | **Complete, pending review** (framework text still pending verification) |
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | **Complete, pending review** (v2 harness not yet measured live) |
-| P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | Planned |
+| P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | **Complete, pending review** |
 | P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | Planned |
 | P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | Planned |
 | P8 UC3 limited cross-framework mapping | v0.3 | 3–4 | Planned |
@@ -178,6 +178,16 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - state-diff tests
   - an audit record for every review
 - **Dependencies:** P4.
+
+- **Outcome (2026-12-18):**
+  - **Backend:** FastAPI with signed dev-only tokens; SQLite persistence (parameterized queries; append-only audit re-verified on load).
+  - **Review path:** the separate review endpoint is the only state-changing path. Segregation of duties is enforced: requesters and runners can't decide their own cases.
+  - **Isolation and integrity:** other tenants get 404; re-runs are refused once a draft is under review or decided.
+  - **UI:** the Streamlit review UI is a thin client.
+  - **API runs:** scripted agent only (ADR-0013).
+  - **Tests:** 15 app tests, including the state-diff invariant, audit tamper detection and a UI smoke test; 275 tests in total.
+  - **Report:** `docs/reports/phase5-analyze-measure-improve.md`.
+  - **Acceptance criteria:** negative tests for unauthorized writes and approvals *met*; state-diff tests *met*; an audit record for every review *met*.
 
 ## P6 — Evaluation: Analyze and Measure, formalized (v0.3; CG-08, CG-B07)
 - **Deliverables:**

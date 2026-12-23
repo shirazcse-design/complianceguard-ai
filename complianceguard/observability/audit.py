@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable, Iterable
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -60,8 +61,19 @@ def _compute_hash(payload: dict[str, Any]) -> str:
 class AuditLog:
     """In-memory append-only audit log. No update or delete operations are exposed."""
 
-    def __init__(self) -> None:
+    def __init__(self, sink: Callable[[AuditEvent], None] | None = None) -> None:
         self._events: list[AuditEvent] = []
+        self._sink = sink  # e.g. append-only persistence; called after each append
+
+    @classmethod
+    def from_events(
+        cls, events: Iterable[AuditEvent], sink: Callable[[AuditEvent], None] | None = None
+    ) -> AuditLog:
+        """Rebuild a log from persisted events, refusing a broken chain."""
+        log = cls(sink=sink)
+        log._events = list(events)
+        log.verify()
+        return log
 
     def append(
         self,
@@ -90,6 +102,8 @@ class AuditLog:
         }
         event = AuditEvent(**payload, hash=_compute_hash(payload))
         self._events.append(event)
+        if self._sink is not None:
+            self._sink(event)
         return event
 
     @property

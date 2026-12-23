@@ -1,0 +1,242 @@
+"""Application service: intake, assessment runs, human review and audit (CG-01, CG-06, CG-09).
+
+All business rules live here or below (guardrails, rules, harness); the API and UI are thin.
+- Identity: a verified `DemoUser` becomes a `Principal` whose authorized cases are the cases of
+  their tenant. Request bodies never set identity or scope.
+- Cross-tenant lookups return NotFound, so case existence is not leaked.
+- Runs use the offline scripted agent only (Phase 5 decision); live models stay CLI-only.
+- Re-running is refused while any draft is under review or decided, so decided state can't be
+  overwritten.
+- Review goes through `apply_review_action` with segregation of duties: whoever requested or
+  ran a case cannot approve, reject or override its findings.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from typing import Any
+
+from complianceguard.agents.harness import run_case
+from complianceguard.agents.model import ScriptedModel
+from complianceguard.agents.scripted import ReferencePolicy
+from complianceguard.app.auth import DemoUser
+from complianceguard.app.store import Store
+from complianceguard.evals.dataset import REPO_ROOT, case_for, load_scenarios
+from complianceguard.guardrails.approval import apply_review_action
+from complianceguard.guardrails.authorization import (
+    Action,
+    Principal,
+    RequestContext,
+    require,
+)
+from complianceguard.intake import IntakeError, validate_case_request
+from complianceguard.mcp.drafts import AssessmentDraft
+from complianceguard.mcp.session import build_backends, make_session
+from complianceguard.mcp.tools import ToolBackends
+from complianceguard.observability.audit import AuditOutcome
+from complianceguard.schemas.evaluation import DatasetSplit
+from complianceguard.schemas.findings import FindingStatus
+from complianceguard.schemas.review import ReviewAction, ReviewState
+
+SEED_REQUESTER = "analyst-ana"
+
+
+class NotFound(LookupError):
+    pass
+
+
+class Conflict(RuntimeError):
+    pass
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _known_systems() -> dict[str, frozenset[str]]:
+    tenant = json.loads((REPO_ROOT / "data/synthetic/uc1/tenant.json").read_text())
+    orion = tenant["policy"]["tenant_id"]
+    return {
+        orion: frozenset(s["system_id"] for s in tenant["systems"]),
+        "tenant-vega-synth": frozenset({"sys-vega-erp"}),
+    }
+
+
+class AppService:
+    def __init__(self, store: Store, backends: ToolBackends | None = None) -> None:
+        self.store = store
+        self.backends = backends or build_backends()
+        self.systems = _known_systems()
+
+    # --- identity --------------------------------------------------------------------------------
+    def principal(self, user: DemoUser) -> Principal:
+        return Principal(
+            principal_id=user.user_id,
+            tenant_id=user.tenant_id,
+            role=user.role,
+            authorized_case_ids=frozenset(self.store.case_ids_for_tenant(user.tenant_id)),
+        )
+
+    def context(self, user: DemoUser, case_id: str | None = None) -> RequestContext:
+        return RequestContext(
+            principal=self.principal(user), case_id=case_id, request_id=f"req-{_now().timestamp()}"
+        )
+
+    def _case(self, user: DemoUser, case_id: str):
+        found = self.store.get_case(case_id)
+        if found is None or found[0].tenant_id != user.tenant_id:
+            raise NotFound("case not found")
+        return found
+
+    def _audit(self, user: DemoUser, action: str, case_id: str | None, details: dict) -> None:
+        self.store.audit.append(
+            tenant_id=user.tenant_id,
+            case_id=case_id,
+            actor_id=user.user_id,
+            actor_role=user.role.value,
+            action=action,
+            outcome=AuditOutcome.SUCCEEDED,
+            details=details,
+        )
+
+    # --- cases -----------------------------------------------------------------------------------
+    def create_case(self, user: DemoUser, raw: dict[str, Any]) -> dict[str, Any]:
+        case = validate_case_request(
+            raw, self.context(user), known_systems=self.systems.get(user.tenant_id, frozenset())
+        )
+        if self.store.get_case(case.case_id) is not None:
+            raise IntakeError(["case_id already exists"])
+        self.store.add_case(case)
+        self._audit(user, "case.create", case.case_id, {"controls": case.scope.control_ids})
+        return case.model_dump(mode="json")
+
+    def list_cases(self, user: DemoUser) -> list[dict[str, Any]]:
+        out = []
+        for case in self.store.list_cases(user.tenant_id):
+            drafts = self.store.list_drafts(case.case_id)
+            out.append(
+                case.model_dump(mode="json")
+                | {"review_states": [d.approval.state.value for d in drafts]}
+            )
+        return out
+
+    def seed_demo_cases(self) -> int:
+        """Load development scenarios as cases (requested by the seed analyst)."""
+        added = 0
+        for sc in load_scenarios(split=DatasetSplit.DEVELOPMENT):
+            if self.store.get_case(sc.case_id) is None:
+                case = case_for(sc).model_copy(update={"requested_by": SEED_REQUESTER})
+                self.store.add_case(case, as_of=sc.as_of.isoformat())
+                added += 1
+        return added
+
+    # --- assessment runs ----------------------------------------------------------------------
+    def run_assessment(self, user: DemoUser, case_id: str) -> dict[str, Any]:
+        case, as_of = self._case(user, case_id)
+        ctx = self.context(user, case_id)
+        require(ctx.principal, Action.RUN_ASSESSMENT, tenant_id=case.tenant_id, case_id=case_id)
+        existing = self.store.list_drafts(case_id)
+        if any(d.approval.state is not ReviewState.DRAFT for d in existing):
+            raise Conflict("a draft for this case is already under review or decided")
+        run_number = len({d.draft_id.rsplit("-", 2)[-2] for d in existing}) + 1
+        session = make_session(
+            case.tenant_id,
+            case_id,
+            datetime.fromisoformat(as_of) if as_of else _now(),
+            backends=self.backends,
+            audit=self.store.audit,
+            run_tag=f"r{run_number}",
+        )
+        result = run_case(case, session, ScriptedModel(ReferencePolicy))
+        self.store.record_run(case_id, user.user_id, _now().isoformat())
+        for draft in session.drafts.values():
+            self.store.save_draft(draft)
+        for rem in session.remediation_drafts.values():
+            self.store.save_remediation(rem, case_id, case.tenant_id)
+        self._audit(user, "assessment.run", case_id, {"model": result.model,
+                    "stop_reason": result.stop_reason.value})  # fmt: skip
+        return {
+            "case_id": case_id,
+            "model": result.model,
+            "stop_reason": result.stop_reason.value,
+            "fallback_used": result.fallback_used,
+            "draft_ids": [d.draft_id for d in session.drafts.values()],
+        }
+
+    # --- drafts and review -----------------------------------------------------------------------
+    def _draft(self, user: DemoUser, draft_id: str) -> AssessmentDraft:
+        draft = self.store.get_draft(draft_id)
+        if draft is None or draft.approval.tenant_id != user.tenant_id:
+            raise NotFound("draft not found")
+        ctx = self.context(user, draft.approval.case_id)
+        require(ctx.principal, Action.READ_EVIDENCE, tenant_id=user.tenant_id,
+                case_id=draft.approval.case_id)  # fmt: skip
+        return draft
+
+    def list_drafts(self, user: DemoUser, case_id: str) -> list[dict[str, Any]]:
+        self._case(user, case_id)
+        ctx = self.context(user, case_id)
+        require(ctx.principal, Action.READ_EVIDENCE, tenant_id=user.tenant_id, case_id=case_id)
+        return [self.draft_view(d) for d in self.store.list_drafts(case_id)] + [
+            {"remediation": r.model_dump(mode="json")}
+            for r in self.store.list_remediations(case_id)
+        ]
+
+    def get_draft(self, user: DemoUser, draft_id: str) -> dict[str, Any]:
+        return self.draft_view(self._draft(user, draft_id))
+
+    def review(
+        self,
+        user: DemoUser,
+        draft_id: str,
+        action: ReviewAction,
+        comment: str | None = None,
+        override_status: FindingStatus | None = None,
+    ) -> dict[str, Any]:
+        draft = self._draft(user, draft_id)
+        case_id = draft.approval.case_id
+        record = apply_review_action(
+            draft.approval,
+            action,
+            self.context(user, case_id),
+            self.store.audit,
+            comment=comment,
+            override_status=override_status,
+            conflicted_principal_ids=self.store.conflicted_principals(case_id),
+        )
+        updated = draft.model_copy(update={"approval": record})
+        self.store.save_draft(updated)
+        return self.draft_view(updated)
+
+    @staticmethod
+    def draft_view(d: AssessmentDraft) -> dict[str, Any]:
+        f = d.finding
+        return {
+            "draft_id": d.draft_id,
+            "case_id": d.approval.case_id,
+            "control_id": f.control_id,
+            "status": f.status.value,
+            "final_status": d.approval.final_status.value if d.approval.final_status else None,
+            "review_state": d.approval.state.value,
+            "sufficiency": f.sufficiency.level.value,
+            "reasons": [r.value for r in f.sufficiency.reasons],
+            "gap_description": f.gap_description,
+            "next_action": f.next_action.value,
+            "decision_path": f.decision_path,
+            "narrative": d.narrative,
+            "cited_evidence_ids": d.cited_evidence_ids,
+            "cited_chunk_ids": d.cited_chunk_ids,
+            "agent_assessment": d.agent_assessment.value if d.agent_assessment else None,
+            "reviewer_attention": d.reviewer_attention,
+            "authored_by": d.authored_by,
+            "history": [h.model_dump(mode="json") for h in d.approval.history],
+        }
+
+    # --- audit --------------------------------------------------------------------------------
+    def audit_log(self, user: DemoUser) -> dict[str, Any]:
+        require(self.principal(user), Action.READ_AUDIT_LOG, tenant_id=user.tenant_id, case_id=None)
+        self.store.audit.verify()
+        events = [e.model_dump(mode="json") for e in self.store.audit.events
+                  if e.tenant_id == user.tenant_id]  # fmt: skip
+        return {"chain_verified": True, "events": events}

@@ -28,6 +28,7 @@ class Role(StrEnum):
 
 class Action(StrEnum):
     CREATE_CASE = "create_case"
+    RUN_ASSESSMENT = "run_assessment"
     READ_CONTROLS = "read_controls"
     READ_EVIDENCE = "read_evidence"
     READ_SYSTEM_CONFIG = "read_system_config"
@@ -73,9 +74,18 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
     Role.AGENT_SERVICE: _READS | _DRAFTS | {Action.SUBMIT_FOR_REVIEW},
     Role.COMPLIANCE_ANALYST: _READS
     | _DRAFTS
-    | {Action.CREATE_CASE, Action.SUBMIT_FOR_REVIEW, Action.RETURN_FOR_REWORK},
+    | {
+        Action.CREATE_CASE,
+        Action.RUN_ASSESSMENT,
+        Action.SUBMIT_FOR_REVIEW,
+        Action.RETURN_FOR_REWORK,
+    },
+    # Control owners may request and run assessments of their controls; segregation of duties
+    # (guardrails.approval) then stops them from deciding findings on cases they requested/ran.
     Role.CONTROL_OWNER: _READS
     | {
+        Action.CREATE_CASE,
+        Action.RUN_ASSESSMENT,
         Action.APPROVE_FINDING,
         Action.REJECT_FINDING,
         Action.OVERRIDE_FINDING,
