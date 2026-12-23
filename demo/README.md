@@ -19,7 +19,7 @@ Everything shown is synthetic data and original implementation; no course materi
 | 12 | 10 | **A measured improvement** | Phase 7: evaluator v2 and contract-v2 prompt (config C/D vs A/B); Phase 6: grounding gate v2 fixed CITATION_SUBSTITUTION; Phase 9: the dry run found and fixed a harness crash on tool failure (FALLBACK_VALIDATION_CRASH) |
 
 ## Demo console (free, in the browser)
-`python -m complianceguard.app.console` opens one local console with a tab per use case. For each one:
+`.venv/bin/python -m complianceguard.app.console` opens one local console with a tab per use case. For each one:
 1. Sign in as Ana and run a case: **scripted** (deterministic stand-in agent) or **replay** (a stored live run with its trace id).
 2. Walk through the steps.
 3. Switch to the decider and decide; try the wrong person first to show the refusal.

@@ -183,9 +183,9 @@ python -m complianceguard.ml.regression             # remediation-days spike
 
 ### Demo console (offline, no cost, one command)
 ```bash
-python -m complianceguard.app.console      # opens http://localhost:8501; Ctrl+C to stop
+.venv/bin/python -m complianceguard.app.console      # opens http://localhost:8501; Ctrl+C to stop
 ```
-It needs no API server and no `.env`, and it makes no model calls. Each use case has a tab:
+Run it from the repository folder. If you've activated the environment (`source .venv/bin/activate`), plain `python -m complianceguard.app.console` works too. It needs no API server and no `.env`, and it makes no model calls. Each use case has a tab:
 1. Pick a case, including the attack cases marked `[adversarial]`.
 2. Run it with the **scripted** agent, or **replay** the stored live run (real model output, its checks, tokens and Langfuse trace id).
 3. Follow the step-by-step walkthrough: rules → each tool call → code checks → queue.

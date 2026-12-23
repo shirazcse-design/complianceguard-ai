@@ -1,7 +1,7 @@
 """One-command local demo console (Phase 16).
 
-    python -m complianceguard.app.console            # opens http://localhost:8501
-    python -m complianceguard.app.console --port 8600
+    .venv/bin/python -m complianceguard.app.console   # opens http://localhost:8501
+    .venv/bin/python -m complianceguard.app.console --port 8600
 
 Runs the Streamlit UI against an in-process app with a fresh in-memory store: no API server, no
 `.env`, and no model calls (scripted and replayed agents only). Stop it with Ctrl+C.

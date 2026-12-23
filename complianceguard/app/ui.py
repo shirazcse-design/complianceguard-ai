@@ -1,7 +1,7 @@
 """Streamlit demo console (Phase 5 review UI, extended in Phase 16). A thin client: every rule is
 enforced by the API.
 
-    python -m complianceguard.app.console         # one command: in-process app, no server, free
+    .venv/bin/python -m complianceguard.app.console   # one command: in-process, no server, free
     streamlit run complianceguard/app/ui.py       # against the API at CG_API_BASE_URL
 
 Each use case has a tab: pick a case, run it with the scripted agents or replay a stored live

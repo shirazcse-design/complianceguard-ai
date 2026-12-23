@@ -7,7 +7,7 @@
 Every use case could be demonstrated only from the terminal, except UC1's review UI. The hosted Claude dashboard explains the use cases but can't run anything: it is a sandboxed page with no access to the code, the local app or any credentials. The owner wants to run each use case's demo from a browser, without paid calls.
 
 ## Decisions
-1. **Extend the local Streamlit UI into a console**, started with one command (`python -m complianceguard.app.console`). It runs the FastAPI app in-process with a fresh in-memory store and no `.env`, like the existing in-process test mode. There is no hosted deployment.
+1. **Extend the local Streamlit UI into a console**, started with one command (`.venv/bin/python -m complianceguard.app.console`). It runs the FastAPI app in-process with a fresh in-memory store and no `.env`, like the existing in-process test mode. There is no hosted deployment.
 2. **Two run modes, neither of which calls a model:**
    - **Scripted:** the use case's deterministic reference agent runs through the real tools, code checks and queue. A recording wrapper turns each tool call and result into a step. It accepts only `ScriptedModel`, so a paid client can't be passed in.
    - **Replay:** a live run stored by an evaluation (`docs/reports/phase11-15`) is rebuilt into the same queue item, with its recorded checks, tokens, latency and Langfuse trace id. A replayed item gets its own id (`-replay`), so it can sit beside a scripted run of the same case.
