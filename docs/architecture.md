@@ -72,7 +72,15 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 - **Uses:** Langfuse datasets, scores and annotation queues support Analyze → Measure → Improve (see `docs/evaluation.md`). Foundry telemetry supplements it for model execution.
 - **Status:** connectivity is already verified by `scripts/test_langfuse.py`, as reported by the user before Phase 0.
 
-### 2.6 Vector database and RAG (*planned, Phase 3*; ADR-0006, ADR-0007)
+### 2.6 Vector database and RAG (*implemented in Phase 3*; ADR-0006, ADR-0007, ADR-0011)
+**As built:**
+- **Ingestion:** `rag/corpus.py` accepts approved policies whose content hash matches, plus NIST extracts with their verification status. Rejections are reported.
+- **Chunking:** section-aware, or word windows of 40, 80 or 160 words.
+- **Retrievers** (`rag/retrievers.py`): BM25, TF-IDF and NumPy exact cosine search over cached `cg-embedding-model` vectors, plus an RRF hybrid. All of them filter to the requester's tenant plus `global` **before scoring**.
+- **Grounding gate** (`rag/grounding.py`): cites only VERIFIED or APPROVED chunks above the threshold that rank above any pending chunk. Otherwise it abstains and reports what's pending.
+- **Selected configuration:** section chunks + embedding retrieval at k=5.
+
+**Original plan:**
 - **Corpus:** the verified NIST SP 800-171 Rev. 2 / 800-171A text and CMMC L2 references, plus synthetic policies and evidence. Only approved documents are ingested.
 - **Chunk metadata:** source URI, section, version, effective date, SHA-256, tenant and access labels.
 - **Baseline:** a local vector store with tenant-filtered retrieval. Experiments compare naive vector search, hybrid BM25 + vector with reranking, and bounded iterative retrieval. They also vary chunking (256/512/1024 tokens vs control-aware) and top-k (3/5/10).

@@ -13,6 +13,7 @@ ComplianceGuard AI is an agentic enterprise compliance management platform. It i
 - **UC1 controls:** NIST SP 800-171 Rev. 2 **3.5.3**, **3.3.1** and **3.3.2** (see `docs/uc1-scope.md`). Official text is `PENDING_SOURCE_VERIFICATION` until Phase 1 verification.
 - **Status:** see `docs/roadmap.md`. Work one phase at a time, and stop for human review between phases.
 - **Source text:** staged in `data/sources/uc1_extracts.json` and awaiting human confirmation. Never promote it without the user's explicit confirmation and their name as verifier. NIST has withdrawn Rev. 2 (superseded by Rev. 3), and its CMMC applicability is an open decision.
+- **RAG discipline:** filter by tenant before scoring. Cite only VERIFIED or APPROVED chunks, and never substitute a weaker source for a pending one. Re-embedding is paid: run `rag.embeddings build --confirm-paid` only with approval.
 - **ML discipline:** ML never changes a finding's status (`ml/triage.py` enforces this). Don't commit pickled models. Paid LLM calls need explicit budget approval.
 - **Evaluation discipline:** evaluate on the development split only. Never run the locked test outside a release candidate, and never tune on calibration data.
 
@@ -39,7 +40,8 @@ complianceguard/  config.py | intake.py | schemas/ | guardrails/ | observability
                   datagen/ (UC1 scenarios, evidence text, remediation history) |
                   evals/ (splits, metrics, rules baseline, ML categorization) |
                   ml/ (keyword, TF-IDF, LLM slot, triage, regression) |
-                  app/ agents/ rag/ mcp/ (placeholders)
+                  rag/ (ingest, chunking, retrievers, grounding gate, embedding cache) |
+                  app/ agents/ mcp/ (placeholders)
 tests/unit/       offline tests (no network, never read .env)
 data/             synthetic data only; controls/, sources/, synthetic/uc1/, eval/ (generated: do not hand-edit)
 docs/reports/     measured results with sample sizes and caveats

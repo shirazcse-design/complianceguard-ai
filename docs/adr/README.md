@@ -14,3 +14,4 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0008](0008-session-vs-persistent-memory.md) | Session memory plus a curated, human-approved institutional store |
 | [0009](0009-mcp-vs-direct-function-calls.md) | MCP server plus a direct-call adapter for tests |
 | [0010](0010-local-vs-cloud-deployment.md) | Local first; Container Apps proposed after approval |
+| [0011](0011-numpy-vector-store-and-retrieval-config.md) | NumPy in-memory store; section chunks with embedding retrieval; no-substitution grounding gate (refines 0006) |

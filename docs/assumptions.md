@@ -18,6 +18,10 @@
     - The required audit event types and the 90-day maximum evidence age are **synthetic organization-defined values**, not regulatory thresholds.
     - When two current exports both report full MFA but different account totals, the result is not flagged as a conflict (open question below).
 11. **Phase 2:** triage defaults to keyword rules, because ML showed no measured advantage. The 0.6 confidence threshold is a proposed default and isn't calibrated: 57 of 90 calibration predictions fall below it. Remediation-day estimates are illustrative only.
+12. **Phase 3:**
+    - Embedding vectors are cached locally and git-ignored, so CI can't run the embedding arms and they're reported as not run there.
+    - The abstention threshold (development, cosine 0.405 for the selected config) is tuned on 22 development queries and isn't robust.
+    - Grounding gate v2 deliberately prefers abstaining over citing a weaker source.
 
 ## Open decisions (PRD §21 and Phase 0)
 | Decision | Status | Needed by |
@@ -72,6 +76,15 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Gap recall, development split | 6/6 | Same caveat; n is small |
 | Targeted probe defects found in v1 / remaining in v2 | 4 / 0 | Probes are unit tests, not dataset scenarios |
 | Calibration split and locked test | **not evaluated** for rules | Reserved for judge alignment and the release candidate |
+
+### C3. RAG (Phase 3, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Recall@5, calibration: BM25 / embedding (section chunks) | 0.67 / 0.92 | 12 answerable queries; author-written gold |
+| Paraphrased-query Recall@5, calibration: BM25 / embedding | 0.33 / 0.83 | 6 paraphrased queries |
+| Wrong-source citations, calibration: gate v1 / v2 | 4 / 0 | v2 also withholds 2 answers v1 grounded correctly |
+| Cross-tenant leaks (all configurations, development and calibration) | 0 | Filtered before scoring, by construction |
+| Embedding build | 2 requests, 5,655 tokens | Price not verified |
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

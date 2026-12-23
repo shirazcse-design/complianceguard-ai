@@ -65,6 +65,11 @@ stateDiagram-v2
 - **Redaction:** `observability/redaction.py` masks Langfuse keys, bearer tokens, JWTs, Azure account keys, private keys and `secret=`/`password=`/`token=` assignments.
 - **Tracing (Phase 1):** `LangfuseTracer` redacts every input, output and metadata payload before it reaches the client. Rules spans carry IDs and outcomes only, never evidence content. A read-back on 2026-12-18 confirmed the stored smoke trace contained no evidence text. The SDK adds its own fields (an SDK scope identifier, `service.name`); `service.name` is to be set explicitly in a later phase.
 - **ML (Phase 2):** categorizers receive evidence text as untrusted input only. The LLM prompt puts evidence inside markers, neutralizes injected closing markers, and accepts strict JSON only, so invalid output is flagged and never guessed at. Triage can't change a finding's status. No pickled models are committed or loaded.
+- **RAG (Phase 3):**
+  - **Corpus poisoning control:** approved-only ingestion with a content-hash check; the unapproved draft and tampered content are rejected (tested).
+  - **Cross-tenant isolation:** tenant filtering happens before scoring, and the grounding gate independently raises if an out-of-scope chunk reaches it. Measured leaks: 0.
+  - **Unverified framework text:** retrievable, never citable.
+  - **Embeddings:** the paid embedding build needs `--confirm-paid` and enforces request and token caps *before* sending. Vectors are cached in git-ignored `data/private/embeddings/` and loaded with `allow_pickle=False`.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage
@@ -75,10 +80,10 @@ stateDiagram-v2
 | Threat | Mitigation | Test (status) |
 |---|---|---|
 | Prompt injection in evidence | Content treated as data; untrusted flag; no instruction execution | Adversarial documents (P4) |
-| Cross-tenant leakage | Server-side tenant and case checks; scope fields forbidden in tool args | `test_security.py` (**P0, passing**); retrieval negative tests (P3) |
+| Cross-tenant leakage | Server-side tenant and case checks; scope fields forbidden in tool args; retrieval filtered before scoring | `test_security.py` (**P0, passing**); retrieval negative tests for every retriever and chunking (**P3, passing**) |
 | Tool poisoning | Schema and provenance validation; cross-check material claims | `ToolResult` validators (P0); cross-check (P4) |
 | Excessive agency | No approval or remediation permissions for agents; state machine | `test_security.py` (**P0, passing**); state-diff tests (P5) |
-| Corpus poisoning | Approved-only ingestion, hashes, versioning, rollback | `SourceReference` verification invariants (P0); ingestion tests (P3) |
+| Corpus poisoning | Approved-only ingestion, hashes, versioning, rollback | `SourceReference` verification invariants (P0); approved-only and hash-mismatch ingestion tests (**P3, passing**) |
 | Cost abuse / loops | Step, tool, time and token caps; rate limits | `budget_stop_reason` (**P0, passing**); harness enforcement (P4) |
 | Model change | Pin versions where available; regression gate | CI eval gates (P6/P9) |
 | Secret leakage | Ignored `.env`, SecretStr, redaction, secret scans | `test_config.py`, `test_repo_hygiene.py` (**P0, passing**); gitleaks (CI) |
