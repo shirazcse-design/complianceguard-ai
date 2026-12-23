@@ -24,6 +24,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from complianceguard.active_versions import load_active
 from complianceguard.agents.harness import HARNESS_VERSION
 from complianceguard.agents.multi_agent import INVESTIGATOR_TOOLS, WRITER_TOOLS
 from complianceguard.agents.prompt import (
@@ -31,11 +32,10 @@ from complianceguard.agents.prompt import (
     INVESTIGATOR_INSTRUCTIONS,
     INVESTIGATOR_PROMPT_VERSION,
     PROMPT_VERSION,
-    WRITER_INSTRUCTIONS,
-    WRITER_PROMPT_VERSION,
+    active_writer,
     tool_specs,
 )
-from complianceguard.evals.judges import RUBRIC_VERSION, RUBRICS
+from complianceguard.evals.judges import RUBRIC_SETS
 from complianceguard.mapping.methods import (
     PROMPT_VERSION as MAPPING_PROMPT_VERSION,
 )
@@ -116,8 +116,7 @@ def agent_specs() -> list[AgentSpec]:
             "small",
             "UC1 multi-agent writer (Phase 7 config F): writes assessment and remediation drafts "
             "from a system-built handoff.",
-            WRITER_INSTRUCTIONS,
-            WRITER_PROMPT_VERSION,
+            *active_writer(),
             tuple(t for t in all_tools if t in WRITER_TOOLS),
         ),
         AgentSpec(
@@ -137,11 +136,12 @@ def agent_specs() -> list[AgentSpec]:
             TARGET_PROMPT_VERSION,
         ),
     ]
+    rubric_version = load_active().judge_rubrics
     for dim, desc in judge_desc.items():
         specs.append(AgentSpec(
             f"cg-judge-{dim.replace('_', '-')}", "large",
-            f"LLM judge ({RUBRIC_VERSION}), informational only until human-aligned: {desc}.",
-            RUBRICS[dim], RUBRIC_VERSION,
+            f"LLM judge ({rubric_version}), informational only until human-aligned: {desc}.",
+            RUBRIC_SETS[rubric_version][dim], rubric_version,
         ))  # fmt: skip
     return specs
 

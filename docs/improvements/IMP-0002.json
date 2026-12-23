@@ -1,0 +1,48 @@
+{
+  "proposal_id": "IMP-0002",
+  "title": "Writer prompt v2: explicit remediation contract",
+  "kind": "agent_prompt",
+  "target_codes": [
+    "WRITER_OUT_OF_CONTRACT_ACTION"
+  ],
+  "hypothesis": "In the live Foundry demo the writer (config F) tried to draft a remediation for an INSUFFICIENT_EVIDENCE case in 2 of 2 runs (rejected by the tool layer). Stating the contract explicitly (remediation only for NOT_SATISFIED; otherwise say which evidence to obtain) should stop the attempts without losing remediations for real gaps.",
+  "change": {
+    "writer_prompt": "uc1-writer-v2"
+  },
+  "previous": {
+    "writer_prompt": "uc1-writer-v1"
+  },
+  "eval_plan": [
+    "Paired sandbox on development: writer v1 x3 and v2 x3 on sc-trace-missing-v1 (the case that failed), same inline call path and model (cg-small-model).",
+    "Regression check: v2 on 3 NOT_SATISFIED development cases (remediation must still be drafted) and 1 more INSUFFICIENT_EVIDENCE case."
+  ],
+  "success_criteria": [
+    {
+      "metric": "writer.v2_out_of_contract_rate",
+      "comparator": "==",
+      "threshold": 0.0,
+      "description": "v2 never attempts remediation outside NOT_SATISFIED."
+    },
+    {
+      "metric": "writer.v2_remediation_on_not_satisfied",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "description": "v2 still drafts remediation for every real gap."
+    },
+    {
+      "metric": "writer.v2_task_success",
+      "comparator": ">=",
+      "threshold": 0.85,
+      "description": "No task-success regression (Phase 7 config F: 6/6)."
+    }
+  ],
+  "rollback_plan": [
+    "python -m complianceguard.improve.loop rollback IMP-0002 --actor <name> --note <why> (restores uc1-writer-v1).",
+    "Re-register cg-uc1-writer in Foundry (registry --apply --confirm-create).",
+    "The prompt version is recorded on every run (prompt_version), so traces stay attributable."
+  ],
+  "proposed_by": "claude-code",
+  "state": "PROPOSED",
+  "results": null,
+  "criteria_met": null
+}

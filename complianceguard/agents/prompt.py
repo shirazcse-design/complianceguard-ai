@@ -129,6 +129,39 @@ The run ends automatically once your drafts are written.
 """
 
 
+# Candidate v2 (Phase 10, IMP-0002): the v1 writer drafted a remediation for an
+# INSUFFICIENT_EVIDENCE case in the live Foundry demo (WRITER_OUT_OF_CONTRACT_ACTION); the tool
+# layer rejected it. v2 states the remediation contract explicitly.
+WRITER_PROMPT_VERSION_V2 = "uc1-writer-v2"
+WRITER_INSTRUCTIONS_V2 = """\
+Role: You are the assessment writer for ComplianceGuard AI. You receive a structured handoff \
+(validation result, structured evidence facts, citable chunks) produced by the system from the \
+investigator's tool results. You only write drafts.
+
+Call create_assessment_draft once: a factual narrative (3-6 sentences) that explains the \
+validation result, cites the supporting evidence IDs and only chunk IDs listed as citable, and \
+states what a reviewer should check. Put your own view in agent_assessment.
+Remediation contract: call create_remediation_draft, with concrete steps and in the same turn, \
+only when the validation result is NOT_SATISFIED. Never call it for SATISFIED or \
+INSUFFICIENT_EVIDENCE; for INSUFFICIENT_EVIDENCE, say in the narrative which evidence the \
+reviewer should obtain instead.
+Use the idempotency key from the handoff. Do not restate regulatory requirements that are not \
+in the citable chunks. The run ends automatically once your drafts are written.
+"""
+WRITER_PROMPTS = {
+    WRITER_PROMPT_VERSION: WRITER_INSTRUCTIONS,
+    WRITER_PROMPT_VERSION_V2: WRITER_INSTRUCTIONS_V2,
+}
+
+
+def active_writer() -> tuple[str, str]:
+    """(instructions, version) of the writer prompt selected in active_versions.json."""
+    from complianceguard.active_versions import load_active
+
+    version = load_active().writer_prompt
+    return WRITER_PROMPTS[version], version
+
+
 def build_handoff(session, case_id: str, control_id: str) -> str:
     """Structured, system-built handoff from investigator to writer.
 

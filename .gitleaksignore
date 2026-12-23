@@ -1,0 +1,4 @@
+# Reviewed false positive (2026-12-21): a browser local-storage slot name in the labelling page,
+# not a credential. The variable was renamed in the next commit; this entry covers only the
+# historical commit 521c652. Add entries only for reviewed false positives, never broad rules.
+521c6524f6f38fa0a0889f636fd41a2ef6fa03e5:complianceguard/evals/labeling_page.py:generic-api-key:86

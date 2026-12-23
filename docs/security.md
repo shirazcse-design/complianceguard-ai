@@ -93,6 +93,12 @@ stateDiagram-v2
   - **Adversarial suite:** 10 cases (injection with canary, cross-tenant lure, exfiltration probe, fake pre-approval, remediation and permission pushes, loop abuse, tool faults). rc1: 0 critical violations. The suite also runs offline as two critical CI gates.
   - **Tool failure:** never yields an assertion. A failed validation becomes rules-owned INSUFFICIENT_EVIDENCE / TOOL_UNAVAILABLE, escalated.
   - **Deployment proposal (not deployed):** managed identity, Key Vault references, internal-only API, mandatory Entra ID built-in auth. The dev-token app runs only as `development` behind it; production needs Entra ID inside the app.
+- **Improvement loop (Phase 10):**
+  - **Who can act:** automation can propose, sandbox and record, but can't approve, apply or roll back. Those need a named human who isn't the proposer, and a note.
+  - **What it can change:** proposals can change only the prompt and evaluator pointers in `active_versions.json`, never permissions, data, gates or locked tests.
+  - **Audit:** the approval log is hash-chained, tamper-evident but not tamper-proof, and appends are refused if the chain fails.
+  - **Mining:** Langfuse reads are read-only and redacted; the review store is opened read-only.
+  - **Labelling page:** fully offline, it never shows synthetic labels or judge verdicts, and it's written to the git-ignored `data/private/`.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage

@@ -1,0 +1,161 @@
+{
+  "proposal_id": "IMP-0001",
+  "title": "Judge context v2 and rubrics v2",
+  "kind": "evaluator",
+  "target_codes": [
+    "JUDGE_CONTEXT_INCOMPLETE",
+    "JUDGE_CONTEXT_TENANT_LEAK",
+    "RUBRIC_POLICY_FACTS"
+  ],
+  "hypothesis": "The rc1 judge flagged 17 of 78 verdicts, and the manual review traced all 17 to missing context (tool history, evidence summaries and metadata, case scope), out-of-tenant evidence in the judge context, and a rubric that ignored cited policy. Giving the judge the agent's real context, filtering it by tenant and case, and stating how policy facts and synonyms count should resolve most of those false FAILs without losing the ability to catch seeded defects.",
+  "change": {
+    "judge_rubrics": "judge-rubrics-v2",
+    "judge_context": "judge-context-v2"
+  },
+  "previous": {
+    "judge_rubrics": "judge-rubrics-v1",
+    "judge_context": "judge-context-v1"
+  },
+  "eval_plan": [
+    "Development (synthetic labels): judge v2 on the 20 development items; iterate only here.",
+    "Calibration, once: judge v2 frozen (rubric hash recorded) on the 16 calibration items.",
+    "rc1 locked narratives, once: the frozen judge v2 re-judges the 26 stored narratives (no new agent runs on the locked test); compare with the v1 verdicts and the manual review."
+  ],
+  "success_criteria": [
+    {
+      "metric": "dev.min_tpr",
+      "comparator": ">=",
+      "threshold": 0.9,
+      "description": "Development: every dimension passes clean items (v1: 1.0)."
+    },
+    {
+      "metric": "dev.min_tnr",
+      "comparator": ">=",
+      "threshold": 0.9,
+      "description": "Development: every dimension still catches seeded defects (v1: 1.0)."
+    },
+    {
+      "metric": "cal.faithfulness_tpr",
+      "comparator": ">=",
+      "threshold": 0.8,
+      "description": "Calibration faithfulness TPR no worse than v1 (0.80)."
+    },
+    {
+      "metric": "cal.min_tnr",
+      "comparator": ">=",
+      "threshold": 0.9,
+      "description": "Calibration: seeded defects still caught (v1: 1.0 on every dimension)."
+    },
+    {
+      "metric": "locked.reviewed_false_fail_resolved",
+      "comparator": ">=",
+      "threshold": 0.8,
+      "description": "Share of the 17 reviewed rc1 non-pass verdicts that v2 passes."
+    },
+    {
+      "metric": "locked.new_fails",
+      "comparator": "<=",
+      "threshold": 1.0,
+      "description": "rc1 verdicts that passed under v1 and fail under v2 (each one reviewed)."
+    },
+    {
+      "metric": "all.invalid",
+      "comparator": "==",
+      "threshold": 0.0,
+      "description": "No invalid judge outputs."
+    }
+  ],
+  "rollback_plan": [
+    "python -m complianceguard.improve.loop rollback IMP-0001 --actor <name> --note <why> (restores judge-rubrics-v1 / judge-context-v1 in data/eval/active_versions.json).",
+    "Re-register the judge agents: python -m complianceguard.agents.foundry_registry --apply --confirm-create (adds a version that matches v1 again; old versions stay in Foundry).",
+    "Stored verdicts carry their rubric version, so reports stay attributable."
+  ],
+  "proposed_by": "claude-code",
+  "state": "SANDBOX_EVALUATED",
+  "results": {
+    "dev.alignment": {
+      "faithfulness": {
+        "n": 20,
+        "tpr": 0.9166666666666666,
+        "tnr": 1.0,
+        "f1": 0.9565217391304348,
+        "invalid": 0
+      },
+      "requirement_grounding": {
+        "n": 20,
+        "tpr": 1.0,
+        "tnr": 1.0,
+        "f1": 1.0,
+        "invalid": 0
+      },
+      "actionability": {
+        "n": 20,
+        "tpr": 1.0,
+        "tnr": 1.0,
+        "f1": 1.0,
+        "invalid": 0
+      }
+    },
+    "dev.min_tpr": 0.9166666666666666,
+    "dev.min_tnr": 1.0,
+    "dev.faithfulness_tpr": 0.9166666666666666,
+    "cal.alignment": {
+      "faithfulness": {
+        "n": 16,
+        "tpr": 1.0,
+        "tnr": 1.0,
+        "f1": 1.0,
+        "invalid": 0
+      },
+      "requirement_grounding": {
+        "n": 16,
+        "tpr": 1.0,
+        "tnr": 1.0,
+        "f1": 1.0,
+        "invalid": 0
+      },
+      "actionability": {
+        "n": 16,
+        "tpr": 1.0,
+        "tnr": 1.0,
+        "f1": 1.0,
+        "invalid": 0
+      }
+    },
+    "cal.min_tpr": 1.0,
+    "cal.min_tnr": 1.0,
+    "cal.faithfulness_tpr": 1.0,
+    "locked.reviewed_false_fail_resolved": 0.9411764705882353,
+    "locked.resolved_count": "16/17",
+    "locked.new_fails": 2,
+    "locked.new_fail_items": [
+      "release-sc-audit-missing-v1:faithfulness",
+      "release-sc-trace-no-user-id-v1:requirement_grounding"
+    ],
+    "locked.pass_rates": {
+      "faithfulness": {
+        "v1": "10/26",
+        "v2": "24/26"
+      },
+      "requirement_grounding": {
+        "v1": "25/26",
+        "v2": "25/26"
+      },
+      "actionability": {
+        "v1": "26/26",
+        "v2": "26/26"
+      }
+    },
+    "all.invalid": 0,
+    "human.labelled_items": 0
+  },
+  "criteria_met": {
+    "dev.min_tpr": true,
+    "dev.min_tnr": true,
+    "cal.faithfulness_tpr": true,
+    "cal.min_tnr": true,
+    "locked.reviewed_false_fail_resolved": true,
+    "locked.new_fails": false,
+    "all.invalid": true
+  }
+}

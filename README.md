@@ -21,7 +21,7 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P7** | Model × harness × orchestration experiments A–F (small/large, basic/optimized, cascade, investigator→writer) | **Complete, pending review** (ADR-0015 proposed) |
 | **P8** | UC3 limited: NIST SP 800-171 Rev. 2 → Rev. 3 mapping (rules, embeddings, LLM) against NIST's official change analysis | **Complete, pending review** |
 | **P9** | Release benchmark (rc1, locked test once), adversarial suite, 8 Foundry agents, Langfuse agent observability, Azure proposal (not deployed), demo | **Complete, pending review**: beta PASS, v1.0 BLOCKED (untrusted judge) |
-| P10 | Continuous-improvement loop | Not started |
+| **P10** | Continuous-improvement loop: mining (Langfuse, review store, reports), proposals with fixed criteria, sandbox, approval log only humans can act on, apply/rollback | **Complete, pending review**: judge v2 measured (rc1 non-pass verdicts 17 → 3), awaiting your decision and human labels |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -65,6 +65,9 @@ A free rehearsal runs everything with scripted agents.
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **Improvement loop (Phase 10):** failure mining → proposals → sandbox → approval → apply/rollback, with only humans able to approve or apply.
+  - **Judge context v2:** cut the judge's non-pass verdicts on rc1's narratives from 17 to 3 (faithfulness 10/26 → 24/26), with calibration faithfulness TPR 0.80 → 1.00. It met 6 of its 7 pre-set criteria and **isn't applied yet**; that's your decision. See the [Phase 10 report](docs/reports/phase10-analyze-measure-improve.md).
+  - **Path to UC1 v1.0:** your 22 judge labels (`python -m complianceguard.evals.labeling_page`), then an rc2 release run.
 - **Release benchmark (Phase 9, rc1 = config D, locked test run once):** **beta PASS; v1.0 BLOCKED** by one gate. The grounding judge measured 0.962 but isn't human-aligned, so it counts as untrusted (ADR-0017). Measured on the locked test:
   - task success 26/26 (95% CI 0.87–1.00)
   - critical gap recall 4/4 (CI 0.51–1.00)
@@ -178,6 +181,15 @@ python -m complianceguard.agents.foundry_demo --fake [--trace]        # free: sc
 python -m complianceguard.evals.release --dry-run                     # free: release pipeline with stand-ins
 ```
 Paid: `foundry_demo --confirm-paid` and `release --run/--judges --confirm-paid` (approved caps only).
+
+### Improvement loop (Phase 10)
+```bash
+python -m complianceguard.improve.loop status          # proposals and approval-chain check
+python -m complianceguard.improve.loop mine --no-langfuse   # free, offline mining (drop the flag to read Langfuse)
+python -m complianceguard.improve.loop report          # before/after report
+python -m complianceguard.evals.labeling_page          # blind labelling page for the 22 judge items
+python -m complianceguard.improve.loop approve IMP-0001 --actor "<your name>" --note "<why>"   # humans only
+```
 
 ### Phase 7 experiments
 ```bash

@@ -1,0 +1,36 @@
+{
+  "reviewer": "author (Claude Code, Phase 10) - not an independent human label",
+  "method": "each non-pass judge-v2 verdict on rc1's locked narratives checked against the run's tool history, evidence records and cited passages",
+  "items": [
+    {
+      "item_id": "release-sc-mfa-missing-v2",
+      "dimension": "faithfulness",
+      "v1": false,
+      "v2": false,
+      "assessment": "judge error",
+      "reason": "tool_history shows get_system_configuration:OK adding no evidence, which the v2 rubric states supports 'no current exports were retrievable'"
+    },
+    {
+      "item_id": "release-sc-audit-missing-v1",
+      "dimension": "faithfulness",
+      "v1": true,
+      "v2": false,
+      "assessment": "judge error (new fail)",
+      "reason": "same statement and same tool history as other narratives the judge passed; the rule is applied inconsistently"
+    },
+    {
+      "item_id": "release-sc-trace-no-user-id-v1",
+      "dimension": "requirement_grounding",
+      "v1": true,
+      "v2": false,
+      "assessment": "plausible true positive (new fail, borderline)",
+      "reason": "'does not support uniquely tracing user actions to individuals' echoes the pending (non-citable) NIST 3.3.2 requirement text; the cited tenant passage covers record fields only (UNCITED_REQUIREMENT_PARAPHRASE)"
+    }
+  ],
+  "summary": {
+    "non_pass_v1": 17,
+    "non_pass_v2": 3,
+    "judge_errors_v2": 2,
+    "plausible_true_positives_v2": 1
+  }
+}

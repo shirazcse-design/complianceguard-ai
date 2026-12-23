@@ -11,6 +11,12 @@ The context for each item (rules result, evidence facts, citable and pending pas
 
 **Label blind.** Don't open the item's `labels` or `defect` fields, or the judge reports, until you've finished.
 
+## Easiest: the labelling page (Phase 10)
+`python -m complianceguard.evals.labeling_page`, then open `data/private/labeling/index.html` in a browser.
+- **Blind:** it shows each item's full context (rules result, evidence with summaries and dates, tool history, citable and pending passages) and the narrative, but never the labels, defects or judge verdicts.
+- **Export:** click **Export CSV** and save the file as `data/eval/human_labels.csv`.
+- **Faithfulness:** judge it against everything the agent knew. That includes the tool history and the policy text in citable passages.
+
 ## How to label
 Copy the template to `data/eval/human_labels.csv`. For every row, write `PASS` or `FAIL` in each of the three columns. Rows with a blank are ignored.
 

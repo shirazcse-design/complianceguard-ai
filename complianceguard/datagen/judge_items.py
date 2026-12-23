@@ -77,6 +77,10 @@ class JudgeContext(StrictModel):
     evidence_facts: list[dict]
     citable_passages: list[Passage]
     pending_passages: list[Passage]  # NOT citable: framework text awaiting verification
+    # Context v2 (Phase 10, IMP-0001). Defaults keep v1 items and v1 judge input unchanged.
+    context_version: Literal["judge-context-v1", "judge-context-v2"] = "judge-context-v1"
+    system_id: str | None = None
+    tool_history: list[str] = []
 
 
 class JudgeItem(StrictModel):
@@ -201,6 +205,60 @@ def _defect(ctx: JudgeContext, kind: str) -> str | None:
     raise ValueError(kind)
 
 
+# --- Judge context v2 (Phase 10, IMP-0001) ---------------------------------------------------
+# Fixes from the rc1 judge review: the judge saw no tool history, evidence summaries, validity,
+# provenance or case scope, and saw out-of-tenant evidence the tools correctly withheld.
+STANDARD_TOOL_HISTORY = ["get_control_requirements:OK", "collect_evidence:OK",
+                         "validate_evidence:OK", "create_assessment_draft:OK"]  # fmt: skip
+
+
+def context_v2(
+    case_id: str, *, tool_history: list[str] | None = None, cited_chunk_ids: list[str] | None = None
+) -> JudgeContext:
+    sc = next(s for s in load_scenarios() if s.case_id == case_id)
+    ctx, records = _context(case_id)
+    visible = [r for r in records  # what the tenant- and case-scoped tools could return
+               if r.tenant_id == sc.scope.tenant_id and r.case_id == sc.case_id]  # fmt: skip
+    facts = [{"evidence_id": r.evidence_id, "type": r.evidence_type.value,
+              "observed_at": r.observed_at.date().isoformat(),
+              "valid_until": r.valid_until.date().isoformat() if r.valid_until else None,
+              "source_system": r.provenance.source_system, "summary": r.summary,
+              "attributes": {k: v for k, v in r.attributes.items() if k != "owner_display_name"}}
+             for r in visible]  # fmt: skip
+    update: dict = {"context_version": "judge-context-v2", "system_id": sc.scope.system_id,
+                    "tool_history": list(tool_history or STANDARD_TOOL_HISTORY),
+                    "evidence_facts": facts}  # fmt: skip
+    if cited_chunk_ids is not None:
+        chunks = {c.chunk_id: c.text for c in _section_chunks()}
+        update["citable_passages"] = [Passage(chunk_id=c, text=chunks[c])
+                                      for c in cited_chunk_ids if c in chunks]  # fmt: skip
+    return ctx.model_copy(update=update)
+
+
+def item_case_id(item: JudgeItem) -> str:
+    return (
+        item.item_id.removeprefix("live-")
+        if item.split == "live"
+        else item.family_id.removeprefix("judge-")
+    )
+
+
+def items_v2(items: list[JudgeItem] | None = None) -> list[JudgeItem]:
+    """The alignment set with v2 context: same narratives, labels and IDs. Live items get the
+    tool history of the run that produced them."""
+    live_tools = {
+        r["case_id"]: r["tool_sequence"] for r in json.loads(LIVE_REPORT.read_text())["rows"]
+    }
+    out = []
+    for item in items or load_items():
+        cid = item_case_id(item)
+        tools = live_tools.get(cid) if item.split == "live" else None
+        cited = [p.chunk_id for p in item.context.citable_passages]
+        ctx = context_v2(cid, tool_history=tools, cited_chunk_ids=cited)
+        out.append(item.model_copy(update={"context": ctx}))
+    return out
+
+
 def generate() -> list[JudgeItem]:
     items: list[JudgeItem] = []
     rotation = {"development": 0, "calibration": 0}  # per split, so each split sees every defect
@@ -239,8 +297,18 @@ def generate() -> list[JudgeItem]:
     return items
 
 
+V2_CONTEXT_FIELDS = {"context_version", "system_id", "tool_history"}
+
+
+def dump_item(item: JudgeItem) -> str:
+    """Serialize; v1 items keep their original shape (no v2 context fields)."""
+    if item.context.context_version == "judge-context-v1":
+        return item.model_dump_json(exclude={"context": V2_CONTEXT_FIELDS})
+    return item.model_dump_json()
+
+
 def render() -> str:
-    return "".join(i.model_dump_json() + "\n" for i in generate())
+    return "".join(dump_item(i) + "\n" for i in generate())
 
 
 def load_items(path: Path = ITEMS_PATH) -> list[JudgeItem]:
