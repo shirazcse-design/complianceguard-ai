@@ -12,7 +12,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 | P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | **Complete, pending review**; source text awaits human confirmation |
 | P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | **Complete, pending review** (LLM arm stubbed; Isolation Forest deferred) |
 | P3 RAG and retrieval benchmark | v0.2 | 4–6 | **Complete, pending review** (framework text still pending verification) |
-| P4 MCP server and single-agent harness | v0.2 | 6–8 | Planned |
+| P4 MCP server and single-agent harness | v0.2 | 6–8 | **Complete, pending review** (v2 harness not yet measured live) |
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | Planned |
 | P6 Evaluation: failure taxonomy, evaluators, judge alignment | v0.3 | 5–7 | Planned |
 | P7 Multi-agent comparison and model/harness experiments | v0.3 | 3–5 | Planned |
@@ -140,6 +140,27 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - INSUFFICIENT_EVIDENCE with a next action on unresolved gaps
   - no budget overrun
 - **Dependencies:** P1–P3.
+
+- **Outcome (2026-12-18):**
+  - **Built:**
+    - 7 typed tools behind `execute_tool`: trusted scope, deny-by-default, rules own the status, citations validated, idempotent drafts, audited
+    - the official MCP SDK v2 server
+    - a custom state-machine harness with PRD budgets, checkpoints, safe completion and submit-to-PENDING_REVIEW
+    - a versioned prompt contract and code-based agent evaluators (ADR-0012)
+  - **Offline (scripted baseline, 26 development cases):** 26/26.
+  - **Live, capped (`cg-small-model`, 6 development cases):**
+    - 6/6 task success (CI 0.61–1.00)
+    - 30/30 valid tool calls; the prompt injection was ignored
+    - 87,312 tokens over 30 calls
+    - run p95 64.8 s, which **misses** the proposed ≤45 s target
+  - **A→M→I:**
+    - offline defects fixed: fault leak across sessions, task parse ambiguity
+    - live findings: token metrics redacted in traces (fixed); latency (harness v2 removes the summary turn, −23% model calls offline, projected p95 52.5 s); uncited paraphrase of pending requirement text (open)
+  - **Report:** `docs/reports/phase4-analyze-measure-improve.md`.
+  - **Acceptance criteria:**
+    - tool error, timeout and cross-case tests *met*
+    - INSUFFICIENT_EVIDENCE with a next action on unresolved gaps *met*
+    - no budget overrun *met*
 
 ## P5 — Application layer and human-in-the-loop (v0.3; CG-06, CG-09, CG-B06)
 - **Deliverables:**

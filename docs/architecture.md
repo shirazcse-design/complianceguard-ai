@@ -51,7 +51,18 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
   - a separate `/findings/{id}/review` endpoint wired to `guardrails.approval.apply_review_action`
 - **Async jobs:** complex investigations run as asynchronous jobs that report progress (PRD §5).
 
-### 2.3 Python agent orchestration (*planned, Phase 4*; ADR-0001, ADR-0002)
+### 2.3 Python agent orchestration (*implemented in Phase 4*; ADR-0001, ADR-0002, ADR-0012)
+**As built:**
+- **Harness** (`agents/harness.py`, `uc1-harness-v2`):
+  - authorizes scope, then runs model turns, executing tool calls only through `execute_tool`
+  - checks the per-run budget (12 tool calls, 8 model calls, 90 s, 24k tokens) and an optional global paid budget before every call
+  - checkpoints `AgentExecutionState`, and ends early once drafts exist
+  - on a stop without a draft, writes a `harness-fallback` draft from the rules result
+  - always submits to PENDING_REVIEW as the agent
+- **Prompt contract:** `uc1-agent-v2` (`agents/prompt.py`).
+- **Models** (`agents/model.py`): `ScriptedModel` for offline work and `FoundryResponsesModel` for paid runs, behind `--confirm-paid`.
+
+**Original plan:**
 - **Harness:** a custom state machine over `AgentPhase`. Transitions, budgets, retries and stop reasons live in code, and the model chooses only *within* a phase (for example, which authorized read to do next).
 - **Starting point:** a single agent with typed tools. The bounded multi-agent variant (Orchestrator, Requirements, Evidence investigator, Assessment, Verification) is a Phase 7 *experiment* on identical cases (CG-05).
 - **Execution:** independent reads run in parallel and merge by evidence ID. State is checkpointed (`AgentExecutionState.checkpoint_version`), retries are bounded and writes are idempotent (an idempotency key on draft tools).
@@ -87,7 +98,16 @@ Intake → scope and authorization → retrieve requirements → plan evidence c
 - **Managed option:** Azure AI Search is a documented build-vs-buy experiment and is **not provisioned**.
 - **Grounding rule:** cite source IDs and exact passages. If there's no source, abstain.
 
-### 2.7 MCP server and typed tools (*planned, Phase 4*; ADR-0009)
+### 2.7 MCP server and typed tools (*implemented in Phase 4*; ADR-0009, ADR-0012)
+**As built:**
+- **Tool layer:** `mcp/tools.py` holds the handlers for all 7 tools, and `mcp/server.py` exposes them with MCP SDK 2.3.0 (`MCPServer`, stdio). The trusted launcher passes tenant, case and time.
+- **Read tools** are server-side views filtered to the session's tenant and case.
+- **`validate_evidence`** runs the rules engine plus ML triage.
+- **`create_assessment_draft`** takes its status from the rules. It requires prior validation and citation of the supporting evidence, and only accepts citable chunks that were retrieved in this run. It's idempotent and audited.
+- **`create_remediation_draft`** is allowed only for a validated NOT_SATISFIED finding.
+- **Unknown tools** (for example `approve_finding`) are denied.
+
+**Original plan:**
 - **Tools:** the seven PRD §10 tools are listed in `ToolName`.
   - Five are read-only: `search_controls`, `get_control_requirements`, `collect_evidence`, `validate_evidence` and `get_system_configuration`.
   - Two write drafts only: `create_assessment_draft` and `create_remediation_draft`. Each needs an idempotency key and produces an audit ID.

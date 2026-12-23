@@ -22,6 +22,11 @@
     - Embedding vectors are cached locally and git-ignored, so CI can't run the embedding arms and they're reported as not run there.
     - The abstention threshold (development, cosine 0.405 for the selected config) is tuned on 22 development queries and isn't robust.
     - Grounding gate v2 deliberately prefers abstaining over citing a weaker source.
+13. **Phase 4:**
+    - The tools use BM25 and direct lookup, not embeddings (ADR-0012).
+    - Foundry stores model responses for `previous_response_id` chaining; acceptable for synthetic data only.
+    - The agent may disagree with the rules but can't change the status.
+    - The harness fallback validates only the evidence the agent collected, with no hidden extra reads.
 
 ## Open decisions (PRD §21 and Phase 0)
 | Decision | Status | Needed by |
@@ -85,6 +90,14 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Wrong-source citations, calibration: gate v1 / v2 | 4 / 0 | v2 also withholds 2 answers v1 grounded correctly |
 | Cross-tenant leaks (all configurations, development and calibration) | 0 | Filtered before scoring, by construction |
 | Embedding build | 2 requests, 5,655 tokens | Price not verified |
+
+### C4. Agent (Phase 4, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Task success, live `cg-small-model` (v1 prompt/harness) | 6/6 (0.61–1.00) | n=6; the status comes from the rules |
+| Run time p50 / p95, live v1 | 49.3 s / 64.8 s | Target ≤45 s **missed**; v2 projected p95 52.5 s, not measured live |
+| Tokens, live | 87,312 over 30 calls (10.9k–18.0k per run) | Price not verified |
+| Scripted baseline, 26 development cases (v2) | 26/26; 106 model calls | Tests the harness, not intelligence |
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

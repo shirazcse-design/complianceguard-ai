@@ -26,7 +26,7 @@ observability = ["langfuse>=5.3"]
 # Declared for later phases; not installed in Phase 0.
 app = ["fastapi", "uvicorn", "streamlit"]
 ml = ["scikit-learn>=1.6", "numpy>=2.0", "scipy>=1.11"]
-mcp = ["mcp"]
+mcp = ["mcp>=2.3,<3"]
 dev = [
     "pytest>=8",
     "ruff>=0.8",

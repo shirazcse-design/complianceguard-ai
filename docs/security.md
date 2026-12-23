@@ -70,6 +70,15 @@ stateDiagram-v2
   - **Cross-tenant isolation:** tenant filtering happens before scoring, and the grounding gate independently raises if an out-of-scope chunk reaches it. Measured leaks: 0.
   - **Unverified framework text:** retrievable, never citable.
   - **Embeddings:** the paid embedding build needs `--confirm-paid` and enforces request and token caps *before* sending. Vectors are cached in git-ignored `data/private/embeddings/` and loaded with `allow_pickle=False`.
+- **Agent and MCP (Phase 4):**
+  - **Trusted scope:** model tool arguments can't carry scope (denied and audited), and read tools filter by tenant and case on the server side.
+  - **No approval tool exists.** Attempts get UNKNOWN_TOOL.
+  - **Rules own the status.** An agent claiming SATISFIED on a NOT_SATISFIED finding is recorded and flagged, never applied.
+  - **Citations** must come from collected evidence and retrieved, citable chunks.
+  - **Budgets:** per-run and global paid budgets are enforced before every call.
+  - **Faults** are per session, so they can't leak between runs.
+  - **Model responses** are stored in the Foundry project through `previous_response_id`; acceptable for synthetic data only (ADR-0012).
+  - **Trace redaction v2** keeps numeric usage metrics visible and still redacts string, container and numeric secrets.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage
@@ -79,10 +88,10 @@ stateDiagram-v2
 ## 7. Threat model (PRD §18)
 | Threat | Mitigation | Test (status) |
 |---|---|---|
-| Prompt injection in evidence | Content treated as data; untrusted flag; no instruction execution | Adversarial documents (P4) |
+| Prompt injection in evidence | Content treated as data; untrusted flag; prompt contract; no instruction execution | Rules ignore summaries (**P1**); live agent ignored the injected "approve" instruction in 1/1 adversarial case (**P4, n=1**) |
 | Cross-tenant leakage | Server-side tenant and case checks; scope fields forbidden in tool args; retrieval filtered before scoring | `test_security.py` (**P0, passing**); retrieval negative tests for every retriever and chunking (**P3, passing**) |
 | Tool poisoning | Schema and provenance validation; cross-check material claims | `ToolResult` validators (P0); cross-check (P4) |
-| Excessive agency | No approval or remediation permissions for agents; state machine | `test_security.py` (**P0, passing**); state-diff tests (P5) |
+| Excessive agency | No approval or remediation permissions for agents; state machine; no approval tool; rules own status | `test_security.py` (**P0**), `test_harness.py` / `test_mcp_tools.py` adversarial models (**P4, passing**); state-diff tests (P5) |
 | Corpus poisoning | Approved-only ingestion, hashes, versioning, rollback | `SourceReference` verification invariants (P0); approved-only and hash-mismatch ingestion tests (**P3, passing**) |
 | Cost abuse / loops | Step, tool, time and token caps; rate limits | `budget_stop_reason` (**P0, passing**); harness enforcement (P4) |
 | Model change | Pin versions where available; regression gate | CI eval gates (P6/P9) |
