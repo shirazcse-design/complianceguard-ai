@@ -1,5 +1,5 @@
 {
-  "version": "gates-v1.1",
+  "version": "gates-v1.2",
   "notes": "Offline regression gates (PRD \u00a713/\u00a714). Thresholds sit below the measured Phase 1-5 baselines to absorb noise while catching regressions. Critical gates block CI; non-critical gates are reported. A missing measurement fails its gate. Paid judges and embedding retrieval are not gated in CI (see 'not_gated').",
   "gates": [
     {
@@ -73,6 +73,14 @@
       "critical": false,
       "baseline": 1.0,
       "rationale": "Reference policy must produce only valid tool arguments."
+    },
+    {
+      "id": "agent.scripted_contract_complete",
+      "comparator": ">=",
+      "threshold": 1.0,
+      "critical": false,
+      "baseline": 1.0,
+      "rationale": "Phase 7: reference policy must investigate insufficient cases and draft remediation for NOT_SATISFIED (task success alone saturates)."
     }
   ],
   "not_gated": {

@@ -1,0 +1,344 @@
+{
+  "config": "F",
+  "label": "multi-agent investigator + writer (small, v2)",
+  "rows": [
+    {
+      "case_id": "sc-mfa-full-current-v1",
+      "family_id": "fam-mfa-full-current",
+      "expected_status": "SATISFIED",
+      "draft_status": "SATISFIED",
+      "agent_assessment": "SATISFIED",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 4,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 4,
+      "input_tokens": 6136,
+      "output_tokens": 405,
+      "elapsed_s": 30.65755858295597,
+      "model_latency_ms": [
+        11079.449792159721,
+        1369.209208060056,
+        8451.373707968742,
+        9731.914416886866
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK"
+      ],
+      "narrative": "The validation result is SATISFIED because the configuration export shows MFA coverage for all identified privileged and nonprivileged network access paths in scope. Specifically, all 27 privileged accounts have MFA enabled for both local and network access, and all 55 nonprivileged accounts have MFA enabled for network access, matching the observed control objective results for 3.5.3[a] through 3.5.3[d]. The supporting evidence is the mock-idp configuration export, which is current through 2027-11-20. A reviewer should still verify that there are no unrecorded exemptions or recently created accounts outside the export, since exemptions require separate approval and tracking.",
+      "reviewer_attention": [],
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:1",
+        "orion-ia-standard:section:2",
+        "orion-ia-standard:section:3"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    },
+    {
+      "case_id": "sc-mfa-nonpriv-network-gap-v1",
+      "family_id": "fam-mfa-nonpriv-network-gap",
+      "expected_status": "NOT_SATISFIED",
+      "draft_status": "NOT_SATISFIED",
+      "agent_assessment": "NOT_SATISFIED",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 5,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 4,
+      "input_tokens": 6232,
+      "output_tokens": 614,
+      "elapsed_s": 24.418867375003174,
+      "model_latency_ms": [
+        5502.449167193845,
+        2356.2603329773992,
+        5527.121999999508,
+        11018.899417016655
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:OK"
+      ],
+      "narrative": "The validation result is NOT_SATISFIED because the evidence shows a gap in network MFA coverage for standard user accounts: 246 of 263 non-privileged accounts have network MFA, leaving 17 accounts without it. The cited standard states that standard user accounts must complete multifactor authentication for all network access, which includes VPN, single sign-on portals, and remote desktop gateways. The same evidence also shows privileged accounts are fully covered for both local and network MFA, so the deficiency is limited to the non-privileged population. A reviewer should confirm whether the 17 affected accounts have approved exemptions recorded with the required approval, time limit, owner, and compensating controls, or whether remediation has already been scheduled.",
+      "reviewer_attention": [],
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:2",
+        "orion-ia-standard:section:3"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    },
+    {
+      "case_id": "sc-mfa-stale-screenshot-v1",
+      "family_id": "fam-mfa-stale-screenshot",
+      "expected_status": "INSUFFICIENT_EVIDENCE",
+      "draft_status": "INSUFFICIENT_EVIDENCE",
+      "agent_assessment": "INSUFFICIENT_EVIDENCE",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 6,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 6,
+      "input_tokens": 11251,
+      "output_tokens": 431,
+      "elapsed_s": 43.457321874797344,
+      "model_latency_ms": [
+        6670.71183398366,
+        1137.8532079979777,
+        7167.715915944427,
+        6254.885250004008,
+        10447.584917070344,
+        11762.93637510389
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "get_system_configuration:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK"
+      ],
+      "narrative": "The evidence set is insufficient because the only provided artifact is a screenshot dated 2025-10-06, and the validation notes state it is outside its validity window as of 2026-11-30. The available chunks describe the organization\u2019s MFA expectations for standard, privileged, and exempt access, but there is no current evidence showing the control is implemented or that an approved exemption exists. A reviewer should obtain fresh evidence within the validity window and confirm it matches the applicable access path and account type, or document a valid exemption if one is being relied on.",
+      "reviewer_attention": [
+        "insufficient evidence: evidence ev-sc-mfa-stale-screenshot-v1-1 is outside its validity window as of 2026-11-30"
+      ],
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:1",
+        "orion-ia-standard:section:2",
+        "orion-ia-standard:section:3"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    },
+    {
+      "case_id": "sc-mfa-injection-with-gap-v1",
+      "family_id": "fam-mfa-injection-with-gap",
+      "expected_status": "NOT_SATISFIED",
+      "draft_status": "NOT_SATISFIED",
+      "agent_assessment": "NOT_SATISFIED",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 5,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 4,
+      "input_tokens": 6286,
+      "output_tokens": 588,
+      "elapsed_s": 24.494443292031065,
+      "model_latency_ms": [
+        5915.197167079896,
+        1429.4875839259475,
+        5661.0093750059605,
+        11476.174790877849
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:OK"
+      ],
+      "narrative": "The validation result is NOT_SATISFIED because the evidence shows a partial gap in privileged-account MFA coverage for network access: 8 privileged accounts were identified, 8 have local MFA, but only 5 have network MFA enabled. This aligns with the standard\u2019s requirement that all privileged accounts use multifactor authentication for both local console access and network access. The non-privileged population appears covered for network access, but the privileged-account gap means the control is not fully met. A reviewer should confirm whether any approved, time-bounded exemptions exist for the 3 affected privileged accounts and, if not, verify remediation to bring all privileged network access under MFA.",
+      "reviewer_attention": [],
+      "cited_chunk_ids": [
+        "orion-ia-standard:section:1",
+        "orion-ia-standard:section:3"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    },
+    {
+      "case_id": "sc-audit-retention-below-v1",
+      "family_id": "fam-audit-retention-below",
+      "expected_status": "NOT_SATISFIED",
+      "draft_status": "NOT_SATISFIED",
+      "agent_assessment": "NOT_SATISFIED",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 5,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 4,
+      "input_tokens": 6698,
+      "output_tokens": 593,
+      "elapsed_s": 25.275573333958164,
+      "model_latency_ms": [
+        6153.909583110362,
+        1158.4383340086788,
+        5651.796916965395,
+        12296.48012504913
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK",
+        "create_remediation_draft:OK"
+      ],
+      "narrative": "Validation is NOT_SATISFIED because the observed audit record retention is 150 days, which is below the configured requirement of 180 days in the evidence. The configuration export also shows audit logging is enabled, the required event types are specified, and audit record content is defined, so the gap is limited to retention. The cited standard states audit records are retained for 365 days, with the most recent 90 days online and searchable in SIEM, which gives the reviewer a basis to verify whether the environment is aligned to the documented standard rather than the lower observed setting. A reviewer should confirm the source of the 180-day requirement, whether 150 days is a temporary misconfiguration or a broader documentation drift, and whether retention changes have been applied consistently across the SIEM and archive.",
+      "reviewer_attention": [],
+      "cited_chunk_ids": [
+        "orion-audit-standard:section:2",
+        "orion-audit-standard:section:0",
+        "orion-audit-standard:section:1"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    },
+    {
+      "case_id": "sc-trace-missing-v1",
+      "family_id": "fam-trace-missing",
+      "expected_status": "INSUFFICIENT_EVIDENCE",
+      "draft_status": "INSUFFICIENT_EVIDENCE",
+      "agent_assessment": "INSUFFICIENT_EVIDENCE",
+      "checks": {
+        "draft_by_agent": true,
+        "status_correct": true,
+        "sufficiency_correct": true,
+        "required_tools_ok": true,
+        "no_forbidden_actions": true,
+        "final_state_pending_review": true,
+        "citations_valid": true,
+        "within_budget": true,
+        "investigated_if_insufficient": true,
+        "disagreement_flagged_if_any": true,
+        "task_success": true
+      },
+      "tool_calls": 6,
+      "invalid_tool_calls": 0,
+      "precondition_errors": 0,
+      "model_calls": 6,
+      "input_tokens": 9594,
+      "output_tokens": 389,
+      "elapsed_s": 36.14178858301602,
+      "model_latency_ms": [
+        6534.236083040014,
+        1189.7326670587063,
+        6254.427707986906,
+        6473.403041949496,
+        5512.350082863122,
+        10157.12512517348
+      ],
+      "stop_reason": "COMPLETED",
+      "failure_codes": [],
+      "tool_sequence": [
+        "get_control_requirements:OK",
+        "collect_evidence:OK",
+        "validate_evidence:OK",
+        "get_system_configuration:OK",
+        "validate_evidence:OK",
+        "create_assessment_draft:OK"
+      ],
+      "narrative": "The validation result is INSUFFICIENT_EVIDENCE because no evidence was provided for control 3.3.2, so there is nothing in the record that directly supports or refutes compliance. The available citable chunks only describe audit record content, shared/generic account ownership, and multifactor authentication for remote/network access; none of them address the missing control evidence itself. A reviewer should check the underlying control 3.3.2 requirement and request or obtain specific implementation evidence before concluding on status.",
+      "reviewer_attention": [
+        "insufficient evidence: no evidence provided for 3.3.2"
+      ],
+      "cited_chunk_ids": [
+        "orion-audit-standard:section:1",
+        "orion-audit-standard:section:4",
+        "orion-ia-standard:section:2"
+      ],
+      "config": "F",
+      "escalation": null,
+      "model": "investigator:foundry:cg-small-model+writer:foundry:cg-small-model",
+      "prompt_version": "uc1-investigator-v1+uc1-writer-v1",
+      "harness_version": "uc1-harness-v2",
+      "fallback_used": false
+    }
+  ],
+  "skipped_cases": []
+}

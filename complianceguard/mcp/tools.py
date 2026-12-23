@@ -379,6 +379,33 @@ SOURCE_SYSTEMS = {
 }
 
 
+def deny_tool(
+    session: RunSession, tool_name: str, reason: str, code: str = "ROLE_NOT_ALLOWED"
+) -> ToolResult:
+    """Deny a call without executing it (e.g. a tool outside an agent role's allowlist)."""
+    principal = session.context.principal
+    session.audit.append(
+        tenant_id=session.tenant_id, case_id=session.context.case_id,
+        actor_id=principal.principal_id, actor_role=principal.role.value,
+        action=f"tool.{tool_name}", outcome=AuditOutcome.DENIED, details={"reason": reason},
+    )  # fmt: skip
+    try:
+        name: ToolName | None = ToolName(tool_name)
+    except ValueError:
+        name = None
+    session.calls.append(ToolCallRecord(tool=tool_name, arguments={}, status=ToolStatus.DENIED,
+                                        error_code=code, duration_ms=0.0))  # fmt: skip
+    return ToolResult(
+        tool_call_id=f"tc-{session.case_id}-{len(session.calls)}",
+        tool_name=name,
+        status=ToolStatus.DENIED,
+        error=ToolError(code=code, message=reason[:500]),
+        provenance=ToolProvenance(
+            tool_name=name, server_version=SERVER_VERSION, source_system="harness"
+        ),  # fmt: skip
+    )
+
+
 # --- Entry point ------------------------------------------------------------------------------
 
 

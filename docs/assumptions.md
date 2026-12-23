@@ -41,6 +41,7 @@
 | Whether matching outcomes with different account totals across two exports count as a conflict | Open | P2 |
 | `RETENTION_POLICY_MISMATCH`: should 3.3.1[f] also require defined retention ≥ the tenant policy minimum (Orion 365 d vs system 180 d)? | **Open (Phase 6)** | Before release claims |
 | Human labels for judge alignment (22 items) | **Open:** repo owner | Before any judge gates a release |
+| ADR-0015: large + optimized (D) vs small + optimized (C) as default | **Open:** needs verified per-call prices against ≤ $0.15/case | Before release |
 | Human labeling capacity (number of reviewers, hours) | Open | P1/P6 |
 | Local vector store choice (Chroma vs FAISS vs LanceDB) | Open within ADR-0006: benchmark in P3 | P3 |
 | Structured store (SQLite vs Postgres) | Proposed SQLite locally | P5 |
@@ -114,6 +115,15 @@ These results show only connectivity. They say **nothing** about agent quality.
 | Judge alignment, calibration, grounding / actionability | 1.00 / 1.00 | Only 4 / 2 negatives |
 | Judge alignment against human labels | **not measured** | Labels pending |
 | Judge usage | 147 calls, 113,243 tokens (`cg-large-model`) | Price not verified |
+
+### C6. Experiments (Phase 7, measured)
+| Measurement | Result | Caveat |
+|---|---|---|
+| Task success, configs A–F | 6/6 each | Saturated: the rules own the status |
+| Contract-complete (success + investigation + remediation) | A 4/6, B 3/6, C–F 6/6 | n=6 |
+| Run p95: large + optimized (D) / small + optimized (C) | 11.4 s / 45.8 s | One session, not interleaved |
+| Tokens per success | 8,203 (F) to 10,839 (B) | Prices not verified |
+| Usage | Agents 139 calls / 337,777 tokens; judges 108 / 86,123 | Within caps |
 
 ### C2. ML baselines (Phase 2, measured)
 | Measurement | Result | Caveat |

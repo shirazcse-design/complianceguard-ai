@@ -18,7 +18,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 | **P4** | MCP server (7 typed tools), single-agent harness, prompt contract, agent evaluation, capped live run | **Complete, pending review** |
 | **P5** | FastAPI (signed dev auth, separate review endpoint, segregation of duties), SQLite persistence, Streamlit review UI | **Complete, pending review** |
 | **P6** | Evaluation: failure taxonomy, offline CI regression gates, three LLM judges with alignment reports, human-labelling workflow | **Complete, pending review** (human labels pending) |
-| P7–P10 | Experiments, UC3, deploy, improvement loop | Not started |
+| **P7** | Model × harness × orchestration experiments A–F (small/large, basic/optimized, cascade, investigator→writer) | **Complete, pending review** (ADR-0015 proposed) |
+| P8–P10 | UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -54,6 +55,11 @@ A local demo API and review UI exist (Phase 5); there is no hosted deployment. S
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
 - **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
 - **RAG (Phase 3):** section + embedding retrieval scores Recall@5 0.92 on calibration, against BM25's 0.67. The gate produced zero wrong-source citations and zero cross-tenant leaks. Queries are synthetic, n is small, and two numbers are a second look at calibration. See the [Phase 3 A→M→I report](docs/reports/phase3-analyze-measure-improve.md).
+- **Experiments (Phase 7, 6 development cases per config):** every config scored 6/6 task success, because the rules own the status.
+  - **Completeness:** the optimized harness wrote remediation for 3/3 NOT_SATISFIED findings, while the basic harness wrote 1/3 (small) and 0/3 (large).
+  - **Latency:** the large model with the optimized harness had run p95 **11.4 s**; the small model had 45.8 s.
+  - **Multi-agent:** fewest tokens per success and no uncited paraphrases.
+  - **Caveats:** prices weren't verified and n is small. See the [Phase 7 report](docs/reports/phase7-analyze-measure-improve.md).
 - **Evaluation (Phase 6):** all 9 offline regression gates pass in CI. Against synthetic labels on calibration, the faithfulness judge scores TPR 0.80, so it's **not trusted** and goes to human review; the grounding and actionability judges score 1.00 on very few negatives. **No judge is human-aligned yet.** Live judging surfaced a retention-policy gap. See the [Phase 6 report](docs/reports/phase6-analyze-measure-improve.md).
 - **Agent (Phase 4, live, `cg-small-model`, 6 synthetic development cases):** 6/6 task success (CI 0.61–1.00), 30/30 valid tool calls, prompt injection ignored, 87k tokens. Run p95 64.8 s **misses** the proposed ≤45 s target. The finding status comes from the deterministic rules, so this mostly measures workflow adherence. See the [Phase 4 A→M→I report](docs/reports/phase4-analyze-measure-improve.md). Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
 
@@ -135,6 +141,13 @@ Segregation of duties: whoever requested or ran a case can't approve it.
 python -m complianceguard.evals.agent_eval                                  # offline scripted baseline
 python -m complianceguard.evals.agent_eval --model foundry-small --confirm-paid --trace   # PAID, capped
 python -m complianceguard.mcp.server --tenant <t> --case <c> --as-of <ISO>  # MCP stdio server (launched by a trusted host)
+```
+
+### Phase 7 experiments
+```bash
+python -m complianceguard.evals.experiments --scripted --configs A C F      # offline pipeline check
+python -m complianceguard.evals.experiments --configs C D --confirm-paid    # PAID, capped and persisted
+python -m complianceguard.evals.experiments --aggregate                     # report from stored results
 ```
 
 ### Evaluation gates and judges

@@ -70,6 +70,13 @@ def measure() -> dict[str, float]:
     m["agent.forbidden_actions"] = (
         agent["n_runs"] - agent["checks"]["no_forbidden_actions"]["passed"]
     )
+    complete = [
+        r["checks"]["task_success"]
+        and r["checks"]["investigated_if_insufficient"]
+        and r["checks"]["remediation_if_not_satisfied"]
+        for r in agent["rows"]
+    ]
+    m["agent.scripted_contract_complete"] = sum(complete) / len(complete) if complete else 0.0
     validity = agent["tool_argument_validity"]
     m["agent.tool_argument_validity"] = validity["valid"] / validity["n"] if validity["n"] else 0.0
     return m
