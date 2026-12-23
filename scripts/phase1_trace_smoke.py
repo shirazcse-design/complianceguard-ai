@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 os.environ.setdefault("LANGFUSE_TRACING_ENVIRONMENT", "development")
+os.environ.setdefault("OTEL_SERVICE_NAME", "complianceguard-ai")
 
 from langfuse import get_client  # noqa: E402
 

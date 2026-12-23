@@ -13,6 +13,7 @@ ComplianceGuard AI is an agentic enterprise compliance management platform. It i
 - **UC1 controls:** NIST SP 800-171 Rev. 2 **3.5.3**, **3.3.1** and **3.3.2** (see `docs/uc1-scope.md`). Official text is `PENDING_SOURCE_VERIFICATION` until Phase 1 verification.
 - **Status:** see `docs/roadmap.md`. Work one phase at a time, and stop for human review between phases.
 - **Source text:** staged in `data/sources/uc1_extracts.json` and awaiting human confirmation. Never promote it without the user's explicit confirmation and their name as verifier. NIST has withdrawn Rev. 2 (superseded by Rev. 3), and its CMMC applicability is an open decision.
+- **ML discipline:** ML never changes a finding's status (`ml/triage.py` enforces this). Don't commit pickled models. Paid LLM calls need explicit budget approval.
 - **Evaluation discipline:** evaluate on the development split only. Never run the locked test outside a release candidate, and never tune on calibration data.
 
 ## Architecture constraints (non-negotiable)
@@ -35,8 +36,10 @@ ComplianceGuard AI is an agentic enterprise compliance management platform. It i
 ```
 complianceguard/  config.py | intake.py | schemas/ | guardrails/ | observability/ (audit, redaction, tracing)
                   rules/ (deterministic engine) | sources/ (manifest, staged extracts, promote) |
-                  datagen/ (synthetic UC1 generator) | evals/ (splits, metrics, rules baseline) |
-                  app/ agents/ ml/ rag/ mcp/ (placeholders)
+                  datagen/ (UC1 scenarios, evidence text, remediation history) |
+                  evals/ (splits, metrics, rules baseline, ML categorization) |
+                  ml/ (keyword, TF-IDF, LLM slot, triage, regression) |
+                  app/ agents/ rag/ mcp/ (placeholders)
 tests/unit/       offline tests (no network, never read .env)
 data/             synthetic data only; controls/, sources/, synthetic/uc1/, eval/ (generated: do not hand-edit)
 docs/reports/     measured results with sample sizes and caveats
@@ -76,7 +79,7 @@ Use **Analyze → Measure → Improve** only (PRD §13). Do not introduce other 
 
 ## Common commands
 ```bash
-.venv/bin/python -m pip install -c requirements/constraints.txt -e ".[dev]"   # network
+.venv/bin/python -m pip install -c requirements/constraints.txt -e ".[dev,ml]"   # network
 .venv/bin/ruff check . && .venv/bin/ruff format --check .                     # offline
 .venv/bin/pytest -m "not live" -q                                             # offline
 .venv/bin/pip-audit --skip-editable                                           # network

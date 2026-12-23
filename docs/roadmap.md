@@ -10,7 +10,7 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
 |---|---|---|---|
 | P0 Foundation | — | 4–6 | **Complete** (PR #1, awaiting merge) |
 | P1 Source verification, synthetic data, rules baseline, tracing | v0.1 | 6–8 | **Complete, pending review**; source text awaits human confirmation |
-| P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | Planned |
+| P2 Supervised ML baseline (+ optional regression and anomaly detection) | v0.1 | 4–6 | **Complete, pending review** (LLM arm stubbed; Isolation Forest deferred) |
 | P3 RAG and retrieval benchmark | v0.2 | 4–6 | Planned |
 | P4 MCP server and single-agent harness | v0.2 | 6–8 | Planned |
 | P5 FastAPI, approval endpoint, Streamlit review UI | v0.3 | 4–6 | Planned |
@@ -80,6 +80,19 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - *Improve:* features and thresholds, with the locked test untouched.
 - **Acceptance criteria:** a reproducible training script, versioned model artifacts, and a report that states the sample size and the limitations of synthetic labels.
 - **Dependencies:** P1 data.
+- **Outcome (2026-12-18):**
+  - **Scope change (user decision):** the task became evidence *categorization* (claim type plus control) rather than sufficiency, since text-only evidence can never establish sufficiency under ADR-0003.
+  - **Corpus:** `uc1-text-v1` has 330 examples in 66 template families, split by template, so held-out phrasings are unseen.
+  - **Comparison:** keyword rules vs TF-IDF LR, plus an LLM slot exercised offline only (no paid calls).
+  - **Triage:** a rules → ML step that annotates escalated cases but never changes a finding's status.
+  - **Regression spike:** median vs linear vs random forest. Isolation Forest is deferred.
+  - **Models:** rebuilt deterministically from the versioned data, so no pickled artifacts are committed.
+  - **A→M→I:**
+    - Iteration 1: TF-IDF LR reached 0.46 calibration macro F1, against keyword rules at 0.84.
+    - Development-only error analysis found spurious slot and style features.
+    - Iteration 2, adding keyword cues as features, tied keyword rules on development folds (0.666 vs 0.676). It scored 0.90 vs 0.84 on calibration, but that's a second look and the confidence intervals overlap.
+    - **No evidence yet that ML beats the keyword rules.** See `docs/reports/phase2-analyze-measure-improve.md`.
+  - **Acceptance criteria:** reproducible training *met*; versioned data and configurations *met*, with models rebuilt instead of stored; report with sample sizes and limitations *met*.
 
 ## P3 — RAG (v0.2; CG-B04)
 - **Deliverables:**

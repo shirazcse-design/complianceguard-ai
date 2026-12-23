@@ -64,6 +64,7 @@ stateDiagram-v2
 - **Azure auth:** Microsoft Entra ID (`DefaultAzureCredential`). No Azure keys are stored. The cloud deployment would use managed identity and Key Vault.
 - **Redaction:** `observability/redaction.py` masks Langfuse keys, bearer tokens, JWTs, Azure account keys, private keys and `secret=`/`password=`/`token=` assignments.
 - **Tracing (Phase 1):** `LangfuseTracer` redacts every input, output and metadata payload before it reaches the client. Rules spans carry IDs and outcomes only, never evidence content. A read-back on 2026-12-18 confirmed the stored smoke trace contained no evidence text. The SDK adds its own fields (an SDK scope identifier, `service.name`); `service.name` is to be set explicitly in a later phase.
+- **ML (Phase 2):** categorizers receive evidence text as untrusted input only. The LLM prompt puts evidence inside markers, neutralizes injected closing markers, and accepts strict JSON only, so invalid output is flagged and never guessed at. Triage can't change a finding's status. No pickled models are committed or loaded.
 - **Downloaded source artifacts:** the NIST PDFs live in `data/private/sources/`, which is git-ignored. Only their SHA-256 and URIs are committed.
 - **Secret scanning:**
   - **local:** a pytest scan over `git ls-files --cached --others --exclude-standard`, which is every file `git add -A` would stage

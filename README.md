@@ -13,7 +13,8 @@ This is a portfolio project demonstrating end-to-end AI product development: PRD
 |---|---|---|
 | **P0** | Foundation: docs, ADRs, schemas, security boundaries, config, offline tests, CI | **Complete** (PR #1) |
 | **P1** | Source verification, synthetic dataset, rules baseline, tracing | **Complete, pending review** (source text awaits human confirmation) |
-| P2–P10 | ML, RAG, MCP + agent, app + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
+| **P2** | ML baseline: evidence categorization (keyword vs TF-IDF LR), rules → ML triage, regression spike | **Complete, pending review** (LLM arm stubbed, no paid calls) |
+| P3–P10 | RAG, MCP + agent, app + HITL, evals, experiments, UC3, deploy, improvement loop | Not started |
 
 What exists now:
 - typed Pydantic schemas (`complianceguard/schemas/`)
@@ -23,16 +24,19 @@ What exists now:
 - **deterministic rules engine:** produces evidence sufficiency and proposed findings (`complianceguard/rules/`)
 - **case intake validation** (`complianceguard/intake.py`)
 - **redacting Langfuse tracer** (`complianceguard/observability/tracing.py`)
+- **evidence categorization:** keyword rules, a TF-IDF logistic-regression model and an offline-tested LLM slot, plus a rules → ML triage step that never changes a finding's status (`complianceguard/ml/`)
+- **remediation-days regression spike** (`complianceguard/ml/regression.py`)
 - **rules baseline evaluator** that reports metrics with sample sizes (`complianceguard/evals/`)
 - offline unit tests and CI
 
-There is **no agent, RAG, ML, API or UI yet**. See the [roadmap](docs/roadmap.md).
+There is **no agent, RAG, API or UI yet**. See the [roadmap](docs/roadmap.md).
 
 ### Results: proposed vs measured
 - **Infrastructure connectivity:** the Foundry small, large and embedding deployments and the Langfuse smoke test passed earlier (user-reported, via `scripts/`). Phase 0 didn't re-run them.
 - **Langfuse tracing (Phase 1):** one synthetic rules-engine trace, confirmed received through the Langfuse API, with no evidence text in the payload.
 - **Rules baseline (Phase 1):** 26/26 on the development split (95% CI 0.87–1.00). The labels are `synthetic_provisional` and were written by the same author as the rules, so this shows internal consistency, **not** real-world accuracy. See the [A→M→I report](docs/reports/phase1-analyze-measure-improve.md).
-- **Agent, ML and RAG quality:** **not yet measured.** Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
+- **Evidence categorization (Phase 2):** on calibration, keyword rules score 0.84 macro F1 and the hybrid TF-IDF LR scores 0.90. That's a second look, the intervals overlap, and the data is synthetic and template-based, so there's **no evidence yet that ML beats the keyword rules**. See the [Phase 2 A→M→I report](docs/reports/phase2-analyze-measure-improve.md).
+- **Agent and RAG quality:** **not yet measured.** Every target in the docs (for example task success ≥90% and p95 ≤45 s) is a *proposed* target. See [assumptions & results ledger](docs/assumptions.md).
 
 ## Architecture overview
 Streamlit UI → FastAPI (auth, trusted request context, separate approval endpoint) → Python state-machine agent harness → rules → ML → Azure AI Foundry models (`cg-small-model` / `cg-large-model`) → MCP server with 7 typed tools that is deny-by-default and read-only except for drafts → local vector RAG over verified, versioned sources. Langfuse receives redacted traces, and GitHub Actions gates every change.
@@ -63,7 +67,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 
 # Install with pinned versions (needs network access to PyPI)
-python -m pip install -c requirements/constraints.txt -e ".[dev]"
+python -m pip install -c requirements/constraints.txt -e ".[dev,ml]"
 
 # Create a local .env ONLY if one does not already exist (never overwrite it)
 [ -f .env ] || cp .env.example .env
@@ -83,6 +87,14 @@ python -m complianceguard.datagen.uc1 --check             # committed dataset ma
 python -m complianceguard.evals.rules_baseline            # development split only
 ```
 The locked test split is refused unless you pass `--release-candidate`.
+
+### ML baselines (offline, about 10 s)
+```bash
+python -m complianceguard.datagen.evidence_text --check
+python -m complianceguard.datagen.remediation --check
+python -m complianceguard.evals.ml_categorization   # dev CV + one calibration evaluation
+python -m complianceguard.ml.regression             # remediation-days spike
+```
 
 ### Source verification (offline, human-gated)
 Review `data/sources/uc1_extracts.json` against the official PDFs listed in `data/sources/manifest.json`, then:
