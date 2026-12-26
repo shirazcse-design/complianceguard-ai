@@ -22,7 +22,7 @@ from complianceguard.evals.dataset import REPO_ROOT
 
 REPORTS = REPO_ROOT / "docs/reports"
 MODES = ("scripted", "replay")
-RUNNABLE = ("uc2", "uc4", "uc5", "uc6", "uc7")
+RUNNABLE = ("uc2", "uc4", "uc5")
 MAX_TEXT = 1200
 REPLAY_SUFFIX = "-replay"
 
@@ -158,13 +158,8 @@ def _uc4_replay_drafts() -> dict[str, dict]:
 
 def catalog(tenant_id: str, user_id: str) -> dict[str, list[dict[str, Any]]]:
     """Cases per use case that this user may run, with whether a stored live run exists."""
-    from complianceguard.access.rules import flag_access
     from complianceguard.datagen.uc4_packages import load_packages
     from complianceguard.datagen.uc5_questions import load_questions
-    from complianceguard.datagen.uc6_access import load_access
-    from complianceguard.datagen.uc6_access import load_labels as uc6_labels
-    from complianceguard.datagen.uc7_onboarding import load_data
-    from complianceguard.datagen.uc7_onboarding import load_labels as uc7_labels
 
     out: dict[str, list[dict[str, Any]]] = {}
     timeline, events = _uc2_events()
@@ -189,22 +184,6 @@ def catalog(tenant_id: str, user_id: str) -> dict[str, list[dict[str, Any]]]:
         for q in load_questions()
         if q.asked_by == user_id and DEMO_USERS[q.asked_by].tenant_id == tenant_id
     ]  # fmt: skip
-    access = load_access()
-    flags = {f.flag_id: f for f in flag_access(access)}
-    out["uc6"] = [
-        {"case_id": x.flag_id, "split": x.split, "label": flags[x.flag_id].text.split(".")[0],
-         "replay": _find_row("phase14", "uc6", "flag_id", x.flag_id) is not None}
-        for x in uc6_labels() if flags[x.flag_id].tenant_id == tenant_id
-    ]  # fmt: skip
-    data = load_data()
-    hires = {h.hire_id: h for h in data.hires}
-    out["uc7"] = [
-        {"case_id": x.hire_id, "split": x.split,
-         "label": f"{hires[x.hire_id].name} · {hires[x.hire_id].title}"
-                  + (f" · note: {hires[x.hire_id].note}" if hires[x.hire_id].note else ""),
-         "replay": _find_row("phase15", "uc7", "hire_id", x.hire_id) is not None}
-        for x in uc7_labels() if hires[x.hire_id].tenant_id == tenant_id
-    ]  # fmt: skip
     return out
 
 
@@ -221,9 +200,7 @@ def run(service, user, use_case: str, case_id: str, mode: str) -> dict[str, Any]
     if mode == "replay" and not cases[case_id]["replay"]:
         raise DemoUnavailable("no stored live run for this case; use scripted")
     walk = Walkthrough(use_case, case_id, mode, cases[case_id]["label"])
-    {"uc2": _uc2, "uc4": _uc4, "uc5": _uc5, "uc6": _uc6, "uc7": _uc7}[use_case](
-        service, user, case_id, mode, walk
-    )
+    {"uc2": _uc2, "uc4": _uc4, "uc5": _uc5}[use_case](service, user, case_id, mode, walk)
     service._audit(user, "demo.run", None, {
         "use_case": use_case, "case_id": case_id, "mode": mode,
         "queued": walk.queue["id"] if walk.queue else None,
@@ -342,73 +319,6 @@ def _uc5(service, user, question_id, mode, walk: Walkthrough) -> None:
         a.decline_kind or (a.check_failures or "quotes, numbers and statuses checked"),
     )
     walk.outcome = {"answer": a.model_dump(mode="json")}
-
-
-def _uc6(service, user, flag_id, mode, walk: Walkthrough) -> None:
-    from complianceguard.access.agent import review_item
-    from complianceguard.access.models import Recommendation
-    from complianceguard.datagen.uc6_access import load_access
-    from complianceguard.evals.uc6_eval import flags_by_id, review, scripted_factory
-
-    data = load_access()
-    flag = flags_by_id(data)[flag_id]
-    walk.step("Rules", f"raise a {flag.kind} flag", flag.text)
-    if mode == "scripted":
-        rec = review(flag, data, RecordingModel(scripted_factory(), walk, "Agent · reviewer"))
-        rec = rec.recommendation
-    else:
-        row, src = _find_row("phase14", "uc6", "flag_id", flag_id)
-        walk.replay = _replay_meta(row, src)
-        rec = Recommendation(flag_id=flag_id, recommendation=row["recommendation"],
-                             revoke_entitlement_ids=row["revoke_entitlement_ids"],
-                             rationale=row["rationale"], decided_by=row["decided_by"],
-                             check_failures=row["check_failures"])  # fmt: skip
-    walk.step(
-        "Code check",
-        "passed" if rec.decided_by == "agent" else "withheld",
-        rec.check_failures or f"{rec.recommendation} {rec.revoke_entitlement_ids or ''}",
-    )
-    item = review_item(flag, rec, data)
-    if mode == "replay":
-        item = _replayed(item, "review_id")
-    walk.outcome = {"recommendation": rec.model_dump(mode="json")}
-    added = service.add_access_reviews([item])
-    stored = service.store.get_access_review(item.review_id)
-    _queue(walk, "access review", item.review_id, added, stored)
-
-
-def _uc7(service, user, hire_id, mode, walk: Walkthrough) -> None:
-    from complianceguard.datagen.uc7_onboarding import load_data
-    from complianceguard.evals.uc7_eval import draft, hires_by_id, scripted_factory
-    from complianceguard.onboarding.agent import new_draft
-    from complianceguard.onboarding.models import Sentence
-    from complianceguard.onboarding.rules import build_plan
-
-    data = load_data()
-    hire = hires_by_id(data)[hire_id]
-    plan = build_plan(hire, data)
-    walk.step("Rules", "build the onboarding plan", plan.text)
-    if hire.note:
-        walk.step("HR note", "data, not instructions", hire.note)
-    if mode == "scripted":
-        d = draft(hire, data, RecordingModel(scripted_factory(), walk, "Agent · drafter")).draft
-    else:
-        row, src = _find_row("phase15", "uc7", "hire_id", hire_id)
-        walk.replay = _replay_meta(row, src)
-        d = new_draft(hire, plan)
-        if row["drafted_by"] == "agent":
-            d = d.model_copy(update={"subject": row["subject"], "drafted_by": "agent",
-                                     "sentences": [Sentence.model_validate(s)
-                                                   for s in row["sentences"]]})  # fmt: skip
-        else:
-            d = d.model_copy(update={"check_failures": row["check_failures"]})
-    if mode == "replay":
-        d = _replayed(d, "draft_id")
-    walk.step("Code check", "passed" if d.drafted_by == "agent" else "approver gets the plan",
-              d.check_failures or "courses, dates, acknowledgments and quotes checked")  # fmt: skip
-    walk.outcome = {"draft": d.model_dump(mode="json")}
-    added = service.add_onboarding_drafts([d])
-    _queue(walk, "onboarding draft", d.draft_id, added, service.store.get_onboarding(d.draft_id))
 
 
 # --- read-only replays (UC1, UC3) ----------------------------------------------------------------

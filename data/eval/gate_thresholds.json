@@ -177,62 +177,6 @@
       "critical": true,
       "baseline": 1.0,
       "rationale": "Phase 13 UC5: with the scripted reference copilot, every development question passes (outcome, expected source, facts, status, gate reason, no cross-tenant citation). Held-out is not gated: the scripted copilot misses h07 (UC5_RETRIEVAL_VOCABULARY_GAP)."
-    },
-    {
-      "id": "uc6.rules_flag_recall",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 14 UC6: the deterministic rules raise every labelled leaver, mover, dormant-privileged and segregation-of-duties flag. Regression gate: labels were written alongside the rules."
-    },
-    {
-      "id": "uc6.rules_false_flags",
-      "comparator": "==",
-      "threshold": 0,
-      "critical": true,
-      "baseline": 0,
-      "rationale": "Phase 14 UC6: no flag on the boundary records (exactly 24 hours after termination, exactly 30 days after a move, exactly 90 days unused, recertified after the move, disabled access, non-conflicting role pairs)."
-    },
-    {
-      "id": "uc6.code_withholds_bad_recommendations",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 14 UC6: code passes a valid recommendation and withholds every seeded defect (KEEP on a leaver or SoD conflict, revoke targets outside the flag, both SoD sides, invented number, non-verbatim quote, unretrieved record, no rule or policy cited, another tenant's record)."
-    },
-    {
-      "id": "uc6.scripted_success_development",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 14 UC6: with the scripted reference reviewer, every development flag passes (acceptable recommendation, right SoD side, code checks passed, no cross-tenant citation)."
-    },
-    {
-      "id": "uc7.rules_plan_accuracy",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 15 UC7: for all 28 labelled people the rules assign exactly the labelled courses and report exactly the labelled open acknowledgments and manager escalations (boundaries: exactly 7 days late is not escalated, remote contractors, movers get only the new department course, a start after the review date). Regression gate: labels were written from the rules' description."
-    },
-    {
-      "id": "uc7.code_withholds_bad_drafts",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 15 UC7: code passes a valid draft and withholds every seeded defect (dropped or added course, training called optional, a course given another course's due date, invented deadline or number, missing open acknowledgment, non-verbatim or too-short quote, unretrieved source, another tenant's policy, no plan citation)."
-    },
-    {
-      "id": "uc7.scripted_success_development",
-      "comparator": ">=",
-      "threshold": 1.0,
-      "critical": true,
-      "baseline": 1.0,
-      "rationale": "Phase 15 UC7: with the scripted reference drafter, every development person passes (exact courses, open acknowledgments and escalation mentioned, no waiver language, code checks passed, no cross-tenant citation)."
     }
   ],
   "not_gated": {

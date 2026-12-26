@@ -55,10 +55,6 @@
 | UC4 writer v3 for over-elaboration (`UC4_WRITER_EMBELLISHMENT`) | **Open (Phase 12):** 2/4 development packages blocked by the verifier under v2 | Before UC4 is shown as production-ready |
 | UC5 number check vs explicit corrections ("365, not 180") | **Open (Phase 13):** fails safe today; proposed rule must be measured on development first | Before UC5 is shown as production-ready |
 | UC5 policy retrieval: synonym-aware or embedding search | **Open (Phase 13):** embedding queries are paid | When UC5 scales beyond the demo |
-| UC6 dormant-privileged period of 90 days | **Open (Phase 14):** a program parameter, not Orion policy text; mover grace (30 days) and leaver grace (24 hours) come from Orion's account procedure | Before UC6 is used on real data |
-| UC6 one-word quotes withheld (`UC6_SHORT_STATUS_QUOTE`) | **Open (Phase 14):** fails safe; proposed fix (status rendered as a phrase) must be measured on development first | Before UC6 is shown as production-ready |
-| UC7 acknowledgment due period (14 days) and manager escalation (7 days late) | **Open (Phase 15):** program parameters, not Orion policy text; course due periods come from the synthetic catalog | Before UC7 is used on real data |
-| UC7 stated counts ("2 courses") checked loosely (`UC7_NUMBER_CHECK_COINCIDENCE`) | **Open (Phase 15):** course ids, dates and acknowledgments are checked exactly; counts only need a matching digit in the cited source | Before UC7 is shown as production-ready |
 | Risk scoring weights | Open (P1 roadmap capability) | — |
 | Real read-only connector | Open | P4+ |
 | Segregation of duties (whether the submitter may also review) | **Decided (Phase 5):** requesters and runners can't approve, reject or override; return for rework is allowed (ADR-0013) | — |

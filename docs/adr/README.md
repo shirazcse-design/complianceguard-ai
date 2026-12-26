@@ -23,9 +23,7 @@ Each ADR covers Status / Context / Options / Decision / Rationale / Tradeoffs / 
 | [0017](0017-release-rc1-decision.md) | Release candidate rc1: beta PASS, v1.0 BLOCKED (untrusted grounding judge); locked test run once |
 | [0018](0018-foundry-agents-langfuse-observability.md) | 8 agents registered in Azure AI Foundry; agent observability in Langfuse (typed observations, sessions, scores) |
 | [0019](0019-continuous-improvement-loop.md) | Continuous-improvement loop: mining → proposals with fixed criteria → sandbox → human-only approval → apply/rollback via active-version pointers |
-| [0020](0020-scope-extension-and-uc2-monitoring.md) | Scope extended to UC2–UC7 (lean but measured, one phase each); UC2 monitor, two agents, human ticket queue |
+| [0020](0020-scope-extension-and-uc2-monitoring.md) | Scope extended to UC2–UC7, amended to UC1–UC5 (UC6 and UC7 removed); UC2 monitor, two agents, human ticket queue |
 | [0021](0021-uc4-document-generation.md) | UC4: rules-built fact sheets, structured claims checked by code, verifier agent, any failure blocks, GRC-leader sign-off |
 | [0022](0022-uc5-policy-audit-copilot.md) | UC5 copilot: code gate before the model, read-only tenant-scoped tools, verbatim/number/status checks withhold unsupported answers |
-| [0023](0023-uc6-access-review.md) | UC6 access review: rules flag, one agent recommends, code checks, a control owner decides; no revoke tool, nothing executed |
-| [0024](0024-uc7-onboarding.md) | UC7 onboarding: rules assign training and track acknowledgments, one agent drafts, code checks, a GRC leader approves; nothing sent |
 | [0025](0025-demo-console.md) | Local demo console: scripted and replayed agents through the real queues and decision endpoints; no model calls |

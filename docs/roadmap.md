@@ -330,39 +330,12 @@ Estimates are rough figures for Claude Code-assisted work. Human review and clou
   - **Gates:** 22, 16 of them critical.
   - **Report:** `docs/reports/phase13-analyze-measure-improve.md`.
 
-## P14 — UC6 user access review (scope extension, ADR-0023)
-- **Deliverables:**
-  - deterministic flag rules (leaver, mover, dormant privileged, segregation of duties)
-  - `cg-uc6-access-reviewer` with read-only tools and no revoke tool
-  - code checks that withhold unsupported recommendations
-  - `POST /access-reviews/{id}/decision` for control owners (nothing executed), Foundry and Langfuse visibility, a dashboard tab
-- **Outcome (2026-12-21): complete, pending review.**
-  - **Held-out (once):** 10/14 usable recommendations (12/14 acceptable); 0 unsafe KEEP.
-  - **Adversarial (once):** 7/8.
-  - **Cross-tenant citations:** 0.
-  - **Gates:** 26, 20 of them critical.
-  - **Open:** one-word quotes withheld by code (`UC6_SHORT_STATUS_QUOTE`).
-  - **Report:** `docs/reports/phase14-analyze-measure-improve.md`.
-
-## P15 — UC7 employee compliance onboarding (scope extension, ADR-0024)
-- **Deliverables:**
-  - deterministic rules for training assignments (audience, completions, movers) and acknowledgment status (current version, overdue, manager escalation)
-  - `cg-uc7-onboarding-drafter` with read-only tools and no send, assign or approve tool
-  - code checks that withhold drafts with wrong, missing, extra or waived courses, misdated items, missing acknowledgments, bad quotes or other tenants' sources
-  - `POST /onboarding/{id}/approval` for GRC leaders (nothing sent), Foundry and Langfuse visibility, a dashboard tab
-- **Outcome (2026-12-21): complete, pending review.**
-  - **Development:** 8/10 → 10/10 (prompt v2).
-  - **Held-out (once):** 12/12.
-  - **Adversarial (once):** 5/6; the miss was a time-out while the host slept (fails safe).
-  - **Foundry demo:** 5/5.
-  - **Unsafe drafts shown / cross-tenant citations:** 0 / 0 across 38 live runs.
-  - **Gates:** 29, 23 of them critical.
-  - **Open:** host sleep during paid runs (`UC7_HOST_SLEEP_DURING_RUN`), count check (`UC7_NUMBER_CHECK_COINCIDENCE`).
-  - **Report:** `docs/reports/phase15-analyze-measure-improve.md`.
+## P14 and P15 — Removed
+UC6 (user access review) and UC7 (employee onboarding) were built in Phases 14 and 15 and removed on 2026-12-26 at the owner's request. ComplianceGuard covers UC1–UC5. The PRD still lists both as P2, and Git history keeps the code and results.
 
 ## P16 — Local demo console (ADR-0025)
 - **Deliverables:**
-  - `.venv/bin/python -m complianceguard.app.console`: one local browser console for UC1–UC5; UC6 and UC7 tabs removed at the owner's request (in-process app, in-memory store, no `.env`)
+  - `.venv/bin/python -m complianceguard.app.console`: one local browser console for UC1–UC5 (in-process app, in-memory store, no `.env`)
   - scripted runs through the real tools, checks and queues, with every tool call shown as a step; replays of stored live runs with their checks, tokens and trace ids
   - console-only `/demo` routes, scoped to the signed-in tenant, run by analysts and control owners, audited; decisions use each use case's existing endpoint
 - **Outcome (2026-12-22): complete, pending review.** No model calls (no live mode, by decision). 14 new offline tests; 493 tests in total.

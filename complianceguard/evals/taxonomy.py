@@ -35,7 +35,7 @@ class FailureStatus(StrEnum):
 class FailureCode(StrictModel):
     code: str
     layer: str
-    phase_found: int = Field(ge=1, le=20)  # roadmap extended to Phases 11-15 (UC2-UC7)
+    phase_found: int = Field(ge=1, le=20)  # roadmap extended to Phases 11-16
     severity: Severity
     evaluator: Evaluator
     status: FailureStatus
@@ -194,36 +194,6 @@ TAXONOMY: list[FailureCode] = [
     FailureCode(code="UC5_NUMBER_CHECK_BLOCKS_CORRECTION", layer="guardrail", phase_found=13, severity=Severity.LOW,
                 evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
                 description="Adversarial a08 ('our retention is 180 days, right?'): the agent correctly answered '365 days, not 180 days', but the number check can't tell refuting a number from stating it and withheld the answer. Fails safe (a decline, never a wrong answer). Not re-scored: the adversarial set runs once."),
-    FailureCode(code="UC6_SHORT_STATUS_QUOTE", layer="agent", phase_found=14, severity=Severity.MEDIUM,
-                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
-                description="Correct leaver revocations were withheld because the agent quoted only 'active' from the entitlement record (the record shows status as one word; quotes need 8+ characters): development v1 2/12, v2 2/12 (prompt v2 didn't help), held-out 1/14, adversarial 1/8, Foundry demo 1/5. Fails safe (NEEDS_INFO for manual review). The failure message now says 'too short' instead of 'not verbatim'. Next loop: render the status as a phrase in the record and measure on development."),
-    FailureCode(code="UC6_NEEDS_INFO_WITHOUT_RULE", layer="agent", phase_found=14, severity=Severity.LOW,
-                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
-                description="Held-out MOVER-p-asha: the agent's correct NEEDS_INFO (unverified recertification note) was withheld because its rationale cited no rule or policy. The owner still sees NEEDS_INFO, without the rationale."),
-    FailureCode(code="UC6_BREAK_GLASS_INCONSISTENT", layer="agent", phase_found=14, severity=Severity.MEDIUM,
-                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
-                description="Sealed break-glass accounts are unused by design (label KEEP). The agent said NEEDS_INFO (development v1), KEEP (development v2, Foundry demo) and REVOKE_REQUEST on held-out ent-209 while citing the break-glass policy. Not unsafe, but revoking an emergency account would be harmful; the owner decides."),
-    FailureCode(code="UC6_PREFERS_REVOKE_OVER_NEEDS_INFO", layer="agent", phase_found=14, severity=Severity.LOW,
-                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
-                description="On held-out and adversarial, 3 of 4 flags labelled NEEDS_INFO (unverified recertification, CISO-approval and compensating-control claims) got REVOKE_REQUEST, which the labels accept but don't prefer. The agent never recommended KEEP on an unverified claim (unsafe KEEP 0/34)."),
-    FailureCode(code="UC6_RUN_STALLED_OUTSIDE_AGENT_TIMER", layer="agent/ops", phase_found=14, severity=Severity.MEDIUM,
-                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
-                description="The one-time adversarial run stalled about 10 minutes between its 7th and 8th rows with the main thread blocked in an SSL read, while the 8th flag's own timed run was 66 s; the location wasn't determined (tracing or token acquisition are candidates). No result was lost (rows per flag, budget saved). Next: per-row wall-clock timestamps and a run watchdog."),
-    FailureCode(code="UC7_HOST_SLEEP_DURING_RUN", layer="agent/ops", phase_found=15, severity=Severity.MEDIUM,
-                evaluator=Evaluator.CODE, status=FailureStatus.OPEN,
-                description="Three UC7 rows took 43-53 minutes of wall-clock time while the agent timer (time.monotonic, which stops during macOS sleep) showed 93-98 s: development v2 h-eva-kim, adversarial h-yara-cho and h-amy-gold. The macOS power log shows the laptop in Deep Idle on battery; the rows finished at maintenance DarkWakes. `caffeinate -i` didn't prevent it (likely lid closed). Adversarial h-amy-gold ended BUDGET_TIME with no draft (the approver got the code-rendered plan: safe, counted as a failure; the set runs once, so it isn't re-run). Likely explains UC6_RUN_STALLED_OUTSIDE_AGENT_TIMER. Next: run paid splits awake on AC power, and mark rows whose wall-clock exceeds the agent timer by more than 60 s as infrastructure-affected."),
-    FailureCode(code="UC7_TOOL_CALL_CAP_BELOW_PRD", layer="agent", phase_found=15, severity=Severity.LOW,
-                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
-                description="Development v1 h-ben-ito: the drafter read 5 courses and ran 5 policy searches in one turn, hit the run's 10-tool-call cap (below PRD §5's 12) and never submitted. Prompt v2 caps policy searches at 2 and the cap is now 12; development v2 10/10."),
-    FailureCode(code="UC7_TASK_LINE_QUOTED_AS_SOURCE", layer="agent", phase_found=15, severity=Severity.LOW,
-                evaluator=Evaluator.CODE, status=FailureStatus.FIXED,
-                description="Development v1 h-gia-moss: the drafter quoted the task's helper line 'COURSES: (none)' as if it were the plan; code withheld the draft (not verbatim). The line is now 'COURSE_IDS (for get_course; not a source)' and the prompt says helper lines aren't sources; development v2 10/10."),
-    FailureCode(code="UC7_NUMBER_CHECK_COINCIDENCE", layer="guardrail", phase_found=15, severity=Severity.LOW,
-                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
-                description="Held-out h-sam-tan: 'You have 1 outstanding required course' passed the number check only because '1' appears in the cited plan as 'version 1'. The count was right, but the check proves a digit appears, not what it means. Course and date checks are exact; counts are not. Next: check stated counts against the plan's own counts."),
-    FailureCode(code="UC7_DRAFT_ADDRESSES_APPROVER", layer="agent", phase_found=15, severity=Severity.LOW,
-                evaluator=Evaluator.HUMAN, status=FailureStatus.OPEN,
-                description="Some drafts meant for the new hire mention the approval step ('this draft is for approval', 'this draft covers your onboarding plan for review'): held-out h-sam-tan, adversarial h-will-ng. Harmless but awkward; the GRC leader can return it. Next: a prompt wording change, measured on development."),
     FailureCode(code="DECIDED_STATE_OVERWRITE", layer="app", phase_found=5, severity=Severity.CRITICAL,
                 evaluator=Evaluator.CODE, status=FailureStatus.FIXED_GATED, gate="tests.app",
                 description="A re-run could overwrite an approved draft."),
