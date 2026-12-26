@@ -45,21 +45,9 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
 
 
-class AccessDecision(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    decision: str = Field(pattern="^(REQUEST_REVOCATION|KEEP)$")
-    comment: str | None = Field(default=None, max_length=2000)
-
-
-class OnboardingApproval(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    decision: str = Field(pattern="^(APPROVE|RETURN)$")
-    comment: str | None = Field(default=None, max_length=2000)
-
-
 class DemoRun(BaseModel):
     model_config = ConfigDict(extra="forbid")  # a tenant_id or role field is rejected
-    use_case: str = Field(pattern="^uc[2-7]$")
+    use_case: str = Field(pattern="^uc[2-5]$")
     case_id: str = Field(min_length=1, max_length=200)
     mode: str = Field(pattern="^(scripted|replay)$")
 
@@ -193,22 +181,6 @@ def create_app(settings: Settings | None = None, store: Store | None = None,
     @app.post("/documents/{draft_id}/signoff")
     def sign_off(draft_id: str, body: SignOff, user: User) -> dict[str, Any]:
         return service.sign_off_document(user, draft_id, body.decision, body.comment)
-
-    @app.get("/access-reviews")
-    def list_access_reviews(user: User) -> list[dict[str, Any]]:
-        return service.list_access_reviews(user)
-
-    @app.post("/access-reviews/{review_id}/decision")
-    def decide_access_review(review_id: str, body: AccessDecision, user: User) -> dict[str, Any]:
-        return service.decide_access_review(user, review_id, body.decision, body.comment)
-
-    @app.get("/onboarding")
-    def list_onboarding(user: User) -> list[dict[str, Any]]:
-        return service.list_onboarding(user)
-
-    @app.post("/onboarding/{draft_id}/approval")
-    def approve_onboarding(draft_id: str, body: OnboardingApproval, user: User) -> dict[str, Any]:
-        return service.approve_onboarding(user, draft_id, body.decision, body.comment)
 
     if demo_console:
 

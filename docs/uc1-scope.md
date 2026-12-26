@@ -46,4 +46,4 @@ Machine-readable form: `data/controls/uc1_scope.json`. It validates against `Com
 - **Size:** 60–100 scenarios at first, split 40/30/30 by family.
 
 ## Out of scope
-UC2 and UC4–UC7, real customer data, certification, legal opinion, autonomous risk acceptance and production remediation. UC3 follows later as a limited mapping capability in Phase 8.
+UC2, UC4 and UC5, real customer data, certification, legal opinion, autonomous risk acceptance and production remediation. UC3 follows later as a limited mapping capability in Phase 8.

@@ -49,12 +49,6 @@ class Action(StrEnum):
     SIGN_OFF_DOCUMENT = "sign_off_document"
     # UC5 (Phase 13): the policy and audit copilot (read-only answers, tenant from the login).
     ASK_COPILOT = "ask_copilot"
-    # UC6 (Phase 14): access-review queue; a decision only records a request for IT.
-    READ_ACCESS_REVIEWS = "read_access_reviews"
-    DECIDE_ACCESS_REVIEW = "decide_access_review"
-    # UC7 (Phase 15): onboarding drafts; approval records the draft, the app sends nothing.
-    READ_ONBOARDING = "read_onboarding"
-    APPROVE_ONBOARDING = "approve_onboarding"
     # Phase 16: the local demo console runs scripted or replayed agents to create drafts.
     RUN_DEMO_AGENT = "run_demo_agent"
     # Out of MVP scope: granted to no role, always denied.
@@ -66,8 +60,7 @@ class Action(StrEnum):
 TENANT_SCOPED_ACTIONS: frozenset[Action] = frozenset(
     {Action.CREATE_CASE, Action.READ_CONTROLS, Action.READ_AUDIT_LOG, Action.READ_TICKETS,
      Action.DECIDE_TICKET, Action.READ_DOCUMENTS, Action.SIGN_OFF_DOCUMENT, Action.ASK_COPILOT,
-     Action.READ_ACCESS_REVIEWS, Action.DECIDE_ACCESS_REVIEW, Action.READ_ONBOARDING,
-     Action.APPROVE_ONBOARDING, Action.RUN_DEMO_AGENT}
+     Action.RUN_DEMO_AGENT}
 )  # fmt: skip
 
 HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
@@ -78,8 +71,6 @@ HUMAN_DECISION_ACTIONS: frozenset[Action] = frozenset(
         Action.RETURN_FOR_REWORK,
         Action.DECIDE_TICKET,
         Action.SIGN_OFF_DOCUMENT,
-        Action.DECIDE_ACCESS_REVIEW,
-        Action.APPROVE_ONBOARDING,
     }
 )
 
@@ -106,7 +97,6 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.READ_TICKETS,
         Action.READ_DOCUMENTS,
         Action.ASK_COPILOT,
-        Action.READ_ONBOARDING,
     },
     # Control owners may request and run assessments of their controls; segregation of duties
     # (guardrails.approval) then stops them from deciding findings on cases they requested/ran.
@@ -123,8 +113,6 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.DECIDE_TICKET,
         Action.READ_DOCUMENTS,
         Action.ASK_COPILOT,
-        Action.READ_ACCESS_REVIEWS,
-        Action.DECIDE_ACCESS_REVIEW,
     },
     Role.GRC_LEADER: _READS
     | {
@@ -133,13 +121,9 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.READ_DOCUMENTS,
         Action.SIGN_OFF_DOCUMENT,
         Action.ASK_COPILOT,
-        Action.READ_ACCESS_REVIEWS,
-        Action.READ_ONBOARDING,
-        Action.APPROVE_ONBOARDING,
     },
     Role.AUDITOR: _READS
-    | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS, Action.ASK_COPILOT,
-       Action.READ_ACCESS_REVIEWS, Action.READ_ONBOARDING},
+    | {Action.READ_AUDIT_LOG, Action.READ_TICKETS, Action.READ_DOCUMENTS, Action.ASK_COPILOT},
 }  # fmt: skip
 
 # Invariants checked at import time (explicit raises, so `python -O` cannot strip them):

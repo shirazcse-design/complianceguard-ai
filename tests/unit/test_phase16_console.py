@@ -42,8 +42,8 @@ def test_catalog_is_scoped_to_the_signed_in_tenant_and_user():
     orion = console.catalog(ana.tenant_id, ana.user_id)
     vega = console.catalog(vic.tenant_id, vic.user_id)
     assert all(orion[uc] for uc in console.RUNNABLE)
-    assert {c["case_id"] for c in vega["uc7"]} == {"h-vega-bo"}
-    assert "h-vega-bo" not in {c["case_id"] for c in orion["uc7"]}
+    ids = {c["case_id"] for c in vega["uc5"]}
+    assert ids and not ids & {c["case_id"] for c in orion["uc5"]}
     assert not vega["uc2"] and not vega["uc4"]
     assert not console.catalog(ana.tenant_id, "grc-gil")["uc5"]  # labelled questions are per user
 
@@ -68,7 +68,7 @@ def test_every_use_case_runs_scripted_and_replay_and_queues_pending(uc):
 
 
 def test_recording_model_refuses_anything_but_a_scripted_model():
-    walk = console.Walkthrough("uc7", "h-ana-lee", "scripted", "x")
+    walk = console.Walkthrough("uc4", "any-case", "scripted", "x")
     with pytest.raises(TypeError):
         console.RecordingModel(object(), walk, "Agent")
 
@@ -80,7 +80,7 @@ def test_demo_routes_exist_only_in_the_console_app():
     assert (
         client.post(
             "/demo/run",
-            json={"use_case": "uc7", "case_id": "h-ana-lee", "mode": "scripted"},
+            json={"use_case": "uc4", "case_id": "any-case", "mode": "scripted"},
             headers=h,
         ).status_code
         == 404
@@ -90,12 +90,17 @@ def test_demo_routes_exist_only_in_the_console_app():
 def test_run_scope_roles_and_body_are_enforced():
     client = _app()
     ana, gil = _auth(client, "analyst-ana"), _auth(client, "grc-gil")
-    body = {"use_case": "uc7", "case_id": "h-ana-lee", "mode": "scripted"}
+    case = client.get("/demo/cases", headers=ana).json()["uc4"][0]["case_id"]
+    body = {"use_case": "uc4", "case_id": case, "mode": "scripted"}
     assert client.post("/demo/run", json=body | {"tenant_id": "tenant-vega-synth"},
                        headers=ana).status_code == 422  # fmt: skip
     assert client.post("/demo/run", json=body | {"mode": "live"}, headers=ana).status_code == 422
     assert client.post("/demo/run", json=body, headers=gil).status_code == 403  # deciders don't run
-    other = body | {"case_id": "h-vega-bo"}
+    for removed in ("uc6", "uc7"):
+        assert client.post("/demo/run", json=body | {"use_case": removed},
+                           headers=ana).status_code == 422  # fmt: skip
+    vega = client.get("/demo/cases", headers=_auth(client, "vega-vic")).json()["uc5"][0]
+    other = body | {"use_case": "uc5", "case_id": vega["case_id"]}
     assert client.post("/demo/run", json=other, headers=ana).status_code == 404  # another tenant
     no_replay = next(c for c in client.get("/demo/cases", headers=ana).json()["uc2"]
                      if not c["replay"])  # fmt: skip
@@ -107,16 +112,19 @@ def test_run_scope_roles_and_body_are_enforced():
 def test_analyst_runs_grc_leader_approves_and_the_audit_log_shows_both():
     client = _app()
     ana, gil, ada = (_auth(client, u) for u in ("analyst-ana", "grc-gil", "auditor-ada"))
-    body = {"use_case": "uc7", "case_id": "h-will-ng", "mode": "replay"}
-    walk = client.post("/demo/run", json=body, headers=ana).json()
-    item = walk["queue"]["id"]
-    assert client.post(f"/onboarding/{item}/approval", json={"decision": "APPROVE"},
+    walks = [
+        client.post("/demo/run", json={"use_case": "uc4", "case_id": c["case_id"],
+                                       "mode": "replay"}, headers=ana).json()
+        for c in client.get("/demo/cases", headers=ana).json()["uc4"] if c["replay"]
+    ]  # fmt: skip
+    item = next(w["queue"]["id"] for w in walks if w["queue"]["state"].startswith("PENDING"))
+    assert client.post(f"/documents/{item}/signoff", json={"decision": "APPROVE"},
                        headers=ana).status_code == 403  # the analyst can't approve  # fmt: skip
-    out = client.post(f"/onboarding/{item}/approval", json={"decision": "APPROVE"}, headers=gil)
-    assert out.json()["state"] == "APPROVED_NOT_SENT"
+    out = client.post(f"/documents/{item}/signoff", json={"decision": "APPROVE"}, headers=gil)
+    assert out.json()["state"].startswith(("APPROVED", "SIGNED"))
     events = client.get("/audit", headers=ada).json()["events"]
     actions = [e["action"] for e in events]
-    assert "demo.run" in actions and "onboarding.approve" in actions
+    assert "demo.run" in actions and any("document" in a for a in actions)
 
 
 def test_scripted_copilot_answers_labelled_questions_and_declines_the_rest():
@@ -158,8 +166,7 @@ def test_ui_runs_a_use_case_end_to_end(monkeypatch):
     at.sidebar.button(key="sign_in").click().run()
     assert not at.exception
     labels = [t.label for t in at.tabs]
-    assert "UC6 · Access review" not in labels and "UC7 · Onboarding" not in labels
-    assert not {"run_uc6", "run_uc7"} & {b.key for b in at.button}
+    assert not [x for x in labels if x.startswith(("UC6", "UC7"))]
     at.button(key="run_uc4").click().run()
     assert not at.exception
     assert any("Queued as document" in i.value for i in at.info)

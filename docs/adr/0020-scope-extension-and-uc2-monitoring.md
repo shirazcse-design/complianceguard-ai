@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (Phase 11, at the repo owner's request)
 - **Date:** 2026-12-21
+- **Amended 2026-12-26:** UC6 and UC7 were built, then removed at the owner's request. The scope is now UC1–UC5, and ADR-0023 and ADR-0024 were deleted with them.
 
 ## Context
 The PRD's MVP is UC1 (P0) and UC3 limited (P0). UC2 and UC4 are P1; UC5–UC7 are P2. On 2026-12-21 the repo owner asked to build all remaining use cases within about two days, each visible in Azure AI Foundry, traced in Langfuse and shown on the portfolio dashboard. This ADR records that scope change instead of diverging from the PRD silently.
