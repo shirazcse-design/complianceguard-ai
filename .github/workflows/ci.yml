@@ -55,8 +55,10 @@ jobs:
           python-version: "3.12"
       - name: Install pinned dependencies
         run: python -m pip install -c requirements/constraints.txt -e ".[dev,ml,mcp,app,azure,observability]"
+      # CVE-2026-137940 (Pillow ImageMath crash): no fixed release as of 2026-12-26. ComplianceGuard
+      # never uses Pillow directly. Remove this exception once a fixed version is released.
       - name: Dependency vulnerability scan
-        run: pip-audit --skip-editable
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: Static security analysis
         run: bandit -c pyproject.toml -r complianceguard -q
       - name: Install gitleaks
